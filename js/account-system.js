@@ -1,0 +1,475 @@
+(() => {
+  "use strict";
+
+  const TRACKS = [
+    ["ai", "Artificial Intelligence"],
+    ["cybersecurity", "Cybersecurity"],
+    ["programming", "Programming"],
+    ["english", "English"],
+    ["data-science", "Data Science"],
+    ["web-development", "Web Development"],
+    ["business", "Business"]
+  ];
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+  const configReady = () =>
+    window.FCU_SUPABASE_URL &&
+    window.FCU_SUPABASE_ANON_KEY &&
+    !window.FCU_SUPABASE_URL.includes("YOUR_") &&
+    !window.FCU_SUPABASE_ANON_KEY.includes("YOUR_");
+
+  let client = null;
+  let session = null;
+  let profile = null;
+  let dashboardPage = null;
+  let modal = null;
+
+  function toast(message) {
+    const node = $("#toast");
+    if (!node) return;
+    node.textContent = message;
+    node.classList.add("show");
+    setTimeout(() => node.classList.remove("show"), 2800);
+  }
+
+  function ensureDashboard() {
+    const main = $(".main-content");
+    if (!main || $("#page-dashboard")) return;
+    dashboardPage = document.createElement("section");
+    dashboardPage.id = "page-dashboard";
+    dashboardPage.className = "page account-page";
+    dashboardPage.innerHTML = `
+      <div class="account-hero">
+        <div class="account-auth-kicker">YOUR PERSONAL LEARNING SPACE</div>
+        <h1 id="dashGreeting">Your learning journey.</h1>
+        <p>Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
+        <div class="account-actions">
+          <button class="account-button primary" id="editInterestsBtn">Manage interests</button>
+          <button class="account-button" id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+      <div class="account-grid">
+        <div class="account-stat"><small>Courses started</small><strong id="statStarted">0</strong></div>
+        <div class="account-stat"><small>Completed</small><strong id="statCompleted">0</strong></div>
+        <div class="account-stat"><small>Saved courses</small><strong id="statSaved">0</strong></div>
+        <div class="account-stat"><small>Top interest</small><strong id="statInterest">—</strong></div>
+      </div>
+      <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
+      <div class="account-panel"><div class="account-list" id="myCoursesList"><div class="account-empty">Sign in to see your learning activity.</div></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
+      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker">YOUR PROFILE</div><h2>Account details</h2></div></div>
+      <div class="account-panel" id="profilePanel"></div>`;
+    const footer = $(".footer");
+    main.insertBefore(dashboardPage, footer || null);
+    $("#editInterestsBtn").addEventListener("click", openInterests);
+    $("#signOutBtn").addEventListener("click", signOut);
+  }
+
+  function ensureModal() {
+    if ($("#accountModal")) { modal = $("#accountModal"); return; }
+    modal = document.createElement("div");
+    modal.className = "account-modal";
+    modal.id = "accountModal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = `<div class="account-auth-card">
+      <button class="account-auth-close" type="button" aria-label="Close">×</button>
+      <div class="account-auth-kicker">FREE COURSES 4 U · MEMBER ACCESS</div>
+      <h2 id="authTitle">Welcome back.</h2>
+      <p id="authSubtitle">Sign in to save your learning progress and get recommendations.</p>
+      <div class="account-field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" autocomplete="name" maxlength="60" placeholder="Your name"></div>
+      <div class="account-field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="account-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></div>
+      <div class="account-auth-error" id="authError" aria-live="polite"></div>
+      <button class="account-button primary" id="authSubmit" style="width:100%">Sign in</button>
+      <div class="account-divider">OR</div>
+      <button class="account-button account-google" id="googleSignIn" type="button">Continue with Google</button>
+      <div class="account-auth-switch"><span id="authSwitchText">New here?</span> <button id="authSwitch" type="button">Create an account</button></div>
+      <div class="account-auth-switch"><button id="forgotPassword" type="button">Forgot password?</button></div>
+    </div>`;
+    document.body.appendChild(modal);
+    $(".account-auth-close", modal).addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    $("#authSwitch", modal).addEventListener("click", () => setAuthMode(mode === "signin" ? "signup" : "signin"));
+    $("#authSubmit", modal).addEventListener("click", submitAuth);
+    $("#googleSignIn", modal).addEventListener("click", googleSignIn);
+    $("#forgotPassword", modal).addEventListener("click", resetPassword);
+  }
+
+  let mode = "signin";
+  function setAuthMode(next) {
+    mode = next;
+    $("#authTitle").textContent = mode === "signin" ? "Welcome back." : "Create your account.";
+    $("#authSubtitle").textContent = mode === "signin"
+      ? "Sign in to save your learning progress and get recommendations."
+      : "Join the learning space. Your account is free.";
+    $("#nameField").hidden = mode !== "signup";
+    $("#authPassword").autocomplete = mode === "signin" ? "current-password" : "new-password";
+    $("#authSubmit").textContent = mode === "signin" ? "Sign in" : "Create account";
+    $("#authSwitchText").textContent = mode === "signin" ? "New here?" : "Already have an account?";
+    $("#authSwitch").textContent = mode === "signin" ? "Create an account" : "Sign in";
+    $("#forgotPassword").hidden = mode !== "signin";
+    $("#authError").textContent = "";
+  }
+  function openModal(next = "signin") {
+    if (!configReady() || !client) {
+      toast("Supabase setup is not complete yet. Follow SETUP.md first.");
+      return;
+    }
+    ensureModal();
+    setAuthMode(next);
+    modal.classList.add("open");
+    $("#authEmail").focus();
+  }
+  function closeModal() { modal?.classList.remove("open"); }
+
+  async function submitAuth() {
+    const email = $("#authEmail").value.trim();
+    const password = $("#authPassword").value;
+    const name = $("#authName").value.trim();
+    const button = $("#authSubmit");
+    $("#authError").textContent = "";
+    if (!email || !password || password.length < 6) {
+      $("#authError").textContent = "Enter a valid email and a password with at least 6 characters.";
+      return;
+    }
+    if (mode === "signup" && !name) {
+      $("#authError").textContent = "Please enter your name.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      let result;
+      if (mode === "signup") {
+        result = await client.auth.signUp({
+          email, password,
+          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+        });
+      } else {
+        result = await client.auth.signInWithPassword({ email, password });
+      }
+      if (result.error) throw result.error;
+      if (mode === "signup" && !result.data.session) {
+        $("#authError").textContent = "Account created. Check your email to confirm it, then sign in.";
+      } else {
+        closeModal();
+        await refreshSession();
+        toast(mode === "signup" ? "Welcome! Your account is ready." : "Signed in successfully.");
+      }
+    } catch (error) {
+      $("#authError").textContent = error.message || "Authentication failed.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function googleSignIn() {
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: location.origin + location.pathname }
+      });
+      if (error) throw error;
+    } catch (error) { $("#authError").textContent = error.message || "Google sign-in failed."; }
+  }
+
+  async function resetPassword() {
+    const email = $("#authEmail").value.trim();
+    if (!email) { $("#authError").textContent = "Enter your email address first."; return; }
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+    $("#authError").textContent = error ? error.message : "Password reset email sent. Check your inbox.";
+  }
+
+  async function refreshSession() {
+    if (!client) return;
+    const { data } = await client.auth.getSession();
+    session = data.session;
+    await loadProfile();
+    updateAccountButton();
+    if ($("#page-dashboard")?.classList.contains("active")) await renderDashboard();
+  }
+
+  async function loadProfile() {
+    if (!session?.user) { profile = null; return; }
+    const user = session.user;
+    const { data, error } = await client.from("profiles")
+      .select("id, display_name, avatar_url")
+      .eq("id", user.id).maybeSingle();
+    if (error) console.warn("Profile read:", error.message);
+    profile = data || { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner", avatar_url: null };
+    if (!data) {
+      const { data: created, error: createError } = await client.from("profiles")
+        .upsert({ id: user.id, display_name: profile.display_name }, { onConflict: "id" })
+        .select().single();
+      if (!createError) profile = created;
+    }
+  }
+
+  function updateAccountButton() {
+    const label = $("[data-account-label]");
+    if (label) label.textContent = session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
+    const nav = $('[data-account-action="open"]');
+    if (nav) nav.classList.toggle("active", !!session && $("#page-dashboard")?.classList.contains("active"));
+  }
+
+  async function showDashboard() {
+    if (!session) { openModal("signin"); return; }
+    ensureDashboard();
+    if (typeof window.showPage === "function") window.showPage("dashboard");
+    dashboardPage.classList.add("active");
+    $("#crumb").textContent = "My Dashboard";
+    updateAccountButton();
+    await renderDashboard();
+  }
+
+  async function getUserInterests() {
+    const { data, error } = await client.from("user_interests")
+      .select("interest_key, weight").eq("user_id", session.user.id);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function openInterests() {
+    if (!session) return openModal();
+    const existing = await getUserInterests().catch(() => []);
+    const chosen = new Set(existing.map(x => x.interest_key));
+    const panel = document.createElement("div");
+    panel.className = "account-modal open";
+    panel.id = "interestModal";
+    panel.innerHTML = `<div class="account-auth-card">
+      <button class="account-auth-close" type="button" aria-label="Close">×</button>
+      <div class="account-auth-kicker">PERSONALIZE YOUR LEARNING</div>
+      <h2>What are you interested in?</h2>
+      <p>Choose a few topics. Your activity can also influence recommendations over time.</p>
+      <div class="account-interest-list">${TRACKS.map(([key,label]) => `<label class="account-interest"><input type="checkbox" value="${key}" ${chosen.has(key) ? "checked" : ""}>${label}</label>`).join("")}</div>
+      <div class="account-auth-error" id="interestError"></div>
+      <button class="account-button primary" id="saveInterests" style="width:100%">Save interests</button>
+    </div>`;
+    document.body.appendChild(panel);
+    const close = () => panel.remove();
+    $(".account-auth-close", panel).addEventListener("click", close);
+    panel.addEventListener("click", e => { if (e.target === panel) close(); });
+    $("#saveInterests", panel).addEventListener("click", async () => {
+      const values = $$('input[type="checkbox"]:checked', panel).map(x => x.value);
+      const { error: delError } = await client.from("user_interests").delete().eq("user_id", session.user.id);
+      if (delError) { $("#interestError").textContent = delError.message; return; }
+      if (values.length) {
+        const { error } = await client.from("user_interests").insert(values.map(interest_key => ({ user_id: session.user.id, interest_key, weight: 5, source: "manual" })));
+        if (error) { $("#interestError").textContent = error.message; return; }
+      }
+      close();
+      await renderDashboard();
+      toast("Your interests have been updated.");
+    });
+  }
+
+  async function logActivity(eventType, course) {
+    if (!session || !course?.url) return;
+    await client.from("activity_logs").insert({
+      user_id: session.user.id,
+      event_type: eventType,
+      course_url: course.url,
+      course_title: course.title,
+      track: course.track
+    });
+  }
+
+  function courseDetails(card) {
+    const title = $("h3", card)?.textContent?.trim() || "Course";
+    const link = $(".course-link", card);
+    const url = link?.href || "";
+    const track = ($("#catalogTitle")?.textContent || "Other").toLowerCase();
+    return { title, url, track };
+  }
+
+  async function saveCourse(card, favorite = false) {
+    if (!session) { openModal("signin"); return; }
+    const course = courseDetails(card);
+    if (!course.url) return;
+    if (favorite) {
+      const { error } = await client.from("favorites").upsert({
+        user_id: session.user.id, course_url: course.url,
+        course_title: course.title, track: course.track
+      }, { onConflict: "user_id,course_url" });
+      if (error) return toast(error.message);
+      await logActivity("favorite", course);
+      toast("Saved to your favorites.");
+    } else {
+      const { error } = await client.from("enrollments").upsert({
+        user_id: session.user.id, course_url: course.url,
+        course_title: course.title, track: course.track, status: "in_progress"
+      }, { onConflict: "user_id,course_url" });
+      if (error) return toast(error.message);
+      await logActivity("started", course);
+      toast("Course added to My Courses.");
+    }
+  }
+
+  async function renderDashboard() {
+    if (!session) return;
+    const userId = session.user.id;
+    const [enrollments, favorites, interests, activity] = await Promise.all([
+      client.from("enrollments").select("*").eq("user_id", userId).order("updated_at", { ascending: false }),
+      client.from("favorites").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+      getUserInterests(),
+      client.from("activity_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)
+    ]);
+    for (const r of [enrollments, favorites, interests, activity]) if (r.error) console.warn(r.error.message);
+    const enrolled = enrollments.data || [], saved = favorites.data || [], manual = interests.data || [], logs = activity.data || [];
+    const completed = enrolled.filter(x => x.status === "completed").length;
+    $("#dashGreeting").textContent = `Welcome, ${profile?.display_name || "Learner"}.`;
+    $("#statStarted").textContent = enrolled.length;
+    $("#statCompleted").textContent = completed;
+    $("#statSaved").textContent = saved.length;
+    const scores = new Map();
+    manual.forEach(x => scores.set(x.interest_key, (scores.get(x.interest_key) || 0) + Number(x.weight || 5)));
+    logs.forEach(x => {
+      if (!x.track) return;
+      const key = x.track.includes("artificial") ? "ai" : x.track.includes("cyber") ? "cybersecurity" : x.track.includes("program") ? "programming" : x.track.includes("english") ? "english" : null;
+      if (key) scores.set(key, (scores.get(key) || 0) + (x.event_type === "started" || x.event_type === "completed" ? 3 : 1));
+    });
+    const top = [...scores.entries()].sort((a,b) => b[1]-a[1])[0]?.[0];
+    $("#statInterest").textContent = TRACKS.find(x => x[0] === top)?.[1] || "Explore";
+    $("#myCoursesList").innerHTML = enrolled.length ? enrolled.map(item => `
+      <div class="account-course-row">
+        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")} · ${item.status === "completed" ? "Completed" : "In progress"}</small></div>
+        <div class="account-form-actions">
+          <a class="account-button" href="${escapeHTML(item.course_url)}" target="_blank" rel="noopener">Open course ↗</a>
+          ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">Mark completed</button>` : `<span class="account-chip">Completed</span>`}
+        </div>
+      </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Start course”.</div>`;
+    $("#recommendationsList").innerHTML = buildRecommendations(enrolled, saved, manual, logs);
+    $("#profilePanel").innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <img class="account-avatar" src="${escapeHTML(profile?.avatar_url || "assets/images/default-avatar.svg")}" alt="">
+        <div><strong>${escapeHTML(profile?.display_name || "Learner")}</strong><div class="account-muted">${escapeHTML(session.user.email)}</div></div>
+      </div>
+      <form id="profileForm" class="account-form-actions">
+        <input id="profileName" class="account-button" aria-label="Display name" maxlength="60" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name">
+        <input id="profileAvatar" class="account-button" aria-label="Avatar image URL" type="url" value="${escapeHTML(profile?.avatar_url || "")}" placeholder="Profile photo URL (optional)">
+        <button class="account-button primary" type="submit">Save profile</button>
+      </form>`;
+    $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
+    $("#profileForm").addEventListener("submit", saveProfile);
+  }
+
+  function buildRecommendations(enrolled, saved, manual, logs) {
+    const score = new Map();
+    manual.forEach(x => score.set(x.interest_key, (score.get(x.interest_key) || 0) + Number(x.weight || 5)));
+    logs.forEach(x => {
+      const track = (x.track || "").toLowerCase();
+      const key = track.includes("ai") ? "ai" : track.includes("cyber") ? "cybersecurity" : track.includes("program") ? "programming" : track.includes("english") ? "english" : null;
+      if (key) score.set(key, (score.get(key) || 0) + (x.event_type === "started" ? 3 : 1));
+    });
+    const top = [...score.entries()].sort((a,b) => b[1]-a[1]).map(x=>x[0]);
+    const existing = new Set([...enrolled, ...saved].map(x=>x.course_url));
+    const localCourses = Array.isArray(window.FCU_COURSES) ? window.FCU_COURSES : [];
+    const candidates = localCourses.filter(c => !existing.has(c.url) && (!top.length || top.some(t => (c.track || "").toLowerCase().includes(t) || t.includes((c.track || "").toLowerCase()))));
+    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML(c.title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(c.url)}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
+  }
+
+  async function markCompleted(url) {
+    const { error } = await client.from("enrollments").update({ status: "completed", completed_at: new Date().toISOString() })
+      .eq("user_id", session.user.id).eq("course_url", url);
+    if (error) return toast(error.message);
+    await client.from("activity_logs").insert({ user_id: session.user.id, event_type: "completed", course_url: url });
+    await renderDashboard();
+    toast("Course marked as completed.");
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const display_name = $("#profileName").value.trim();
+    const avatar_url = $("#profileAvatar").value.trim() || null;
+    if (!display_name) return toast("Please enter your name.");
+    const { data, error } = await client.from("profiles").upsert({
+      id: session.user.id, display_name, avatar_url, updated_at: new Date().toISOString()
+    }).select().single();
+    if (error) return toast(error.message);
+    profile = data;
+    updateAccountButton();
+    await renderDashboard();
+    toast("Profile updated.");
+  }
+
+  async function signOut() {
+    const { error } = await client.auth.signOut();
+    if (error) return toast(error.message);
+    session = null; profile = null;
+    updateAccountButton();
+    if (typeof window.showPage === "function") window.showPage("home");
+    toast("Signed out.");
+  }
+
+  function installCourseActions() {
+    const addButtons = () => {
+      $$(".course-card").forEach(card => {
+        if ($(".account-favorite-btn", card)) return;
+        const link = $(".course-link", card);
+        if (!link) return;
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+        actions.innerHTML = `<button type="button" class="account-button primary" data-start-course>Start course</button><button type="button" class="account-favorite-btn" data-save-course>♡ Save</button>`;
+        link.insertAdjacentElement("afterend", actions);
+        $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
+        $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
+      });
+    };
+    const grid = $("#courseGrid");
+    if (!grid) return;
+    new MutationObserver(addButtons).observe(grid, { childList: true, subtree: true });
+    addButtons();
+  }
+
+  function installNavigation() {
+    const nav = $('[data-account-action="open"]');
+    nav?.addEventListener("click", () => session ? showDashboard() : openModal("signin"));
+    const original = window.showPage;
+    if (typeof original === "function") {
+      window.showPage = function(page, keep) {
+        if (page === "dashboard" && !session) { openModal("signin"); return; }
+        const result = original(page, keep);
+        if (page === "dashboard") {
+          ensureDashboard();
+          dashboardPage.classList.add("active");
+          $("#crumb").textContent = "My Dashboard";
+          renderDashboard();
+        }
+        return result;
+      };
+    }
+  }
+
+  async function init() {
+    ensureDashboard();
+    ensureModal();
+    if (!configReady()) {
+      console.warn("FCU: add Supabase URL and anon key in js/supabase-config.js");
+      updateAccountButton();
+      installNavigation();
+      installCourseActions();
+      return;
+    }
+    if (!window.supabase?.createClient) {
+      console.error("Supabase JS library did not load.");
+      return;
+    }
+    client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
+    await refreshSession();
+    client.auth.onAuthStateChange((_event, newSession) => {
+      session = newSession;
+      setTimeout(async () => { await loadProfile(); updateAccountButton(); }, 0);
+    });
+    installNavigation();
+    installCourseActions();
+    if (session) updateAccountButton();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
