@@ -295,3 +295,17 @@ body.light .account-avatar{background:#F1E9E5;border-color:rgba(139,13,26,.35)}
 body.light .account-nav-link{border-color:rgba(139,13,26,.16)!important}
 body.light .account-nav-link .nav-icon{color:#8B0D1A}
 @media(max-width:900px){body.light.menu-open:after{background:rgba(42,27,29,.22)}}
+
+/* ===== course language badge ===== */
+.course-meta{gap:8px}
+.course-meta-badges{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.lang-badge{font-size:10px;font-weight:700;padding:5px 7px;border-radius:5px;border:1px solid rgba(203,66,83,.38);background:rgba(139,13,26,.2);color:#f39aa6;white-space:nowrap;letter-spacing:.02em}
+.lang-badge.multi{font-weight:600;color:#c9c0bd;background:rgba(255,255,255,.05);border-color:var(--line)}
+body.light .lang-badge{color:#8B0D1A;background:#FBEBED;border-color:#F1CFD4}
+body.light .lang-badge.multi{color:#6E5A2E;background:#FBF4E8;border-color:#F0E1C5}
+body[dir=rtl] .course-meta,body[dir=rtl] .course-meta-badges{direction:rtl}
+@media(max-width:560px){
+  .course-meta{flex-wrap:wrap;row-gap:7px}
+  .course-meta-badges{justify-content:flex-start;flex:1 1 auto}
+  .lang-badge,.status{font-size:9.5px;padding:4px 6px}
+}
