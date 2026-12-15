@@ -84,12 +84,16 @@
       <h2 id="authTitle">Welcome back.</h2>
       <p id="authSubtitle">Sign in to save your learning progress and get recommendations.</p>
       <div class="account-field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" autocomplete="name" maxlength="60" placeholder="Your name"></div>
-      <div class="account-field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-      <div class="account-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></div>
+      <div class="account-field" id="emailField"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="account-field" id="passwordField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></div>
+      <div class="account-field" id="codeField" hidden><label for="authCode">Code from the email</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="The code in your email"></div>
+      <div class="account-field" id="newPasswordField" hidden><label for="authNewPassword">New password</label><input id="authNewPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters"></div>
+      <div class="account-field" id="confirmPasswordField" hidden><label for="authConfirmPassword">Confirm new password</label><input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Type it again"></div>
       <div class="account-auth-error" id="authError" aria-live="polite"></div>
       <button class="account-button primary" id="authSubmit" style="width:100%">Sign in</button>
-      <div class="account-auth-switch"><span id="authSwitchText">New here?</span> <button id="authSwitch" type="button">Create an account</button></div>
-      <div class="account-auth-switch"><button id="forgotPassword" type="button">Forgot password?</button></div>
+      <div class="account-auth-switch" id="authSwitchRow"><span id="authSwitchText">New here?</span> <button id="authSwitch" type="button">Create an account</button></div>
+      <div class="account-auth-switch" id="forgotRow"><button id="forgotPassword" type="button">Forgot password?</button></div>
+      <div class="account-auth-switch" id="resendRow" hidden><button id="resendCode" type="button">Resend the email</button> <button id="backToSignin" type="button">Back to sign in</button></div>
     </div>`;
     document.body.appendChild(modal);
     $(".account-auth-close", modal).addEventListener("click", closeModal);
@@ -97,21 +101,40 @@
     $("#authSwitch", modal).addEventListener("click", () => setAuthMode(mode === "signin" ? "signup" : "signin"));
     $("#authSubmit", modal).addEventListener("click", submitAuth);
     $("#forgotPassword", modal).addEventListener("click", resetPassword);
+    $("#resendCode", modal).addEventListener("click", resendSignupCode);
+    $("#backToSignin", modal).addEventListener("click", () => setAuthMode("signin"));
   }
 
   let mode = "signin";
+  let pendingEmail = "";
+  const codeFirst = () => window.FCU_SIGNUP_CODE_PRIMARY === true;
+
   function setAuthMode(next) {
     mode = next;
-    $("#authTitle").textContent = mode === "signin" ? "Welcome back." : "Create your account.";
-    $("#authSubtitle").textContent = mode === "signin"
-      ? "Sign in to save your learning progress and get recommendations."
-      : "Join the learning space. Your account is free.";
+    const isReset = mode === "reset";
+    const isConfirm = mode === "confirm";
+    $("#authTitle").textContent =
+      mode === "signin" ? "Welcome back." :
+      mode === "signup" ? "Create your account." :
+      mode === "confirm" ? "Confirm your email." : "Set a new password.";
+    $("#authSubtitle").textContent =
+      mode === "signin" ? "Sign in to save your learning progress and get recommendations." :
+      mode === "signup" ? "Join the learning space. Your account is free." :
+      mode === "confirm" ? `We sent a confirmation email to ${pendingEmail || "your address"}. ${codeFirst() ? "Enter the code from that email to finish." : "Open the link in that email to confirm it, or type the code below if your email shows one."}` :
+      `Choose a new password${session?.user?.email ? ` for ${session.user.email}` : ""}. You stay signed in.`;
     $("#nameField").hidden = mode !== "signup";
+    $("#emailField").hidden = isReset || isConfirm;
+    $("#passwordField").hidden = isReset || isConfirm;
+    $("#codeField").hidden = !isConfirm;
+    $("#newPasswordField").hidden = !isReset;
+    $("#confirmPasswordField").hidden = !isReset;
     $("#authPassword").autocomplete = mode === "signin" ? "current-password" : "new-password";
-    $("#authSubmit").textContent = mode === "signin" ? "Sign in" : "Create account";
+    $("#authSubmit").textContent = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "confirm" ? "Verify code" : "Save new password";
+    $("#authSwitchRow").hidden = isReset || isConfirm;
     $("#authSwitchText").textContent = mode === "signin" ? "New here?" : "Already have an account?";
     $("#authSwitch").textContent = mode === "signin" ? "Create an account" : "Sign in";
-    $("#forgotPassword").hidden = mode !== "signin";
+    $("#forgotRow").hidden = mode !== "signin";
+    $("#resendRow").hidden = !isConfirm;
     $("#authError").textContent = "";
   }
   function openModal(next = "signin") {
@@ -130,8 +153,52 @@
     const email = $("#authEmail").value.trim();
     const password = $("#authPassword").value;
     const name = $("#authName").value.trim();
+    const code = $("#authCode").value.trim();
+    const newPassword = $("#authNewPassword").value;
+    const confirmPassword = $("#authConfirmPassword").value;
     const button = $("#authSubmit");
     $("#authError").textContent = "";
+
+    if (mode === "reset") {
+      if (newPassword.length < 6) { $("#authError").textContent = "Use a password with at least 6 characters."; return; }
+      if (newPassword !== confirmPassword) { $("#authError").textContent = "The two passwords do not match."; return; }
+      button.disabled = true;
+      try {
+        const { error } = await client.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        closeModal();
+        await refreshSession();
+        toast("Your password has been updated. You are signed in.");
+      } catch (error) {
+        $("#authError").textContent = error.message || "Could not save the new password.";
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (mode === "confirm") {
+      const target = pendingEmail || email;
+      if (!/^\d{6,10}$/.test(code)) { $("#authError").textContent = "Enter the number code from the email."; return; }
+      button.disabled = true;
+      try {
+        let result = await client.auth.verifyOtp({ email: target, token: code, type: "signup" });
+        if (result.error) {
+          const fallback = await client.auth.verifyOtp({ email: target, token: code, type: "email" });
+          if (!fallback.error) result = fallback;
+        }
+        if (result.error) throw result.error;
+        closeModal();
+        await refreshSession();
+        toast("Email confirmed. Welcome!");
+      } catch (error) {
+        $("#authError").textContent = error.message || "That code did not work. Check it, or resend the email.";
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
     if (!email || !password || password.length < 6) {
       $("#authError").textContent = "Enter a valid email and a password with at least 6 characters.";
       return;
@@ -153,7 +220,9 @@
       }
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
-        $("#authError").textContent = "Account created. Check your email to confirm it, then sign in.";
+        pendingEmail = email;
+        setAuthMode("confirm");
+        $("#authCode").focus();
       } else {
         closeModal();
         await refreshSession();
@@ -169,10 +238,21 @@
   async function resetPassword() {
     const email = $("#authEmail").value.trim();
     if (!email) { $("#authError").textContent = "Enter your email address first."; return; }
+    $("#authError").textContent = "Sending…";
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + location.pathname
     });
-    $("#authError").textContent = error ? error.message : "Password reset email sent. Check your inbox.";
+    $("#authError").textContent = error
+      ? error.message
+      : "Password reset email sent. Open the link in it to choose a new password.";
+  }
+
+  async function resendSignupCode() {
+    const target = pendingEmail || $("#authEmail").value.trim();
+    if (!target) { $("#authError").textContent = "Enter your email address first."; return; }
+    $("#authError").textContent = "Sending…";
+    const { error } = await client.auth.resend({ type: "signup", email: target });
+    $("#authError").textContent = error ? error.message : "Email sent again. Check your inbox.";
   }
 
   async function refreshSession() {
@@ -401,9 +481,11 @@
         <input id="profileName" class="account-button" aria-label="Display name" maxlength="60" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name">
         <input id="profileAvatar" class="account-button" aria-label="Avatar image URL" type="url" value="${escapeHTML(profile?.avatar_url || "")}" placeholder="Profile photo URL (optional)">
         <button class="account-button primary" type="submit">Save profile</button>
-      </form>`;
+      </form>
+      <button class="account-button" id="changePasswordBtn" type="button" style="margin-top:12px">Change password</button>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
     $("#profileForm").addEventListener("submit", saveProfile);
+    $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
   }
 
   function buildRecommendations(enrolled, saved, manual, logs) {
@@ -501,6 +583,9 @@
   async function init() {
     ensureDashboard();
     ensureModal();
+    // Captured before the Supabase client runs, because it clears the URL fragment.
+    const recoveryLanding = /[#&?]type=recovery\b/.test(location.hash + location.search);
+    const linkError = /[#&?]error_description=/.test(location.hash);
     if (!configReady()) {
       console.warn("FCU: add Supabase URL and anon key in js/supabase-config.js");
       updateAccountButton();
@@ -514,13 +599,24 @@
     }
     client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
     await refreshSession();
-    client.auth.onAuthStateChange((_event, newSession) => {
+    client.auth.onAuthStateChange((event, newSession) => {
       session = newSession;
       setTimeout(async () => { await loadProfile(); updateAccountButton(); await loadCourseState(); }, 0);
+      if (event === "PASSWORD_RECOVERY") {
+        pendingEmail = newSession?.user?.email || "";
+        setTimeout(() => openModal("reset"), 0);
+      }
     });
     installNavigation();
     installCourseActions();
     if (session) updateAccountButton();
+    if (recoveryLanding && session) {
+      pendingEmail = session.user?.email || "";
+      openModal("reset");
+    } else if (recoveryLanding || linkError) {
+      openModal("signin");
+      $("#authError").textContent = "That password reset link has expired or was already used. Enter your email and request a new one.";
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
