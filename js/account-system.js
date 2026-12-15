@@ -261,6 +261,7 @@
     await client.from("activity_logs").insert({
       user_id: session.user.id,
       event_type: eventType,
+      course_id: course.id ?? null,
       course_url: course.url,
       course_title: course.title,
       track: course.track
@@ -272,26 +273,28 @@
     const link = $(".course-link", card);
     const url = link?.href || "";
     const track = ($("#catalogTitle")?.textContent || "Other").toLowerCase();
-    return { title, url, track };
+    const id = Number(card.dataset.courseId);
+    return { id: Number.isFinite(id) && id > 0 ? id : null, title, url, track };
   }
 
   async function saveCourse(card, favorite = false) {
     if (!session) { openModal("signin"); return; }
     const course = courseDetails(card);
     if (!course.url) return;
+    if (!course.id) return toast("Could not read this course. Refresh the page and try again.");
     if (favorite) {
       const { error } = await client.from("favorites").upsert({
-        user_id: session.user.id, course_url: course.url,
+        user_id: session.user.id, course_id: course.id, course_url: course.url,
         course_title: course.title, track: course.track
-      }, { onConflict: "user_id,course_url" });
+      }, { onConflict: "user_id,course_id" });
       if (error) return toast(error.message);
       await logActivity("favorite", course);
       toast("Saved to your favorites.");
     } else {
       const { error } = await client.from("enrollments").upsert({
-        user_id: session.user.id, course_url: course.url,
+        user_id: session.user.id, course_id: course.id, course_url: course.url,
         course_title: course.title, track: course.track, status: "in_progress"
-      }, { onConflict: "user_id,course_url" });
+      }, { onConflict: "user_id,course_id" });
       if (error) return toast(error.message);
       await logActivity("started", course);
       toast("Course added to My Courses.");
