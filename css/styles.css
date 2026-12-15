@@ -198,6 +198,7 @@ body.light .skeleton-block{background:rgba(0,0,0,.07)}body.light .course-skeleto
 .account-auth-card h2{font-size:30px;margin:12px 0 6px}
 .account-auth-card>p{color:#b9adaf;line-height:1.7;font-size:14px}
 .account-field{display:grid;gap:7px;margin:14px 0}
+.account-field[hidden]{display:none}
 .account-field label{font-size:12px;color:#d9cdd0}
 .account-field input{width:100%;border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:13px 14px;background:rgba(0,0,0,.35);color:#fff;outline:none}
 .account-field input:focus{border-color:#e33b50;box-shadow:0 0 0 3px rgba(227,59,80,.12)}
