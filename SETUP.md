@@ -46,7 +46,8 @@ In Supabase → Authentication → URL Configuration:
 - Add the same URL to Redirect URLs.
   (The site sends confirmation links back to whatever page it was opened from, so the Site URL and Redirect URLs above are what Supabase needs to accept.)
 - In Authentication → Providers → Email, choose whether email confirmation is required.
-  If confirmation is enabled, a new user must click the confirmation email before signing in.
+  If confirmation is enabled, a new user confirms the account from the confirmation email before signing in.
+  The site accepts both the link and a numeric code, so either template works.
 
 ## 4. Run locally
 
@@ -84,11 +85,25 @@ This first account-system package is a working foundation, not a fully audited p
 
 Verified against the live project at `qmkjkgnhlnajxllhyzcs.supabase.co`:
 
-- Project reachable, auth service healthy (GoTrue v2.199.0).
-- All five tables exist and Row Level Security is on, with no anonymous access. The schema has been run.
-- Email sign-up is enabled and email confirmation is required, so a new account must click the link in the confirmation email before it can sign in.
-- Sign-in is email and password only. Google sign-in is not offered by the site and is not enabled on the project.
+- Project reachable, auth service healthy. All five tables exist and Row Level Security is on, with no anonymous access.
+- Sign-up is enabled, email confirmation is required, and sign-in is email and password only.
+- Site URL and Redirect URLs are both `https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/`.
+- Email OTP length on the project is 8 digits (Authentication → Providers → Email), so the site accepts any 6-10 digit code.
+- Password reset: the site now shows a "Set a new password" step when the reset link lands back on it. Before this, the link only signed the visitor in with no way to choose a password.
+- Sign-up code entry is built and ready (`js/account-system.js`, "Confirm your email" step). It stays secondary until the confirmation email actually contains a code.
 
-Still to do in the Supabase dashboard:
-1. Authentication → URL Configuration: set Site URL and Redirect URLs to `https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/`.
-2. Optional: Authentication → Providers → Email, turn off "Confirm email" if you would rather new accounts sign in immediately.
+## Confirmation code vs. confirmation link
+
+Supabase sends whatever the "Confirm sign up" email template contains. On this project the template still sends a link, and it cannot be changed yet:
+
+- Free plan projects cannot edit email templates while they use Supabase's built-in email service. The dashboard shows "Set up custom SMTP to edit templates" and the template body is read-only. Setting up custom SMTP, turning on the Send Email hook, or moving to a paid plan unlocks it.
+- The built-in email service only delivers to addresses on the project's team and is capped at 2 emails per hour, so confirmation and password-reset mail to ordinary visitors does not arrive at all today.
+
+To switch new sign-ups to a code, in this order:
+
+1. Set up custom SMTP (Authentication → Emails → SMTP Settings). Any provider works; the Free plan allows it.
+2. Edit Authentication → Emails → Templates → "Confirm sign up" so the body includes the code, for example:
+   `<h2>Confirm your email</h2><p>Your code is {{ .Token }}</p><p>Enter it on the site to finish signing up.</p>`
+3. Set `window.FCU_SIGNUP_CODE_PRIMARY = true` in `js/supabase-config.js` so the site asks for the code as the main step.
+
+Until all three are done, new accounts keep confirming with the link, and the site tells them so.
