@@ -9,6 +9,7 @@
 
 /* ---------- icon buttons: centre the glyph inside the box ---------- */
 .icon-btn{display:grid;place-items:center;padding:0}
+@media(min-width:901px){.mobile-menu{display:none}}
 
 /* ---------- 1. Desktop track ring ---------- */
 .ring-stage{position:relative;height:372px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;place-items:center;padding:2px 0}
