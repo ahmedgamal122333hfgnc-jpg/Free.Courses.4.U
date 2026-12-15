@@ -25,35 +25,69 @@ create table if not exists public.user_interests (
 create table if not exists public.enrollments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  course_url text not null,
+  course_id integer not null,
+  course_url text not null check (course_url ~ '^https?://'),
   course_title text not null,
   track text,
   status text not null default 'in_progress' check (status in ('in_progress','completed')),
   started_at timestamptz not null default now(),
   completed_at timestamptz,
   updated_at timestamptz not null default now(),
-  unique(user_id, course_url)
+  unique(user_id, course_id)
 );
 
 create table if not exists public.favorites (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  course_url text not null,
+  course_id integer not null,
+  course_url text not null check (course_url ~ '^https?://'),
   course_title text not null,
   track text,
   created_at timestamptz not null default now(),
-  unique(user_id, course_url)
+  unique(user_id, course_id)
 );
 
 create table if not exists public.activity_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   event_type text not null check (event_type in ('started','favorite','completed','opened')),
+  course_id integer,
   course_url text,
   course_title text,
   track text,
   created_at timestamptz not null default now()
 );
+
+-- Upgrading an older install: the create statements above are skipped when the
+-- tables already exist, so bring a table made from an earlier version of this
+-- file in line with the current shape. course_id is the course number in
+-- js/app.js. Rows saved before course_id existed have no course number and must
+-- be cleared by hand before the not-null step.
+alter table public.favorites    add column if not exists course_id integer;
+alter table public.enrollments  add column if not exists course_id integer;
+alter table public.activity_logs add column if not exists course_id integer;
+alter table public.favorites   drop constraint if exists favorites_user_id_course_url_key;
+alter table public.enrollments drop constraint if exists enrollments_user_id_course_url_key;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.favorites'::regclass and conname = 'favorites_user_id_course_id_key'
+  ) then
+    alter table public.favorites add constraint favorites_user_id_course_id_key unique (user_id, course_id);
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.enrollments'::regclass and conname = 'enrollments_user_id_course_id_key'
+  ) then
+    alter table public.enrollments add constraint enrollments_user_id_course_id_key unique (user_id, course_id);
+  end if;
+end
+$$;
+
+alter table public.favorites   alter column course_id set not null;
+alter table public.enrollments alter column course_id set not null;
 
 create index if not exists user_interests_user_idx on public.user_interests(user_id);
 create index if not exists enrollments_user_updated_idx on public.enrollments(user_id, updated_at desc);
