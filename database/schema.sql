@@ -106,6 +106,8 @@ drop policy if exists "profile insert own" on public.profiles;
 create policy "profile insert own" on public.profiles for insert to authenticated with check (auth.uid() = id);
 drop policy if exists "profile update own" on public.profiles;
 create policy "profile update own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+drop policy if exists "profile delete own" on public.profiles;
+create policy "profile delete own" on public.profiles for delete to authenticated using (auth.uid() = id);
 
 drop policy if exists "interests own all" on public.user_interests;
 create policy "interests own all" on public.user_interests for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
@@ -118,6 +120,18 @@ create policy "favorites own all" on public.favorites for all to authenticated u
 
 drop policy if exists "activity own all" on public.activity_logs;
 create policy "activity own all" on public.activity_logs for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Table privileges for signed-in users. Row Level Security decides which rows
+-- they may touch; without these grants PostgREST answers "permission denied for
+-- table ..." before any policy is consulted. Anonymous visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.profiles,
+  public.user_interests,
+  public.enrollments,
+  public.favorites,
+  public.activity_logs
+  to authenticated;
 
 -- New users automatically receive a basic profile.
 create or replace function public.handle_new_user()
