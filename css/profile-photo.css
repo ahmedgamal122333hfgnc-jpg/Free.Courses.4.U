@@ -53,7 +53,8 @@
   100%{transform:scale(1);opacity:1}
 }
 
-.profile-photo-copy{display:grid;gap:6px;min-width:210px;flex:1 1 220px}
+.profile-photo-copy{display:grid;gap:6px;min-width:0;flex:1 1 220px}
+.profile-photo-copy .account-muted{overflow-wrap:anywhere;word-break:break-word}
 .profile-photo-copy strong{font-size:15px}
 .profile-photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .profile-photo-hint{
@@ -72,9 +73,16 @@ body.light .profile-photo-hint.is-error{color:#a4142a}
 body.light .profile-photo-hint.is-ok{color:#1f6b46}
 
 @media(max-width:560px){
-  .profile-photo-row{padding:14px}
-  .profile-photo-btn .account-avatar{width:74px;height:74px}
+  /* Keep the avatar and its buttons on one row on a phone, and let a long
+     email wrap instead of pushing the panel wider than the screen. */
+  .profile-photo-row{padding:14px;gap:12px;flex-wrap:nowrap;align-items:flex-start}
+  .profile-photo-btn .account-avatar{width:64px;height:64px}
+  .profile-photo-badge{width:24px;height:24px;font-size:13px}
+  .profile-photo-copy{flex:1 1 auto;min-width:0}
+  .profile-photo-actions .account-button{flex:1 1 auto}
   .profile-photo-hint{max-width:none}
+  #profilePanel .account-form-actions{width:100%}
+  #profilePanel .account-form-actions .account-button{flex:1 1 100%}
 }
 
 @media(prefers-reduced-motion:reduce){
