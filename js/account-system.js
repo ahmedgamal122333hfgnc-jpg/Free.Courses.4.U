@@ -544,7 +544,7 @@
     const existing = new Set([...enrolled, ...saved].map(x=>x.course_url));
     const localCourses = Array.isArray(window.FCU_COURSES) ? window.FCU_COURSES : [];
     const candidates = localCourses.filter(c => !existing.has(c.url) && (!top.length || top.some(t => (c.track || "").toLowerCase().includes(t) || t.includes((c.track || "").toLowerCase()))));
-    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML(c.title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(c.url)}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
+    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(c.url)}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
   }
 
   async function markCompleted(url) {
