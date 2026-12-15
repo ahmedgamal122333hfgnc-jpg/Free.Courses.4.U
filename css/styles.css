@@ -204,9 +204,6 @@ body.light .skeleton-block{background:rgba(0,0,0,.07)}body.light .course-skeleto
 .account-auth-error{min-height:20px;color:#ff8998;font-size:12px}
 .account-auth-switch{margin-top:16px;color:#b9adaf;text-align:center;font-size:13px}
 .account-auth-switch button{border:0;background:none;color:#ff7182;font-weight:800}
-.account-google{width:100%;margin-top:10px;background:#f5f2ed;color:#181112;border:0}
-.account-divider{display:flex;align-items:center;gap:12px;color:#8f8385;font-size:11px;margin:18px 0}
-.account-divider:before,.account-divider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.12)}
 .account-favorite-btn{border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.18);color:#f3c0c6;border-radius:9px;padding:7px 10px;font-size:12px}
 .course-card .account-favorite-btn{margin-top:10px}
 .account-empty{padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
@@ -287,8 +284,6 @@ body.light .account-field label{color:#514345}
 body.light .account-field input{background:#fff;color:#21191A;border-color:rgba(48,31,32,.16)}
 body.light .account-field input:focus{border-color:#9B2030;box-shadow:0 0 0 3px rgba(139,13,26,.09)}
 body.light .account-auth-switch button{color:#8B0D1A}
-body.light .account-divider{color:#8B807D}
-body.light .account-divider:before,body.light .account-divider:after{background:rgba(48,31,32,.13)}
 body.light .account-favorite-btn{background:#F8F4F1;color:#8B0D1A;border-color:rgba(139,13,26,.18)}
 body.light .account-interest{background:#fff;border-color:var(--line);color:#35282A}
 body.light .account-avatar{background:#F1E9E5;border-color:rgba(139,13,26,.35)}
