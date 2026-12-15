@@ -75,7 +75,17 @@ Recommended safe workflow:
 - Signed-in users can start courses, save favorites, mark courses completed, edit their display name and upload a profile photo, and select interests.
 - Dashboard recommendations combine manually selected interests with recorded activity.
 - The course provider's external website is not integrated with this site, so completion is self-reported with the “Mark completed” button.
-- Profile picture is chosen from the user's device (button, avatar click, or drag and drop). The browser crops it square, scales it to 512 px and compresses it, then the result is saved inside `profiles.avatar_url` as an inline image (data URL). No storage bucket is required. Accepted files are images up to 8 MB; the stored copy is kept under 300 KB.
+- Profile picture is chosen from the user's device (the Upload button, the avatar itself, or drag and drop).
+  The browser centre-crops it to a square, scales it to 512 px and compresses it, then uploads it to the
+  public `avatars` storage bucket inside the user's own folder (`<user id>/avatar-<timestamp>.webp`).
+  Only that file's public address is saved in `profiles.avatar_url`, which the site already renders.
+  Accepted files are images up to 8 MB; the uploaded copy is kept under 600 KB.
+
+  Storage setup, once per project: create a bucket named `avatars`, mark it public, set a 2 MB file
+  size limit and the MIME type `image/*`. Then add a policy to that bucket from the template
+  "Give users access to only their own top level folder named as uid" and apply it to the
+  `authenticated` role for SELECT, INSERT, UPDATE and DELETE. Without those policies the upload
+  is refused by row level security and the site tells the user the photo could not be uploaded.
 
 ## Important implementation note
 
