@@ -440,6 +440,7 @@
 
   async function renderDashboard() {
     if (!session) return;
+    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
     pendingAvatar = null; // an unsaved photo is dropped when the panel is rebuilt
     const userId = session.user.id;
     const [enrollments, favorites, interests, activity] = await Promise.all([
@@ -492,7 +493,7 @@
       </div>
       <form id="profileForm" class="account-form-actions">
         <input id="profileName" class="account-button" aria-label="Display name" maxlength="60" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name">
-        <button class="account-button primary" type="submit">Save profile</button>
+        <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
       </form>
       <button class="account-button" id="changePasswordBtn" type="button" style="margin-top:12px">Change password</button>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
@@ -528,14 +529,36 @@
   async function saveProfile(event) {
     event.preventDefault();
     const display_name = $("#profileName").value.trim();
-    // A photo the user picked but has not saved yet wins; otherwise keep what is stored.
-    const avatar_url = pendingAvatar ? pendingAvatar.value : (profile?.avatar_url || null);
     if (!display_name) return toast("Please enter your name.");
-    if (avatar_url && avatar_url.length > AVATAR_MAX_STORED) return toast("That photo is too large to save. Pick another one.");
+    const saveButton = $("#profileSaveBtn");
+    const previousAvatar = profile?.avatar_url || null;
+    let avatar_url = previousAvatar;
+    if (pendingAvatar) {
+      if (pendingAvatar.removed) {
+        avatar_url = null;
+      } else {
+        if (saveButton) { saveButton.disabled = true; saveButton.textContent = "Uploading…"; }
+        setAvatarNote("Uploading your photo…", "busy");
+        try {
+          avatar_url = await uploadAvatar(pendingAvatar.blob);
+        } catch (error) {
+          setAvatarNote(error.message || "The photo could not be uploaded. Try again.", "error");
+          toast("Photo upload failed. Your profile was not changed.");
+          return;
+        } finally {
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Save profile"; }
+        }
+      }
+    }
     const { data, error } = await client.from("profiles").upsert({
       id: session.user.id, display_name, avatar_url, updated_at: new Date().toISOString()
     }).select().single();
-    if (error) return toast(error.message);
+    if (error) {
+      setAvatarNote(error.message, "error");
+      return toast(error.message);
+    }
+    if (previousAvatar && previousAvatar !== avatar_url) removeStoredAvatar(previousAvatar);
+    if (pendingAvatar?.url) URL.revokeObjectURL(pendingAvatar.url);
     profile = data;
     pendingAvatar = null;
     updateAccountButton();
@@ -543,13 +566,15 @@
     toast("Profile updated.");
   }
 
-  /* ---------- Profile photo: pick from device, preview, save with the profile ----------
-     The photo is cropped square and compressed in the browser, then stored in
-     profiles.avatar_url as an inline image, so no storage bucket is needed. */
+  /* ---------- Profile photo: pick from device, preview, upload with the profile ----------
+     The browser centre-crops the photo to a square, scales it to 512 px and compresses it.
+     The result is uploaded to the public "avatars" bucket inside the user's own folder, and
+     only the public address of that file is saved in profiles.avatar_url. */
   const AVATAR_FALLBACK = "assets/images/default-avatar.svg";
+  const AVATAR_BUCKET = "avatars";
   const AVATAR_MAX_FILE = 8 * 1024 * 1024;
-  const AVATAR_MAX_STORED = 300 * 1024;
-  let pendingAvatar = null; // { value: dataUrl | null } once the user picks or removes a photo
+  const AVATAR_MAX_UPLOAD = 600 * 1024;
+  let pendingAvatar = null; // { blob, url } once a photo is picked, or { removed: true }
 
   function humanSize(bytes) {
     return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -602,16 +627,70 @@
     return canvas;
   }
 
-  function compressAvatar(source) {
+  function dataUrlToBlob(url) {
+    const parts = url.split(",");
+    const type = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/webp";
+    const binary = atob(parts[1] || "");
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type });
+  }
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise(resolve => {
+      if (typeof canvas.toBlob === "function") {
+        canvas.toBlob(blob => resolve(blob), type, quality);
+      } else {
+        resolve(dataUrlToBlob(canvas.toDataURL(type, quality)));
+      }
+    });
+  }
+
+  async function compressAvatar(source) {
     const type = avatarMimeType();
     for (const side of [512, 384, 256]) {
       const canvas = squareCanvas(source, side, type);
-      for (const quality of [0.9, 0.82, 0.72, 0.6, 0.5]) {
-        const url = canvas.toDataURL(type, quality);
-        if (url.length <= AVATAR_MAX_STORED) return url;
+      for (const quality of [0.9, 0.82, 0.72, 0.6]) {
+        const blob = await canvasToBlob(canvas, type, quality);
+        if (blob && blob.size <= AVATAR_MAX_UPLOAD) return blob;
       }
     }
     throw new Error("That photo is too detailed to save. Try a smaller or simpler one.");
+  }
+
+  function avatarUploadError(error) {
+    const message = String((error && error.message) || "");
+    if (/bucket not found/i.test(message)) return "Photo uploads are not set up on this site yet. Please tell the site owner.";
+    if (/row-level security|not allowed|permission/i.test(message)) return "That photo could not be uploaded. Sign out and back in, then try again.";
+    if (/too large|maximum allowed size/i.test(message)) return "That photo is too large. Choose a smaller one.";
+    return message || "The photo could not be uploaded. Try again.";
+  }
+
+  async function uploadAvatar(blob) {
+    const extension = blob.type === "image/png" ? "png" : blob.type === "image/jpeg" ? "jpg" : "webp";
+    const path = `${session.user.id}/avatar-${Date.now()}.${extension}`;
+    const { error } = await client.storage.from(AVATAR_BUCKET).upload(path, blob, {
+      contentType: blob.type || "image/webp",
+      cacheControl: "3600",
+      upsert: false
+    });
+    if (error) throw new Error(avatarUploadError(error));
+    const { data } = client.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    if (!data || !data.publicUrl) throw new Error("The photo uploaded but its address could not be read. Try again.");
+    return data.publicUrl;
+  }
+
+  // Replacing a photo leaves the old file behind; removing it is best effort only.
+  function removeStoredAvatar(url) {
+    try {
+      const base = client.storage.from(AVATAR_BUCKET).getPublicUrl("").data?.publicUrl || "";
+      if (!base || !url || !url.startsWith(base)) return;
+      const path = decodeURIComponent(url.slice(base.length).split("?")[0]);
+      if (!path) return;
+      client.storage.from(AVATAR_BUCKET).remove([path]).catch(() => {});
+    } catch (error) {
+      /* the old file is only a leftover, nothing to report */
+    }
   }
 
   async function handleAvatarFile(file) {
@@ -632,18 +711,19 @@
     setAvatarNote("Preparing your photo…", "busy");
     try {
       const source = await decodeImage(file);
-      const dataUrl = compressAvatar(source);
-      pendingAvatar = { value: dataUrl };
+      const blob = await compressAvatar(source);
+      if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
+      pendingAvatar = { blob, url: URL.createObjectURL(blob) };
       const preview = $("#profileAvatarImg");
       if (preview) {
-        preview.src = dataUrl;
+        preview.src = pendingAvatar.url;
         preview.classList.remove("is-pending");
         void preview.offsetWidth;
         preview.classList.add("is-pending");
       }
       const removeButton = $("#profilePhotoRemove");
       if (removeButton) removeButton.hidden = false;
-      setAvatarNote(`Photo ready (${humanSize(Math.round(dataUrl.length * 0.75))}). Press “Save profile” to keep it.`, "ok");
+      setAvatarNote(`Photo ready (${humanSize(blob.size)}). Press “Save profile” to keep it.`, "ok");
     } catch (error) {
       setAvatarNote(error.message || "That photo could not be used.", "error");
     } finally {
@@ -661,7 +741,8 @@
     $("#profilePhotoBtn")?.addEventListener("click", open);
     input.addEventListener("change", event => handleAvatarFile(event.target.files && event.target.files[0]));
     $("#profilePhotoRemove")?.addEventListener("click", () => {
-      pendingAvatar = { value: null };
+      if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
+      pendingAvatar = { removed: true };
       const preview = $("#profileAvatarImg");
       if (preview) { preview.src = AVATAR_FALLBACK; preview.classList.remove("is-pending"); }
       const removeButton = $("#profilePhotoRemove");
