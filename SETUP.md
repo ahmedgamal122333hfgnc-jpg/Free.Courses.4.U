@@ -72,10 +72,10 @@ Recommended safe workflow:
 ## Current behavior
 
 - Public visitors can continue browsing the existing course catalog.
-- Signed-in users can start courses, save favorites, mark courses completed, edit display name/avatar URL, and select interests.
+- Signed-in users can start courses, save favorites, mark courses completed, edit their display name and upload a profile photo, and select interests.
 - Dashboard recommendations combine manually selected interests with recorded activity.
 - The course provider's external website is not integrated with this site, so completion is self-reported with the “Mark completed” button.
-- Profile picture is currently stored as an image URL. An upload bucket can be added later if you want direct photo uploads.
+- Profile picture is chosen from the user's device (button, avatar click, or drag and drop). The browser crops it square, scales it to 512 px and compresses it, then the result is saved inside `profiles.avatar_url` as an inline image (data URL). No storage bucket is required. Accepted files are images up to 8 MB; the stored copy is kept under 300 KB.
 
 ## Important implementation note
 
