@@ -26,6 +26,8 @@
   let profile = null;
   let dashboardPage = null;
   let modal = null;
+  let favoriteIds = new Set();
+  let enrolledIds = new Set();
 
   function toast(message) {
     const node = $("#toast");
@@ -179,6 +181,7 @@
     session = data.session;
     await loadProfile();
     updateAccountButton();
+    await loadCourseState();
     if ($("#page-dashboard")?.classList.contains("active")) await renderDashboard();
   }
 
@@ -277,28 +280,82 @@
     return { id: Number.isFinite(id) && id > 0 ? id : null, title, url, track };
   }
 
+  function paintCard(card) {
+    const id = courseDetails(card).id;
+    const saveButton = $("[data-save-course]", card);
+    if (saveButton) {
+      const saved = id !== null && favoriteIds.has(id);
+      saveButton.classList.toggle("saved", saved);
+      saveButton.setAttribute("aria-pressed", saved ? "true" : "false");
+      saveButton.textContent = saved ? "\u2665 Saved" : "\u2661 Save";
+      saveButton.title = saved ? "Remove from your favorites" : "Save to your favorites";
+    }
+    const startButton = $("[data-start-course]", card);
+    if (startButton) {
+      const enrolled = id !== null && enrolledIds.has(id);
+      startButton.classList.toggle("enrolled", enrolled);
+      startButton.textContent = enrolled ? "\u2713 In My Courses" : "Start course";
+    }
+  }
+
+  function paintAllCards() {
+    $$(".course-card").forEach(paintCard);
+  }
+
+  // The button state always comes from the rows in the database for the
+  // signed-in user, so a reload shows the same thing the database holds.
+  async function loadCourseState() {
+    favoriteIds = new Set();
+    enrolledIds = new Set();
+    if (session && client) {
+      const [saved, enrolled] = await Promise.all([
+        client.from("favorites").select("course_id").eq("user_id", session.user.id),
+        client.from("enrollments").select("course_id").eq("user_id", session.user.id)
+      ]);
+      if (saved.error) console.warn(saved.error.message);
+      if (enrolled.error) console.warn(enrolled.error.message);
+      (saved.data || []).forEach(row => { if (row.course_id != null) favoriteIds.add(Number(row.course_id)); });
+      (enrolled.data || []).forEach(row => { if (row.course_id != null) enrolledIds.add(Number(row.course_id)); });
+    }
+    paintAllCards();
+  }
+
   async function saveCourse(card, favorite = false) {
     if (!session) { openModal("signin"); return; }
     const course = courseDetails(card);
     if (!course.url) return;
     if (!course.id) return toast("Could not read this course. Refresh the page and try again.");
     if (favorite) {
+      if (favoriteIds.has(course.id)) {
+        const { error } = await client.from("favorites").delete()
+          .eq("user_id", session.user.id).eq("course_id", course.id);
+        if (error) return toast(error.message);
+        favoriteIds.delete(course.id);
+        paintAllCards();
+        toast("Removed from your favorites.");
+        return;
+      }
       const { error } = await client.from("favorites").upsert({
         user_id: session.user.id, course_id: course.id, course_url: course.url,
         course_title: course.title, track: course.track
       }, { onConflict: "user_id,course_id" });
       if (error) return toast(error.message);
+      favoriteIds.add(course.id);
+      paintAllCards();
       await logActivity("favorite", course);
       toast("Saved to your favorites.");
-    } else {
-      const { error } = await client.from("enrollments").upsert({
-        user_id: session.user.id, course_id: course.id, course_url: course.url,
-        course_title: course.title, track: course.track, status: "in_progress"
-      }, { onConflict: "user_id,course_id" });
-      if (error) return toast(error.message);
-      await logActivity("started", course);
-      toast("Course added to My Courses.");
+      return;
     }
+    if (enrolledIds.has(course.id)) { toast("This course is already in My Courses."); return; }
+    const { error } = await client.from("enrollments").upsert({
+      user_id: session.user.id, course_id: course.id, course_url: course.url,
+      course_title: course.title, track: course.track, status: "in_progress"
+    }, { onConflict: "user_id,course_id" });
+    if (error) return toast(error.message);
+    enrolledIds.add(course.id);
+    paintAllCards();
+    await logActivity("started", course);
+    toast("Course added to My Courses.");
   }
 
   async function renderDashboard() {
@@ -392,6 +449,9 @@
     const { error } = await client.auth.signOut();
     if (error) return toast(error.message);
     session = null; profile = null;
+    favoriteIds = new Set();
+    enrolledIds = new Set();
+    paintAllCards();
     updateAccountButton();
     if (typeof window.showPage === "function") window.showPage("home");
     toast("Signed out.");
@@ -409,6 +469,7 @@
         link.insertAdjacentElement("afterend", actions);
         $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
         $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
+        paintCard(card);
       });
     };
     const grid = $("#courseGrid");
@@ -454,7 +515,7 @@
     await refreshSession();
     client.auth.onAuthStateChange((_event, newSession) => {
       session = newSession;
-      setTimeout(async () => { await loadProfile(); updateAccountButton(); }, 0);
+      setTimeout(async () => { await loadProfile(); updateAccountButton(); await loadCourseState(); }, 0);
     });
     installNavigation();
     installCourseActions();
