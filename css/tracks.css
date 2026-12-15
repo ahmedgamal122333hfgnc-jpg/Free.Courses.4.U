@@ -1,0 +1,86 @@
+/* ============================================================
+   Track ring, phone track grid and course-card actions.
+   Approved design (Dec 2026):
+   1. Desktop: four interactive track nodes around the 4U mark.
+   2. Phone: compact 2x2 track grid under the hero heading.
+   3. Cards: instant save colour + a single heart pulse, and no
+      card waits for the scroll-reveal observer.
+   ============================================================ */
+
+/* ---------- icon buttons: centre the glyph inside the box ---------- */
+.icon-btn{display:grid;place-items:center;padding:0}
+
+/* ---------- 1. Desktop track ring ---------- */
+.ring-stage{position:relative;height:372px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;place-items:center;padding:2px 0}
+.ring-orbit{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:1px solid rgba(193,55,70,.16)}
+.ring-orbit-a{width:302px;height:302px;margin:-151px 0 0 -151px;animation:ringSpin 64s linear infinite}
+.ring-orbit-b{width:214px;height:214px;margin:-107px 0 0 -107px;border-color:rgba(245,242,237,.10);border-style:dashed;animation:ringSpinBack 88s linear infinite}
+.ring-stage .orb-core{position:absolute;left:50%;top:50%;margin:-65px 0 0 -65px;z-index:3}
+.ring-track{position:relative;z-index:2;width:100%;max-width:186px;display:flex;flex-direction:column;gap:11px;text-align:left;border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:linear-gradient(135deg,rgba(139,13,26,.20),rgba(23,21,22,.78) 62%);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);cursor:pointer;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .28s,box-shadow .28s,opacity .28s,background .28s}
+.ring-track .rt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ring-track .rt-name{font-size:14.5px;font-weight:700;letter-spacing:-.015em;display:block;line-height:1.3}
+.ring-track .rt-name small{font-size:10px;font-weight:600;color:#8e8380;letter-spacing:.06em;margin-inline-start:7px}
+.ring-track .track-icon{font-size:22px;width:28px;height:28px}
+.ring-track .arrow-circle{transition:transform .28s,background .28s,color .28s,border-color .28s}
+.rt-ai{grid-area:1/1;justify-self:start;align-self:start}
+.rt-en{grid-area:1/2;justify-self:end;align-self:start}
+.rt-prog{grid-area:2/2;justify-self:end;align-self:end}
+.rt-cyber{grid-area:2/1;justify-self:start;align-self:end}
+.ring-stage:hover .ring-track:not(:hover){opacity:.52}
+.ring-track:hover,.ring-track:focus-visible{opacity:1;transform:translateY(-4px) scale(1.03);border-color:rgba(200,60,77,.62);box-shadow:0 20px 44px rgba(0,0,0,.36),0 0 0 1px rgba(200,60,77,.22);outline:none;background:linear-gradient(135deg,rgba(139,13,26,.42),rgba(23,21,22,.86) 62%)}
+.ring-track:hover .arrow-circle,.ring-track:focus-visible .arrow-circle{transform:rotate(45deg);background:#a3192b;color:#fff;border-color:transparent}
+.ring-track:active{transform:translateY(-1px) scale(1.0)}
+.ring-stage .art-caption{display:none}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes ringSpinBack{to{transform:rotate(-360deg)}}
+
+/* ---------- 2. Phone: 2x2 tracks under the heading ---------- */
+.mobile-tracks{display:none}
+@media(max-width:760px){
+  .mobile-tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 2px}
+  .mt-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 12px;min-height:92px;background:linear-gradient(135deg,rgba(139,13,26,.22),rgba(23,21,22,.82) 66%);cursor:pointer;transition:transform .2s,border-color .2s}
+  .mt-card .track-icon{font-size:20px;width:26px;height:26px}
+  .mt-name{font-size:13.5px;font-weight:700;letter-spacing:-.01em;display:block;line-height:1.3}
+  .mt-name small{font-size:9.5px;font-weight:600;color:#8e8380;letter-spacing:.06em;margin-inline-start:6px}
+  .mt-arrow{position:absolute;top:11px;inset-inline-end:11px;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--muted);transition:transform .2s,background .2s,color .2s,border-color .2s}
+  .mt-card:active{transform:scale(.97);border-color:rgba(200,60,77,.5)}
+  .mt-card:active .mt-arrow{transform:rotate(45deg);background:#a3192b;color:#fff;border-color:transparent}
+  .ring-stage{display:none}
+  #page-home .section-heading,#page-home .track-grid{display:none}
+}
+
+/* ---------- 3. Course-card actions ---------- */
+.course-card .account-button.primary{border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;line-height:1;background:linear-gradient(120deg,#8B0D1A,#b32234);color:#fff;box-shadow:0 8px 22px rgba(139,13,26,.22);transition:box-shadow .18s,transform .12s}
+.course-card .account-button.primary:hover{box-shadow:0 10px 26px rgba(139,13,26,.34)}
+.course-card .account-button.primary.enrolled{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);box-shadow:none}
+.course-card .account-favorite-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;line-height:1;background:transparent;color:var(--text);transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
+.course-card .account-favorite-btn:hover{border-color:rgba(200,60,77,.5)}
+.course-card .account-favorite-btn .fc-heart{font-size:15px;line-height:1;display:inline-block;color:#c96a76}
+.course-card .account-favorite-btn.saved{background:linear-gradient(120deg,#8B0D1A,#b32234);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(139,13,26,.24)}
+.course-card .account-favorite-btn.saved .fc-heart{color:#fff}
+.course-card .account-favorite-btn.pulse .fc-heart{animation:heartPulse .52s cubic-bezier(.2,.7,.2,1)}
+@keyframes heartPulse{0%{transform:scale(1)}32%{transform:scale(1.6)}62%{transform:scale(.9)}100%{transform:scale(1)}}
+
+/* cards and track tiles never wait for scroll */
+.course-card.reveal,.track-card.reveal,.institution-card.reveal,.cert-explain.reveal{opacity:1!important;animation:none!important;transform:none}
+
+/* ---------- light theme ---------- */
+body.light .ring-track{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(241,234,229,.86) 62%);box-shadow:0 12px 28px rgba(60,30,30,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+body.light .ring-track:hover,body.light .ring-track:focus-visible{background:linear-gradient(135deg,#fff,#f6ece7 62%);border-color:rgba(163,25,43,.45);box-shadow:0 20px 44px rgba(60,30,30,.16),0 0 0 1px rgba(163,25,43,.18)}
+body.light .ring-orbit{border-color:rgba(139,13,26,.13)}
+body.light .ring-orbit-b{border-color:rgba(30,20,20,.10)}
+body.light .mt-card{background:linear-gradient(145deg,#fff,#F1EAE5 100%)}
+body.light .course-card .account-favorite-btn{background:#fff;border-color:rgba(30,20,20,.14)}
+body.light .course-card .account-favorite-btn.saved{background:linear-gradient(120deg,#8B0D1A,#b32234);color:#fff;border-color:transparent}
+body.light .course-card .account-button.primary.enrolled{background:#fff;color:var(--text)}
+
+/* ---------- RTL ---------- */
+body[dir=rtl] .ring-track,body[dir=rtl] .mt-card{text-align:right}
+
+/* ---------- reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .ring-orbit-a,.ring-orbit-b{animation:none!important}
+  .ring-track,.ring-track .arrow-circle,.mt-card,.course-card .account-favorite-btn,.course-card .account-favorite-btn .fc-heart{transition:none!important}
+  .ring-track:hover,.ring-track:focus-visible{transform:none}
+  .course-card .account-favorite-btn.pulse .fc-heart{animation:none!important}
+}
