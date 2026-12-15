@@ -440,6 +440,7 @@
 
   async function renderDashboard() {
     if (!session) return;
+    pendingAvatar = null; // an unsaved photo is dropped when the panel is rebuilt
     const userId = session.user.id;
     const [enrollments, favorites, interests, activity] = await Promise.all([
       client.from("enrollments").select("*").eq("user_id", userId).order("updated_at", { ascending: false }),
@@ -473,19 +474,31 @@
       </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
     $("#recommendationsList").innerHTML = buildRecommendations(enrolled, saved, manual, logs);
     $("#profilePanel").innerHTML = `
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <img class="account-avatar" src="${escapeHTML(profile?.avatar_url || "assets/images/default-avatar.svg")}" alt="">
-        <div><strong>${escapeHTML(profile?.display_name || "Learner")}</strong><div class="account-muted">${escapeHTML(session.user.email)}</div></div>
+      <div class="profile-photo-row" id="profilePhotoRow">
+        <button class="profile-photo-btn" id="profilePhotoBtn" type="button" aria-label="Change profile photo">
+          <img class="account-avatar" id="profileAvatarImg" src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
+          <span class="profile-photo-badge" aria-hidden="true">+</span>
+        </button>
+        <div class="profile-photo-copy">
+          <strong>${escapeHTML(profile?.display_name || "Learner")}</strong>
+          <div class="account-muted">${escapeHTML(session.user.email)}</div>
+          <div class="profile-photo-actions">
+            <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+            <button class="account-button" id="profilePhotoPick" type="button">Upload photo</button>
+            <button class="account-button" id="profilePhotoRemove" type="button"${profile?.avatar_url ? "" : " hidden"}>Remove</button>
+          </div>
+          <small class="profile-photo-hint" id="profilePhotoHint" role="status">Pick a photo from your device. It is cropped square and shrunk before it is saved.</small>
+        </div>
       </div>
       <form id="profileForm" class="account-form-actions">
         <input id="profileName" class="account-button" aria-label="Display name" maxlength="60" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name">
-        <input id="profileAvatar" class="account-button" aria-label="Avatar image URL" type="url" value="${escapeHTML(profile?.avatar_url || "")}" placeholder="Profile photo URL (optional)">
         <button class="account-button primary" type="submit">Save profile</button>
       </form>
       <button class="account-button" id="changePasswordBtn" type="button" style="margin-top:12px">Change password</button>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
     $("#profileForm").addEventListener("submit", saveProfile);
     $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
+    wireProfilePhoto();
   }
 
   function buildRecommendations(enrolled, saved, manual, logs) {
@@ -515,16 +528,159 @@
   async function saveProfile(event) {
     event.preventDefault();
     const display_name = $("#profileName").value.trim();
-    const avatar_url = $("#profileAvatar").value.trim() || null;
+    // A photo the user picked but has not saved yet wins; otherwise keep what is stored.
+    const avatar_url = pendingAvatar ? pendingAvatar.value : (profile?.avatar_url || null);
     if (!display_name) return toast("Please enter your name.");
+    if (avatar_url && avatar_url.length > AVATAR_MAX_STORED) return toast("That photo is too large to save. Pick another one.");
     const { data, error } = await client.from("profiles").upsert({
       id: session.user.id, display_name, avatar_url, updated_at: new Date().toISOString()
     }).select().single();
     if (error) return toast(error.message);
     profile = data;
+    pendingAvatar = null;
     updateAccountButton();
     await renderDashboard();
     toast("Profile updated.");
+  }
+
+  /* ---------- Profile photo: pick from device, preview, save with the profile ----------
+     The photo is cropped square and compressed in the browser, then stored in
+     profiles.avatar_url as an inline image, so no storage bucket is needed. */
+  const AVATAR_FALLBACK = "assets/images/default-avatar.svg";
+  const AVATAR_MAX_FILE = 8 * 1024 * 1024;
+  const AVATAR_MAX_STORED = 300 * 1024;
+  let pendingAvatar = null; // { value: dataUrl | null } once the user picks or removes a photo
+
+  function humanSize(bytes) {
+    return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function setAvatarNote(message, kind) {
+    const hint = $("#profilePhotoHint");
+    if (!hint) return;
+    hint.textContent = message;
+    hint.className = `profile-photo-hint${kind ? ` is-${kind}` : ""}`;
+  }
+
+  function decodeImageElement(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That image could not be read. Try a different file.")); };
+      image.src = url;
+    });
+  }
+
+  function decodeImage(file) {
+    if (typeof createImageBitmap === "function") {
+      return createImageBitmap(file).catch(() => decodeImageElement(file));
+    }
+    return decodeImageElement(file);
+  }
+
+  function avatarMimeType() {
+    const probe = document.createElement("canvas");
+    probe.width = probe.height = 1;
+    return probe.toDataURL("image/webp").startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+  }
+
+  // Centre-crop to a square the way the round avatar shows it, then scale down.
+  function squareCanvas(source, maxSide, type) {
+    const width = source.width || source.naturalWidth || 0;
+    const height = source.height || source.naturalHeight || 0;
+    const side = Math.min(width, height);
+    if (!side) throw new Error("That image looks empty. Try a different file.");
+    const out = Math.min(maxSide, side);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = out;
+    const ctx = canvas.getContext("2d");
+    if (type === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out, out); }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, out, out);
+    return canvas;
+  }
+
+  function compressAvatar(source) {
+    const type = avatarMimeType();
+    for (const side of [512, 384, 256]) {
+      const canvas = squareCanvas(source, side, type);
+      for (const quality of [0.9, 0.82, 0.72, 0.6, 0.5]) {
+        const url = canvas.toDataURL(type, quality);
+        if (url.length <= AVATAR_MAX_STORED) return url;
+      }
+    }
+    throw new Error("That photo is too detailed to save. Try a smaller or simpler one.");
+  }
+
+  async function handleAvatarFile(file) {
+    if (!file) return;
+    const button = $("#profilePhotoBtn");
+    const input = $("#profilePhotoInput");
+    if (!file.type || !file.type.startsWith("image/")) {
+      setAvatarNote("That file is not an image. Choose a JPG, PNG, WebP or GIF.", "error");
+      if (input) input.value = "";
+      return;
+    }
+    if (file.size > AVATAR_MAX_FILE) {
+      setAvatarNote(`That image is ${humanSize(file.size)}. Please choose one under 8 MB.`, "error");
+      if (input) input.value = "";
+      return;
+    }
+    button?.classList.add("is-busy");
+    setAvatarNote("Preparing your photo…", "busy");
+    try {
+      const source = await decodeImage(file);
+      const dataUrl = compressAvatar(source);
+      pendingAvatar = { value: dataUrl };
+      const preview = $("#profileAvatarImg");
+      if (preview) {
+        preview.src = dataUrl;
+        preview.classList.remove("is-pending");
+        void preview.offsetWidth;
+        preview.classList.add("is-pending");
+      }
+      const removeButton = $("#profilePhotoRemove");
+      if (removeButton) removeButton.hidden = false;
+      setAvatarNote(`Photo ready (${humanSize(Math.round(dataUrl.length * 0.75))}). Press “Save profile” to keep it.`, "ok");
+    } catch (error) {
+      setAvatarNote(error.message || "That photo could not be used.", "error");
+    } finally {
+      button?.classList.remove("is-busy");
+      if (input) input.value = "";
+    }
+  }
+
+  function wireProfilePhoto() {
+    const row = $("#profilePhotoRow");
+    const input = $("#profilePhotoInput");
+    if (!row || !input) return;
+    const open = () => input.click();
+    $("#profilePhotoPick")?.addEventListener("click", open);
+    $("#profilePhotoBtn")?.addEventListener("click", open);
+    input.addEventListener("change", event => handleAvatarFile(event.target.files && event.target.files[0]));
+    $("#profilePhotoRemove")?.addEventListener("click", () => {
+      pendingAvatar = { value: null };
+      const preview = $("#profileAvatarImg");
+      if (preview) { preview.src = AVATAR_FALLBACK; preview.classList.remove("is-pending"); }
+      const removeButton = $("#profilePhotoRemove");
+      if (removeButton) removeButton.hidden = true;
+      setAvatarNote("Photo removed. Press “Save profile” to confirm.", "busy");
+    });
+    ["dragenter", "dragover"].forEach(type => row.addEventListener(type, event => {
+      event.preventDefault();
+      row.classList.add("is-dragging");
+    }));
+    ["dragleave", "dragend"].forEach(type => row.addEventListener(type, event => {
+      event.preventDefault();
+      row.classList.remove("is-dragging");
+    }));
+    row.addEventListener("drop", event => {
+      event.preventDefault();
+      row.classList.remove("is-dragging");
+      handleAvatarFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);
+    });
   }
 
   async function signOut() {
