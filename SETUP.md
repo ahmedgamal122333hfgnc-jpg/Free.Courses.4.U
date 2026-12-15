@@ -25,9 +25,7 @@ FREE-COURSES-4-U-v2/
 2. In Project Settings → API, copy:
    - Project URL
    - anon / publishable public key
-3. Open `js/supabase-config.js` and replace:
-   - `YOUR_SUPABASE_PROJECT_URL`
-   - `YOUR_SUPABASE_ANON_PUBLIC_KEY`
+3. `js/supabase-config.js` in this repository is already filled in with the project URL and the publishable key. If you ever move to a different Supabase project, replace those two values there.
 4. Never put the `service_role` key in frontend files. The anon/public key is designed for browser use when RLS is correctly enabled.
 
 ## 2. Create the database
@@ -43,9 +41,10 @@ The SQL enables Row Level Security and policies so authenticated users can only 
 ## 3. Configure email authentication
 
 In Supabase → Authentication → URL Configuration:
-- Set Site URL to your published GitHub Pages URL:
-  `https://ahmedgamal122333hfgnc-jpg.github.io/Free-Courses-4-U/`
+- Set Site URL to the published GitHub Pages URL:
+  `https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/`
 - Add the same URL to Redirect URLs.
+  (The site sends confirmation and OAuth redirects back to whatever page it was opened from, so the Site URL and Redirect URLs above are what Supabase needs to accept.)
 - In Authentication → Providers → Email, choose whether email confirmation is required.
   If confirmation is enabled, a new user must click the confirmation email before signing in.
 
@@ -90,3 +89,17 @@ Recommended safe workflow:
 ## Important implementation note
 
 This first account-system package is a working foundation, not a fully audited production deployment. Before public launch, test email confirmation, Google OAuth, RLS, and account deletion in a separate test account. Never share your Supabase service-role key.
+
+## Current status (checked 15 Dec 2026)
+
+Verified against the live project at `qmkjkgnhlnajxllhyzcs.supabase.co`:
+
+- Project reachable, auth service healthy (GoTrue v2.199.0).
+- All five tables exist and Row Level Security is on, with no anonymous access. The schema has been run.
+- Email sign-up is enabled and email confirmation is required, so a new account must click the link in the confirmation email before it can sign in.
+- Google sign-in is **not** enabled on the project yet. The "Continue with Google" button on the site will fail until the Google provider is switched on.
+
+Still to do in the Supabase dashboard:
+1. Authentication → URL Configuration: set Site URL and Redirect URLs to `https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/`.
+2. Authentication → Providers → Google: enable it and add the Google client ID and secret (kept in Supabase, never in this repository).
+3. Optional: Authentication → Providers → Email, turn off "Confirm email" if you would rather new accounts sign in immediately.
