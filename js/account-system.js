@@ -15,6 +15,12 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
+  /* The official owner badge. Who owns the project is kept in the
+     public.site_owners table (readable, but only the dashboard can write it),
+     so no personal account id is published in this file. */
+  let ownerRecord = null;
+  const OWNER_BADGE = title => `<span class="owner-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.4l4.3 3.5L12 5l4.7 6.9L21 8.4 19.3 18.4H4.7L3 8.4z"/></svg>${escapeHTML(title || "Owner")}</span>`;
+
   const configReady = () =>
     window.FCU_SUPABASE_URL &&
     window.FCU_SUPABASE_ANON_KEY &&
@@ -47,6 +53,10 @@
       <div class="account-hero">
         <div class="account-auth-kicker">YOUR PERSONAL LEARNING SPACE</div>
         <h1 id="dashGreeting">Your learning journey.</h1>
+        <div class="owner-flag" id="dashOwnerFlag" hidden>
+          <span id="dashOwnerBadge"></span>
+          <span class="owner-flag-text">Official owner of FREE COURSES 4 U</span>
+        </div>
         <p>Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
         <div class="account-actions">
           <button class="account-button primary" id="editInterestsBtn">Manage interests</button>
@@ -265,9 +275,23 @@
     if ($("#page-dashboard")?.classList.contains("active")) await renderDashboard();
   }
 
+  /* Reads the owner record for this account. A missing table or a failed read
+     only means "not the owner", never a broken dashboard. */
+  async function loadOwnerRecord(userId) {
+    try {
+      const { data, error } = await client.from("site_owners").select("user_id, title").eq("user_id", userId).maybeSingle();
+      if (error) { console.warn("Owner read:", error.message); return null; }
+      return data || null;
+    } catch (e) {
+      console.warn("Owner read:", e?.message || e);
+      return null;
+    }
+  }
+
   async function loadProfile() {
-    if (!session?.user) { profile = null; return; }
+    if (!session?.user) { profile = null; ownerRecord = null; return; }
     const user = session.user;
+    ownerRecord = await loadOwnerRecord(user.id);
     const { data, error } = await client.from("profiles")
       .select("id, display_name, avatar_url")
       .eq("id", user.id).maybeSingle();
@@ -453,6 +477,11 @@
     const enrolled = enrollments.data || [], saved = favorites.data || [], manual = interests.data || [], logs = activity.data || [];
     const completed = enrolled.filter(x => x.status === "completed").length;
     $("#dashGreeting").textContent = `Welcome, ${profile?.display_name || "Learner"}.`;
+    const ownerFlag = $("#dashOwnerFlag");
+    if (ownerFlag) {
+      ownerFlag.hidden = !ownerRecord;
+      if (ownerRecord) $("#dashOwnerBadge").innerHTML = OWNER_BADGE(ownerRecord.title);
+    }
     $("#statStarted").textContent = enrolled.length;
     $("#statCompleted").textContent = completed;
     $("#statSaved").textContent = saved.length;
@@ -481,8 +510,9 @@
           <span class="profile-photo-badge" aria-hidden="true">+</span>
         </button>
         <div class="profile-photo-copy">
-          <strong>${escapeHTML(profile?.display_name || "Learner")}</strong>
+          <div class="profile-name-row"><strong>${escapeHTML(profile?.display_name || "Learner")}</strong>${ownerRecord ? OWNER_BADGE(ownerRecord.title) : ""}</div>
           <div class="account-muted">${escapeHTML(session.user.email)}</div>
+          ${ownerRecord ? `<small class="owner-note">Official owner &amp; founder of FREE COURSES 4 U</small>` : ""}
           <div class="profile-photo-actions">
             <input id="profilePhotoInput" type="file" accept="image/*" hidden>
             <button class="account-button" id="profilePhotoPick" type="button">Upload photo</button>
