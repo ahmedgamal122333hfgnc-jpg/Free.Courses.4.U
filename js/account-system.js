@@ -287,7 +287,7 @@
       const saved = id !== null && favoriteIds.has(id);
       saveButton.classList.toggle("saved", saved);
       saveButton.setAttribute("aria-pressed", saved ? "true" : "false");
-      saveButton.textContent = saved ? "\u2665 Saved" : "\u2661 Save";
+      saveButton.innerHTML = saved ? '<span class="fc-heart">\u2665</span> Saved' : '<span class="fc-heart">\u2661</span> Save';
       saveButton.title = saved ? "Remove from your favorites" : "Save to your favorites";
     }
     const startButton = $("[data-start-course]", card);
