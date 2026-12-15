@@ -51,7 +51,10 @@
 }
 
 /* ---------- 3. Course-card actions ---------- */
-.course-card .account-button.primary{border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;line-height:1;background:linear-gradient(120deg,#8B0D1A,#b32234);color:#fff;box-shadow:0 8px 22px rgba(139,13,26,.22);transition:box-shadow .18s,transform .12s}
+.course-card .account-button.primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;line-height:1;background:linear-gradient(120deg,#8B0D1A,#b32234);color:#fff;box-shadow:0 8px 22px rgba(139,13,26,.22);transition:box-shadow .18s,transform .12s}
+.course-card .account-button.secondary{border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;line-height:1;background:transparent;color:var(--text);transition:border-color .18s,background .18s}
+.course-card .account-button.secondary:hover{border-color:rgba(200,60,77,.5)}
+.course-card .account-button.secondary.enrolled{border-color:rgba(123,214,164,.35);color:var(--green)}
 .course-card .account-button.primary:hover{box-shadow:0 10px 26px rgba(139,13,26,.34)}
 .course-card .account-button.primary.enrolled{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);box-shadow:none}
 .course-card .account-favorite-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;line-height:1;background:transparent;color:var(--text);transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
@@ -73,7 +76,8 @@ body.light .ring-orbit-b{border-color:rgba(30,20,20,.10)}
 body.light .mt-card{background:linear-gradient(145deg,#fff,#F1EAE5 100%)}
 body.light .course-card .account-favorite-btn{background:#fff;border-color:rgba(30,20,20,.14)}
 body.light .course-card .account-favorite-btn.saved{background:linear-gradient(120deg,#8B0D1A,#b32234);color:#fff;border-color:transparent}
-body.light .course-card .account-button.primary.enrolled{background:#fff;color:var(--text)}
+body.light .course-card .account-button.secondary{background:#fff;border-color:rgba(30,20,20,.14)}
+body.light .course-card .account-button.secondary.enrolled{color:#2f7a55;border-color:rgba(47,122,85,.35)}
 
 /* ---------- RTL ---------- */
 body[dir=rtl] .ring-track,body[dir=rtl] .mt-card{text-align:right}
