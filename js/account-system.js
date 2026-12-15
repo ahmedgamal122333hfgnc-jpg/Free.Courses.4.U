@@ -86,8 +86,6 @@
       <div class="account-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></div>
       <div class="account-auth-error" id="authError" aria-live="polite"></div>
       <button class="account-button primary" id="authSubmit" style="width:100%">Sign in</button>
-      <div class="account-divider">OR</div>
-      <button class="account-button account-google" id="googleSignIn" type="button">Continue with Google</button>
       <div class="account-auth-switch"><span id="authSwitchText">New here?</span> <button id="authSwitch" type="button">Create an account</button></div>
       <div class="account-auth-switch"><button id="forgotPassword" type="button">Forgot password?</button></div>
     </div>`;
@@ -96,7 +94,6 @@
     modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
     $("#authSwitch", modal).addEventListener("click", () => setAuthMode(mode === "signin" ? "signup" : "signin"));
     $("#authSubmit", modal).addEventListener("click", submitAuth);
-    $("#googleSignIn", modal).addEventListener("click", googleSignIn);
     $("#forgotPassword", modal).addEventListener("click", resetPassword);
   }
 
@@ -165,16 +162,6 @@
     } finally {
       button.disabled = false;
     }
-  }
-
-  async function googleSignIn() {
-    try {
-      const { error } = await client.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: location.origin + location.pathname }
-      });
-      if (error) throw error;
-    } catch (error) { $("#authError").textContent = error.message || "Google sign-in failed."; }
   }
 
   async function resetPassword() {
