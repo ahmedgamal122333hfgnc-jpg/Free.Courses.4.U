@@ -117,3 +117,14 @@ To switch new sign-ups to a code, in this order:
 3. Set `window.FCU_SIGNUP_CODE_PRIMARY = true` in `js/supabase-config.js` so the site asks for the code as the main step.
 
 Until all three are done, new accounts keep confirming with the link, and the site tells them so.
+
+## Project owner badge
+
+The dashboard shows an "OWNER" pill (with a gold crown) next to the display name in Account details, and under the greeting on the dashboard, for accounts listed in `public.site_owners`. Customers never see it.
+
+- The table is `public.site_owners (user_id uuid primary key references auth.users, title text default 'Owner', added_at timestamptz)`. `title` is the word shown on the pill, so it can read "Owner", "Founder", or anything else.
+- It has Row Level Security on with a read-only policy for everyone, and `insert`, `update` and `delete` are revoked from `anon` and `authenticated`. Only the Supabase dashboard or SQL editor can add or remove an owner, so a signed-in visitor cannot make themselves an owner.
+- To add or remove the badge, in SQL Editor:
+  `insert into public.site_owners (user_id, title) select id, 'Owner' from auth.users where email = '<email>';`
+  `delete from public.site_owners where user_id = (select id from auth.users where email = '<email>');`
+- The client reads the row in `loadProfile` (`loadOwnerRecord` in `js/account-system.js`). If the table is missing or the read fails, the badge is simply hidden; the dashboard keeps working.
