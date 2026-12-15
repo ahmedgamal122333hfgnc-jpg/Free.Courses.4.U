@@ -390,7 +390,7 @@
           <a class="account-button" href="${escapeHTML(item.course_url)}" target="_blank" rel="noopener">Open course ↗</a>
           ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">Mark completed</button>` : `<span class="account-chip">Completed</span>`}
         </div>
-      </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Start course”.</div>`;
+      </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
     $("#recommendationsList").innerHTML = buildRecommendations(enrolled, saved, manual, logs);
     $("#profilePanel").innerHTML = `
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
