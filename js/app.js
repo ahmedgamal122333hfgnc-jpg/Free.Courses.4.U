@@ -106,7 +106,7 @@ Object.assign(translations.en,{
 });
 let currentPage="home",language="en",pendingCourseRender=0;
 const $=s=>document.querySelector(s);
-function showPage(page,keep){currentPage=page;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=["ai","english","programming","cybersecurity"].includes(page)?"catalog":page;$("#page-"+target).classList.add("active");document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#crumb").textContent=page==="ai"?translations[language].aiTitle:page==="english"?translations[language].englishTitle:page==="programming"?translations[language].programmingTitle:page==="cybersecurity"?translations[language].cybersecurityTitle:page==="about"?(language==="ar"?"تعرف علينا":"About Us"):page==="institutions"?(language==="ar"?"المؤسسات":"Institutions"):page==="certificates"?(language==="ar"?"معلومات الشهادات":"Certificates Info"):(language==="ar"?"الرئيسية":"Home");if(["ai","english","programming","cybersecurity"].includes(page)){const copy={ai:[translations[language].aiTitle,translations[language].aiSubtitle],english:[translations[language].englishTitle,translations[language].englishSubtitle],programming:[translations[language].programmingTitle,translations[language].programmingSubtitle],cybersecurity:[translations[language].cybersecurityTitle,translations[language].cybersecuritySubtitle]}[page];$("#catalogTitle").textContent=copy[0];$("#catalogSubtitle").textContent=copy[1];const renderVersion=++pendingCourseRender;showCourseSkeletons();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(renderVersion===pendingCourseRender&&currentPage===page)renderCourses()}));}$("#sidebar").classList.remove("open");document.body.classList.remove("menu-open");if(!keep)window.scrollTo({top:0,behavior:"smooth"});watch($(".page.active"))}
+function showPage(page,keep){currentPage=page;try{sessionStorage.setItem("fc-page",page)}catch(e){}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=["ai","english","programming","cybersecurity"].includes(page)?"catalog":page;$("#page-"+target).classList.add("active");document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#crumb").textContent=page==="ai"?translations[language].aiTitle:page==="english"?translations[language].englishTitle:page==="programming"?translations[language].programmingTitle:page==="cybersecurity"?translations[language].cybersecurityTitle:page==="about"?(language==="ar"?"تعرف علينا":"About Us"):page==="institutions"?(language==="ar"?"المؤسسات":"Institutions"):page==="certificates"?(language==="ar"?"معلومات الشهادات":"Certificates Info"):(language==="ar"?"الرئيسية":"Home");if(["ai","english","programming","cybersecurity"].includes(page)){const copy={ai:[translations[language].aiTitle,translations[language].aiSubtitle],english:[translations[language].englishTitle,translations[language].englishSubtitle],programming:[translations[language].programmingTitle,translations[language].programmingSubtitle],cybersecurity:[translations[language].cybersecurityTitle,translations[language].cybersecuritySubtitle]}[page];$("#catalogTitle").textContent=copy[0];$("#catalogSubtitle").textContent=copy[1];const renderVersion=++pendingCourseRender;showCourseSkeletons();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(renderVersion===pendingCourseRender&&currentPage===page)renderCourses()}));}$("#sidebar").classList.remove("open");document.body.classList.remove("menu-open");if(!keep)window.scrollTo({top:0,behavior:"smooth"});watch($(".page.active"))}
 /* Course text follows the site language. English is the base data and every
    course carries an `ar` block with the same fields in Arabic. `language` says
    what the course itself is taught in: "ar", "en" or "both". */
@@ -128,6 +128,7 @@ $("#langBtn").addEventListener("click",setLanguage);
 $("#welcomeLangBtn").addEventListener("click",setLanguage);
 const welcomeScreen=$("#welcomeScreen"),siteContent=$("#siteContent");
 $("#enterSite").addEventListener("click",()=>{
+ try{sessionStorage.setItem("fc-entered","1")}catch(e){}
  welcomeScreen.classList.add("is-leaving");welcomeScreen.setAttribute("aria-hidden","true");
  const finish=()=>{if(welcomeScreen.hidden)return;welcomeScreen.hidden=true;siteContent.inert=false;$("#siteContent .brand").focus()};
  welcomeScreen.addEventListener("transitionend",finish,{once:true});setTimeout(finish,500);
@@ -152,4 +153,22 @@ function setTheme(light,btn){
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
 try{if(localStorage.getItem("fc-theme")==="light"){document.body.classList.add("light");metaTheme.content="#eeeae5";$("#themeBtn").setAttribute("aria-pressed","true")}}catch(e){}
-renderInstitutions();showPage("home");
+/* Coming back to this page - the phone's back gesture from a lesson, or the
+   arrow on the lesson page - must land where he left, not on the welcome
+   screen. The welcome screen stays for a visit that has not entered yet. */
+let cameBack=false,returnPage="home",returnScroll=0;
+try{
+ cameBack=sessionStorage.getItem("fc-entered")==="1";
+ returnPage=sessionStorage.getItem("fc-page")||"home";
+ returnScroll=parseInt(sessionStorage.getItem("fc-scroll")||"0",10)||0;
+}catch(e){}
+function savePlace(){try{sessionStorage.setItem("fc-scroll",String(Math.round(window.scrollY||0)));sessionStorage.setItem("fc-page",currentPage)}catch(e){}}
+function jumpTo(y){const root=document.documentElement,prev=root.style.scrollBehavior;root.style.scrollBehavior="auto";window.scrollTo(0,y);root.style.scrollBehavior=prev}
+renderInstitutions();
+if(cameBack){
+ welcomeScreen.hidden=true;welcomeScreen.setAttribute("aria-hidden","true");siteContent.inert=false;
+ showPage(returnPage,true);
+ if(returnScroll>0){jumpTo(returnScroll);requestAnimationFrame(()=>jumpTo(returnScroll));setTimeout(()=>jumpTo(returnScroll),140);setTimeout(()=>jumpTo(returnScroll),420)}
+}else{showPage("home")}
+window.addEventListener("pagehide",savePlace);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePlace()});
