@@ -60,10 +60,12 @@
     if (!bar) return;
     paint();
     bar.hidden = false;
+    document.documentElement.classList.add("fcu-offline-on");
   }
 
   function hide() {
     if (bar) bar.hidden = true;
+    document.documentElement.classList.remove("fcu-offline-on");
   }
 
   function check() {
