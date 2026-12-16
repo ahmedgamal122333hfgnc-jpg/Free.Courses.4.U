@@ -187,6 +187,156 @@
     paintMeter(input, meter);
   }
 
+  /* ---------- Account card language ----------
+     The card speaks the site's language: Arabic copy laid out right to left when the
+     page is Arabic, English copy laid out left to right otherwise. Every visible
+     string comes from here, so the two versions can never drift apart. */
+  const AUTH_COPY = {
+    en: {
+      kicker: "FREE COURSES 4 U · MEMBER ACCESS",
+      close: "Close",
+      titleSignin: "Welcome back.",
+      titleSignup: "Create your account.",
+      titleConfirm: "Confirm your email.",
+      titleReset: "Set a new password.",
+      subSignin: "Sign in to save your learning progress and get recommendations.",
+      subSignup: "Join the learning space. Your account is free.",
+      subConfirm: (email) => `We sent a confirmation email to ${email}. Enter the code from that email to finish.`,
+      subConfirmLink: (email) => `We sent a confirmation email to ${email}. Open the link in it to confirm, or type the code below if your email shows one.`,
+      subReset: (email) => `Choose a new password${email ? ` for ${email}` : ""}. You stay signed in.`,
+      labelName: "Your name",
+      labelEmail: "Email address",
+      labelPassword: "Password",
+      labelNewPassword: "New password",
+      labelConfirm: "Confirm new password",
+      labelCode: "Code from the email",
+      phName: "Your name",
+      phEmail: "you@example.com",
+      phPassword: "Your password",
+      phNewPassword: "At least 10 characters",
+      phConfirm: "Type it again",
+      phCode: "The code in your email",
+      btnSignin: "Sign in",
+      btnSignup: "Create account",
+      btnConfirm: "Verify code",
+      btnReset: "Save new password",
+      switchNew: "New here?",
+      switchHave: "Already have an account?",
+      switchCreate: "Create an account",
+      switchSignin: "Sign in",
+      forgot: "Forgot password?",
+      resend: "Resend the email",
+      backToSignin: "Back to sign in",
+      errEmailPassword: "Enter a valid email and your password.",
+      errEmailShortPassword: "Enter a valid email and a password with at least 6 characters.",
+      errName: "Please enter your name.",
+      errCode: "Enter the number code from the email.",
+      errMismatch: "The two passwords do not match.",
+      errHaveAccount: "This email already has an account. Sign in with your password, or use \"Forgot password?\".",
+      errAuth: "Authentication failed.",
+      errSavePassword: "Could not save the new password.",
+      errNeedEmail: "Enter your email address first.",
+      sending: "Sending…",
+      resetSent: "Password reset email sent. Open the link in it to choose a new password.",
+      codeExpired: "That code is not correct, or it has expired. Check the newest email, or press \"Resend the email\" for a fresh code.",
+      codeWrong: "That code is not correct. Check the email again, or press \"Resend the email\".",
+      codeFailed: "That code did not work. Check it, or resend the email.",
+      tooMany: "Too many tries in a short time. Wait about a minute, then try again.",
+      setupMissing: "Supabase setup is not complete yet. Follow SETUP.md first."
+    },
+    ar: {
+      kicker: "فري كورسز ٤ يو · دخول الأعضاء",
+      close: "إغلاق",
+      titleSignin: "أهلًا بعودتك.",
+      titleSignup: "اعمل حسابك.",
+      titleConfirm: "أكّد إيميلك.",
+      titleReset: "اختار باسورد جديد.",
+      subSignin: "سجّل دخولك تحفظ تقدّمك وتلاقي ترشيحات على مقاسك.",
+      subSignup: "انضم لمساحة التعلّم. الحساب مجاني.",
+      subConfirm: (email) => `بعتنا رسالة تأكيد على ${email}. اكتب الكود اللي فيها علشان تخلّص.`,
+      subConfirmLink: (email) => `بعتنا رسالة تأكيد على ${email}. افتح اللينك اللي فيها، أو اكتب الكود اللي تحت لو ظاهر في الرسالة.`,
+      subReset: (email) => `اختار باسورد جديد${email ? ` لحساب ${email}` : ""}. هتفضل داخل بحسابك.`,
+      labelName: "اسمك",
+      labelEmail: "الإيميل",
+      labelPassword: "الباسورد",
+      labelNewPassword: "الباسورد الجديد",
+      labelConfirm: "أكّد الباسورد الجديد",
+      labelCode: "الكود اللي في الرسالة",
+      phName: "اسمك",
+      phEmail: "you@example.com",
+      phPassword: "الباسورد بتاعك",
+      phNewPassword: "10 حروف على الأقل",
+      phConfirm: "اكتبه تاني",
+      phCode: "الكود اللي في الإيميل",
+      btnSignin: "تسجيل الدخول",
+      btnSignup: "إنشاء الحساب",
+      btnConfirm: "تأكيد الكود",
+      btnReset: "حفظ الباسورد",
+      switchNew: "أول مرة هنا؟",
+      switchHave: "عندك حساب بالفعل؟",
+      switchCreate: "اعمل حساب",
+      switchSignin: "تسجيل الدخول",
+      forgot: "نسيت الباسورد؟",
+      resend: "ابعت الرسالة تاني",
+      backToSignin: "رجوع لتسجيل الدخول",
+      errEmailPassword: "اكتب إيميل صحيح والباسورد بتاعك.",
+      errEmailShortPassword: "اكتب إيميل صحيح وباسورد 6 حروف على الأقل.",
+      errName: "اكتب اسمك.",
+      errCode: "اكتب الكود الرقمي اللي في الرسالة.",
+      errMismatch: "الباسوردين مش متطابقين.",
+      errHaveAccount: "الإيميل ده عنده حساب بالفعل. سجّل دخولك بالباسورد، أو استخدم «نسيت الباسورد؟».",
+      errAuth: "حصلت مشكلة في تسجيل الدخول.",
+      errSavePassword: "معرفناش نحفظ الباسورد الجديد.",
+      errNeedEmail: "اكتب الإيميل الأول.",
+      sending: "بيتبعت…",
+      resetSent: "بعتنا رسالة استعادة الباسورد. افتح اللينك اللي فيها واختار باسورد جديد.",
+      codeExpired: "الكود مش صح، أو انتهت صلاحيته. بص على أحدث رسالة، أو دوس «ابعت الرسالة تاني».",
+      codeWrong: "الكود مش صح. راجع الرسالة، أو دوس «ابعت الرسالة تاني».",
+      codeFailed: "الكود مشتغلش. راجعه أو ابعت الرسالة تاني.",
+      tooMany: "محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.",
+      setupMissing: "إعداد Supabase لسه ناقص. اتبع SETUP.md الأول."
+    }
+  };
+  function authLang() {
+    return (document.documentElement.lang || "en").toLowerCase().startsWith("ar") ? "ar" : "en";
+  }
+  function A(key, ...args) {
+    const set = AUTH_COPY[authLang()] || AUTH_COPY.en;
+    const value = set[key] !== undefined ? set[key] : AUTH_COPY.en[key];
+    return typeof value === "function" ? value(...args) : (value === undefined ? "" : value);
+  }
+
+  /* Everything that is fixed markup, repainted whenever the card is opened or the
+     site language changes. */
+  function paintAuthCopy() {
+    if (!modal) return;
+    const card = $(".account-auth-card", modal);
+    const rtl = authLang() === "ar";
+    if (card) { card.setAttribute("dir", rtl ? "rtl" : "ltr"); card.setAttribute("lang", authLang()); }
+    const closeBtn = $(".account-auth-close", modal);
+    if (closeBtn) closeBtn.setAttribute("aria-label", A("close"));
+    const kicker = $(".account-auth-kicker", modal);
+    if (kicker) kicker.textContent = A("kicker");
+    const labels = { authName: "labelName", authEmail: "labelEmail", authPassword: "labelPassword", authNewPassword: "labelNewPassword", authConfirmPassword: "labelConfirm", authCode: "labelCode" };
+    Object.entries(labels).forEach(([id, key]) => {
+      const label = $(`label[for="${id}"]`, modal);
+      if (label) label.textContent = A(key);
+    });
+    const ph = { authName: "phName", authEmail: "phEmail", authCode: "phCode", authConfirmPassword: "phConfirm" };
+    Object.entries(ph).forEach(([id, key]) => {
+      const input = $(`#${id}`, modal);
+      if (input) input.placeholder = A(key);
+    });
+    const forgot = $("#forgotPassword", modal);
+    if (forgot) forgot.textContent = A("forgot");
+    const resend = $("#resendCode", modal);
+    if (resend) resend.textContent = A("resend");
+    const back = $("#backToSignin", modal);
+    if (back) back.textContent = A("backToSignin");
+    const title = $("#authTitle", modal);
+    if (title) title.textContent = title.textContent; // set by setAuthMode
+  }
+
   function ensureModal() {
     if ($("#accountModal")) { modal = $("#accountModal"); return; }
     modal = document.createElement("div");
@@ -196,22 +346,22 @@
     modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `<div class="account-auth-card">
       <button class="account-auth-close" type="button" aria-label="Close">×</button>
-      <div class="account-auth-kicker">FREE COURSES 4 U · MEMBER ACCESS</div>
-      <h2 id="authTitle">Welcome back.</h2>
-      <p id="authSubtitle">Sign in to save your learning progress and get recommendations.</p>
-      <div class="account-field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" autocomplete="name" maxlength="60" placeholder="Your name"></div>
-      <div class="account-field" id="emailField"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-      <div class="account-field" id="passwordField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"></div>
+      <div class="account-auth-kicker"></div>
+      <h2 id="authTitle"></h2>
+      <p id="authSubtitle"></p>
+      <div class="account-field" id="nameField" hidden><label for="authName"></label><input id="authName" autocomplete="name" maxlength="60"></div>
+      <div class="account-field" id="emailField"><label for="authEmail"></label><input id="authEmail" type="email" autocomplete="email" dir="ltr" required></div>
+      <div class="account-field" id="passwordField"><label for="authPassword"></label><input id="authPassword" type="password" autocomplete="current-password" dir="ltr" minlength="10" required></div>
       ${meterMarkup("pwMeter", "authPassword")}
-      <div class="account-field" id="codeField" hidden><label for="authCode">Code from the email</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="The code in your email"></div>
-      <div class="account-field" id="newPasswordField" hidden><label for="authNewPassword">New password</label><input id="authNewPassword" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters"></div>
+      <div class="account-field" id="codeField" hidden><label for="authCode"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10"></div>
+      <div class="account-field" id="newPasswordField" hidden><label for="authNewPassword"></label><input id="authNewPassword" type="password" autocomplete="new-password" dir="ltr" minlength="10"></div>
       ${meterMarkup("pwMeterReset", "authNewPassword")}
-      <div class="account-field" id="confirmPasswordField" hidden><label for="authConfirmPassword">Confirm new password</label><input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Type it again"></div>
+      <div class="account-field" id="confirmPasswordField" hidden><label for="authConfirmPassword"></label><input id="authConfirmPassword" type="password" autocomplete="new-password" dir="ltr" minlength="10"></div>
       <div class="account-auth-error" id="authError" aria-live="polite"></div>
-      <button class="account-button primary" id="authSubmit" style="width:100%">Sign in</button>
-      <div class="account-auth-switch" id="authSwitchRow"><span id="authSwitchText">New here?</span> <button id="authSwitch" type="button">Create an account</button></div>
-      <div class="account-auth-switch" id="forgotRow"><button id="forgotPassword" type="button">Forgot password?</button></div>
-      <div class="account-auth-switch" id="resendRow" hidden><button id="resendCode" type="button">Resend the email</button> <button id="backToSignin" type="button">Back to sign in</button></div>
+      <button class="account-button primary" id="authSubmit" style="width:100%"></button>
+      <div class="account-auth-switch" id="authSwitchRow"><span id="authSwitchText"></span> <button id="authSwitch" type="button"></button></div>
+      <div class="account-auth-switch" id="forgotRow"><button id="forgotPassword" type="button"></button></div>
+      <div class="account-auth-switch" id="resendRow" hidden><button id="resendCode" type="button"></button> <button id="backToSignin" type="button"></button></div>
     </div>`;
     document.body.appendChild(modal);
     $(".account-auth-close", modal).addEventListener("click", closeModal);
@@ -223,6 +373,14 @@
     $("#backToSignin", modal).addEventListener("click", () => setAuthMode("signin"));
     wireMeter($("#authPassword", modal), $("#pwMeter", modal));
     wireMeter($("#authNewPassword", modal), $("#pwMeterReset", modal));
+    paintAuthCopy();
+    /* Switching the site language while the card is open repaints it in the new one. */
+    if (!ensureModal.watching) {
+      ensureModal.watching = true;
+      new MutationObserver(() => {
+        if (modal && modal.classList.contains("open")) setAuthMode(mode);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
   }
 
   let mode = "signin";
@@ -233,15 +391,17 @@
     mode = next;
     const isReset = mode === "reset";
     const isConfirm = mode === "confirm";
+    paintAuthCopy();
+    const email = pendingEmail || A("phEmail");
     $("#authTitle").textContent =
-      mode === "signin" ? "Welcome back." :
-      mode === "signup" ? "Create your account." :
-      mode === "confirm" ? "Confirm your email." : "Set a new password.";
+      mode === "signin" ? A("titleSignin") :
+      mode === "signup" ? A("titleSignup") :
+      mode === "confirm" ? A("titleConfirm") : A("titleReset");
     $("#authSubtitle").textContent =
-      mode === "signin" ? "Sign in to save your learning progress and get recommendations." :
-      mode === "signup" ? "Join the learning space. Your account is free." :
-      mode === "confirm" ? `We sent a confirmation email to ${pendingEmail || "your address"}. ${codeFirst() ? "Enter the code from that email to finish." : "Open the link in that email to confirm it, or type the code below if your email shows one."}` :
-      `Choose a new password${session?.user?.email ? ` for ${session.user.email}` : ""}. You stay signed in.`;
+      mode === "signin" ? A("subSignin") :
+      mode === "signup" ? A("subSignup") :
+      mode === "confirm" ? (codeFirst() ? A("subConfirm", email) : A("subConfirmLink", email)) :
+      A("subReset", session?.user?.email || "");
     $("#nameField").hidden = mode !== "signup";
     $("#emailField").hidden = isReset || isConfirm;
     $("#passwordField").hidden = isReset || isConfirm;
@@ -250,23 +410,24 @@
     $("#confirmPasswordField").hidden = !isReset;
     $("#authPassword").autocomplete = mode === "signin" ? "current-password" : "new-password";
     const copy = pwCopy();
-    $("#authPassword").placeholder = mode === "signup" ? copy.placeholder : "Your password";
+    $("#authPassword").placeholder = mode === "signup" ? copy.placeholder : A("phPassword");
     $("#authNewPassword").placeholder = copy.placeholder;
     const pwMeter = $("#pwMeter"), pwMeterReset = $("#pwMeterReset");
     if (pwMeter) { if (mode !== "signup") pwMeter.hidden = true; else paintMeter($("#authPassword"), pwMeter); }
     if (pwMeterReset) { if (mode !== "reset") pwMeterReset.hidden = true; else paintMeter($("#authNewPassword"), pwMeterReset); }
-    $("#authSubmit").textContent = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "confirm" ? "Verify code" : "Save new password";
+    $("#authSubmit").textContent = mode === "signin" ? A("btnSignin") : mode === "signup" ? A("btnSignup") : mode === "confirm" ? A("btnConfirm") : A("btnReset");
     $("#authSwitchRow").hidden = isReset || isConfirm;
-    $("#authSwitchText").textContent = mode === "signin" ? "New here?" : "Already have an account?";
-    $("#authSwitch").textContent = mode === "signin" ? "Create an account" : "Sign in";
+    $("#authSwitchText").textContent = mode === "signin" ? A("switchNew") : A("switchHave");
+    $("#authSwitch").textContent = mode === "signin" ? A("switchCreate") : A("switchSignin");
     $("#forgotRow").hidden = mode !== "signin";
     $("#resendRow").hidden = !isConfirm;
     if (!isConfirm) stopResendCooldown();
     $("#authError").textContent = "";
   }
+
   function openModal(next = "signin") {
     if (!configReady() || !client) {
-      toast("Supabase setup is not complete yet. Follow SETUP.md first.");
+      toast(A("setupMissing"));
       return;
     }
     ensureModal();
@@ -287,15 +448,15 @@
     const code = String(error?.code ?? error?.error_code ?? "").toLowerCase();
     const message = String(error?.message ?? "");
     if (code.includes("otp_expired") || /expired or is invalid|token has expired/i.test(message)) {
-      return { invalid: true, text: 'That code is not correct, or it has expired. Check the newest email, or press "Resend the email" for a fresh code.' };
+      return { invalid: true, text: A("codeExpired") };
     }
     if (code === "429" || /rate limit|too many/i.test(message)) {
-      return { invalid: false, text: "Too many tries in a short time. Wait about a minute, then try again." };
+      return { invalid: false, text: A("tooMany") };
     }
     if (/invalid|otp|token/i.test(code)) {
-      return { invalid: true, text: 'That code is not correct. Check the email again, or press "Resend the email".' };
+      return { invalid: true, text: A("codeWrong") };
     }
-    return { invalid: false, text: message || "That code did not work. Check it, or resend the email." };
+    return { invalid: false, text: message || A("codeFailed") };
   }
 
   async function submitAuth() {
@@ -310,7 +471,7 @@
 
     if (mode === "reset") {
       if (newPassword.length < PW_MIN) { $("#authError").textContent = pwCopy().tooShort; return; }
-      if (newPassword !== confirmPassword) { $("#authError").textContent = "The two passwords do not match."; return; }
+      if (newPassword !== confirmPassword) { $("#authError").textContent = A("errMismatch"); return; }
       button.disabled = true;
       try {
         const { error } = await client.auth.updateUser({ password: newPassword });
@@ -319,7 +480,7 @@
         await refreshSession();
         toast("Your password has been updated. You are signed in.");
       } catch (error) {
-        $("#authError").textContent = error.message || "Could not save the new password.";
+        $("#authError").textContent = error.message || A("errSavePassword");
       } finally {
         button.disabled = false;
       }
@@ -328,7 +489,7 @@
 
     if (mode === "confirm") {
       const target = pendingEmail || email;
-      if (!/^\d{6,10}$/.test(code)) { $("#authError").textContent = "Enter the number code from the email."; return; }
+      if (!/^\d{6,10}$/.test(code)) { $("#authError").textContent = A("errCode"); return; }
       button.disabled = true;
       try {
         let result = await client.auth.verifyOtp({ email: target, token: code, type: "signup" });
@@ -351,7 +512,7 @@
     }
 
     if (!email || !password) {
-      $("#authError").textContent = "Enter a valid email and your password.";
+      $("#authError").textContent = A("errEmailPassword");
       return;
     }
     if (mode === "signup" && password.length < PW_MIN) {
@@ -360,11 +521,11 @@
       return;
     }
     if (mode === "signin" && password.length < 6) {
-      $("#authError").textContent = "Enter a valid email and a password with at least 6 characters.";
+      $("#authError").textContent = A("errEmailShortPassword");
       return;
     }
     if (mode === "signup" && !name) {
-      $("#authError").textContent = "Please enter your name.";
+      $("#authError").textContent = A("errName");
       return;
     }
     button.disabled = true;
@@ -386,7 +547,7 @@
         if (Array.isArray(identities) && identities.length === 0) {
           setAuthMode("signin");
           $("#authEmail").value = email;
-          $("#authError").textContent = 'This email already has an account. Sign in with your password, or use "Forgot password?".';
+          $("#authError").textContent = A("errHaveAccount");
           return;
         }
         pendingEmail = email;
@@ -398,7 +559,7 @@
         toast(mode === "signup" ? "Welcome! Your account is ready." : "Signed in successfully.");
       }
     } catch (error) {
-      $("#authError").textContent = error.message || "Authentication failed.";
+      $("#authError").textContent = error.message || A("errAuth");
     } finally {
       button.disabled = false;
     }
@@ -406,14 +567,12 @@
 
   async function resetPassword() {
     const email = $("#authEmail").value.trim();
-    if (!email) { $("#authError").textContent = "Enter your email address first."; return; }
-    $("#authError").textContent = "Sending…";
+    if (!email) { $("#authError").textContent = A("errNeedEmail"); return; }
+    $("#authError").textContent = A("sending");
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + location.pathname
     });
-    $("#authError").textContent = error
-      ? error.message
-      : "Password reset email sent. Open the link in it to choose a new password.";
+    $("#authError").textContent = error ? error.message : A("resetSent");
   }
 
   let resendUntil = 0;
@@ -423,7 +582,7 @@
     window.clearInterval(resendTick);
     resendUntil = 0;
     const button = $("#resendCode");
-    if (button) { button.disabled = false; button.textContent = "Resend the email"; }
+    if (button) { button.disabled = false; button.textContent = A("resend"); }
   }
 
   function startResendCooldown(seconds) {
@@ -446,13 +605,13 @@
 
   async function resendSignupCode() {
     const target = pendingEmail || $("#authEmail").value.trim();
-    if (!target) { $("#authError").textContent = "Enter your email address first."; return; }
+    if (!target) { $("#authError").textContent = A("errNeedEmail"); return; }
     const button = $("#resendCode");
     if (button && button.disabled) return;
     /* The old digits must not stay in the box: they are dead once a new code is asked for. */
     $("#authCode").value = "";
     window.FCU_CODEBOX?.reset();
-    $("#authError").textContent = "Sending…";
+    $("#authError").textContent = A("sending");
     const { error } = await client.auth.resend({ type: "signup", email: target });
     if (error) {
       const code = String(error.code ?? "").toLowerCase();
