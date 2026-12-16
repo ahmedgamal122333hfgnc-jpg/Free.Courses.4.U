@@ -238,6 +238,9 @@
       errNeedEmail: "Enter your email address first.",
       sending: "Sending…",
       resetSent: "Password reset email sent. Open the link in it to choose a new password.",
+      codeSent: "New code sent. Check your inbox.",
+      codeJustSent: "A code was just sent. Wait about a minute before asking for another one.",
+      codeSendFailed: "Could not send a new code. Try again in a minute.",
       codeExpired: "That code is not correct, or it has expired. Check the newest email, or press \"Resend the email\" for a fresh code.",
       codeWrong: "That code is not correct. Check the email again, or press \"Resend the email\".",
       codeFailed: "That code did not work. Check it, or resend the email.",
@@ -290,6 +293,9 @@
       errNeedEmail: "اكتب الإيميل الأول.",
       sending: "بيتبعت…",
       resetSent: "بعتنا رسالة استعادة الباسورد. افتح اللينك اللي فيها واختار باسورد جديد.",
+      codeSent: "اتبعت كود جديد. بص على الإيميل.",
+      codeJustSent: "لسه اتبعت كود. استنى دقيقة قبل ما تطلب واحد تاني.",
+      codeSendFailed: "معرفناش نبعت كود جديد. جرّب تاني بعد دقيقة.",
       codeExpired: "الكود مش صح، أو انتهت صلاحيته. بص على أحدث رسالة، أو دوس «ابعت الرسالة تاني».",
       codeWrong: "الكود مش صح. راجع الرسالة، أو دوس «ابعت الرسالة تاني».",
       codeFailed: "الكود مشتغلش. راجعه أو ابعت الرسالة تاني.",
@@ -616,11 +622,11 @@
     if (error) {
       const code = String(error.code ?? "").toLowerCase();
       $("#authError").textContent = /rate limit|too many/i.test(code + " " + (error.message || ""))
-        ? "A code was just sent. Wait about a minute before asking for another one."
-        : error.message || "Could not send a new code. Try again in a minute.";
+        ? A("codeJustSent")
+        : error.message || A("codeSendFailed");
       return;
     }
-    $("#authError").textContent = "New code sent. Check your inbox.";
+    $("#authError").textContent = A("codeSent");
     startResendCooldown(60);
   }
 

@@ -248,8 +248,8 @@
     new MutationObserver(() => {
       const text = (error.textContent || "").trim();
       if (!text || field.hidden || /^sending/i.test(text)) return;
-      // "Email sent again. Check your inbox." is a success note, not a failure.
-      if (/sent again|check your inbox/i.test(text)) return;
+      /* A fresh-code note is a success message, not a failure, in either language. */
+      if (/sent again|check your inbox|كود جديد|بص على الإيميل/i.test(text)) return;
       flash("error", 900);
     }).observe(error, { childList: true, characterData: true, subtree: true });
   }
