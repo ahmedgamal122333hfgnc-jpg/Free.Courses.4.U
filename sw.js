@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-16a";
+const VERSION = "2026-12-16b";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -108,7 +108,8 @@ self.addEventListener("fetch", event => {
   /* Files: answer from the cache at once and refresh it in the background. */
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(request, { ignoreSearch: true });
+    /* An exact copy (with its ?v= version) wins over an older unversioned one. */
+    const cached = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
     const network = fetch(request).then(response => {
       if (response && response.ok) cache.put(request, response.clone());
       return response;
