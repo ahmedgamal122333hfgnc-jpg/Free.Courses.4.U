@@ -168,7 +168,7 @@ renderInstitutions();
 if(cameBack){
  welcomeScreen.hidden=true;welcomeScreen.setAttribute("aria-hidden","true");siteContent.inert=false;
  showPage(returnPage,true);
- if(returnScroll>0){jumpTo(returnScroll);requestAnimationFrame(()=>jumpTo(returnScroll));setTimeout(()=>jumpTo(returnScroll),140);setTimeout(()=>jumpTo(returnScroll),420)}
+ if(returnScroll>0){let tries=0;const putBack=()=>{jumpTo(returnScroll);if(Math.abs(window.scrollY-returnScroll)>2&&tries++<14)setTimeout(putBack,150)};putBack()}
 }else{showPage("home")}
 window.addEventListener("pagehide",savePlace);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePlace()});
