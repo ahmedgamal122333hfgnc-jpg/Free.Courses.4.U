@@ -26,7 +26,8 @@
     flashTimer: 0,
     verifyTimer: 0,
     enterTimer: 0,
-    lastLen: 0
+    lastLen: 0,
+    lastAuto: ""
   };
 
   const digitsOf = value => String(value == null ? "" : value).replace(/\D+/g, "").slice(0, MAX_DIGITS);
@@ -125,6 +126,44 @@
     }, ms || 800);
   }
 
+  /* Clears the code (used when a new code is requested, or after a wrong one). */
+  function reset() {
+    if (!state.input) return;
+    window.clearTimeout(state.flashTimer);
+    window.clearTimeout(state.verifyTimer);
+    state.input.value = "";
+    state.lastLen = -1;
+    state.lastAuto = "";
+    sync(false);
+    state.input.focus();
+  }
+
+  /* Wrong code: shake the box, then wipe the digits so the next try starts clean. */
+  function reject() {
+    if (!state.input) return;
+    state.lastAuto = "";
+    flash("error", 1000);
+    window.setTimeout(() => {
+      state.input.value = "";
+      state.lastLen = -1;
+      sync(false);
+      state.input.focus();
+    }, 520);
+  }
+
+  /* Submits on its own the moment the full code is in, without waiting for the button. */
+  function maybeAutoSubmit() {
+    if (!state.input || !state.field || state.field.hidden) return;
+    const value = digitsOf(state.input.value);
+    if (value.length !== READY_AT) return;
+    if (state.lastAuto === value) return;
+    if (state.field.dataset.state === "verifying") return;
+    const submit = document.getElementById("authSubmit");
+    if (!submit || submit.disabled) return;
+    state.lastAuto = value;
+    submit.click();
+  }
+
   function build(field) {
     const input = field.querySelector("#authCode");
     if (!input || field.dataset.fcb === "ready") return false;
@@ -165,7 +204,10 @@
 
     input.addEventListener("input", () => {
       window.clearTimeout(state.verifyTimer);
+      const error = document.getElementById("authError");
+      if (error && error.textContent && !/sending|sent again|new code/i.test(error.textContent)) error.textContent = "";
       sync(true);
+      maybeAutoSubmit();
     });
     state.slotsWrap.addEventListener("animationend", event => {
       if (event.animationName === "fcbPop") event.target.classList.remove("pop");
@@ -175,6 +217,11 @@
       field.classList.remove("is-focused");
       state.slots.forEach(slot => slot.classList.remove("active"));
     });
+    const resend = document.getElementById("resendCode");
+    if (resend && !resend.dataset.fcbClear) {
+      resend.dataset.fcbClear = "1";
+      resend.addEventListener("click", () => reset());
+    }
     box.addEventListener("mousedown", event => {
       if (event.target !== input) {
         event.preventDefault();
@@ -263,6 +310,8 @@
     bootObserver = new MutationObserver(boot);
     bootObserver.observe(document.body, { childList: true, subtree: true });
   }
+
+  window.FCU_CODEBOX = { reset, reject, focus: () => { if (state.input) state.input.focus(); } };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });

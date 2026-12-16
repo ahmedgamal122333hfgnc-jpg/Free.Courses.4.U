@@ -145,6 +145,7 @@
     $("#authSwitch").textContent = mode === "signin" ? "Create an account" : "Sign in";
     $("#forgotRow").hidden = mode !== "signin";
     $("#resendRow").hidden = !isConfirm;
+    if (!isConfirm) stopResendCooldown();
     $("#authError").textContent = "";
   }
   function openModal(next = "signin") {
@@ -158,6 +159,23 @@
     $("#authEmail").focus();
   }
   function closeModal() { modal?.classList.remove("open"); }
+
+  /* Supabase answers a wrong code and an expired code with the same thing
+     ("Token has expired or is invalid"), so the message has to say both. */
+  function describeCodeError(error) {
+    const code = String(error?.code ?? error?.error_code ?? "").toLowerCase();
+    const message = String(error?.message ?? "");
+    if (code.includes("otp_expired") || /expired or is invalid|token has expired/i.test(message)) {
+      return { invalid: true, text: 'That code is not correct, or it has expired. Check the newest email, or press "Resend the email" for a fresh code.' };
+    }
+    if (code === "429" || /rate limit|too many/i.test(message)) {
+      return { invalid: false, text: "Too many tries in a short time. Wait about a minute, then try again." };
+    }
+    if (/invalid|otp|token/i.test(code)) {
+      return { invalid: true, text: 'That code is not correct. Check the email again, or press "Resend the email".' };
+    }
+    return { invalid: false, text: message || "That code did not work. Check it, or resend the email." };
+  }
 
   async function submitAuth() {
     const email = $("#authEmail").value.trim();
@@ -202,7 +220,9 @@
         await refreshSession();
         toast("Email confirmed. Welcome!");
       } catch (error) {
-        $("#authError").textContent = error.message || "That code did not work. Check it, or resend the email.";
+        const friendly = describeCodeError(error);
+        $("#authError").textContent = friendly.text;
+        if (friendly.invalid) window.FCU_CODEBOX?.reject();
       } finally {
         button.disabled = false;
       }
@@ -230,6 +250,15 @@
       }
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
+        /* Signing up with an email that already has an account returns an obfuscated
+           user and sends no email, so no code could ever work. Send them to sign in. */
+        const identities = result.data?.user?.identities;
+        if (Array.isArray(identities) && identities.length === 0) {
+          setAuthMode("signin");
+          $("#authEmail").value = email;
+          $("#authError").textContent = 'This email already has an account. Sign in with your password, or use "Forgot password?".';
+          return;
+        }
         pendingEmail = email;
         setAuthMode("confirm");
         $("#authCode").focus();
@@ -257,12 +286,53 @@
       : "Password reset email sent. Open the link in it to choose a new password.";
   }
 
+  let resendUntil = 0;
+  let resendTick = 0;
+
+  function stopResendCooldown() {
+    window.clearInterval(resendTick);
+    resendUntil = 0;
+    const button = $("#resendCode");
+    if (button) { button.disabled = false; button.textContent = "Resend the email"; }
+  }
+
+  function startResendCooldown(seconds) {
+    const button = $("#resendCode");
+    if (!button) return;
+    resendUntil = Date.now() + seconds * 1000;
+    window.clearInterval(resendTick);
+    const paint = () => {
+      const left = Math.ceil((resendUntil - Date.now()) / 1000);
+      if (left > 0) {
+        button.disabled = true;
+        button.textContent = "Resend the email (" + left + "s)";
+      } else {
+        stopResendCooldown();
+      }
+    };
+    paint();
+    resendTick = window.setInterval(paint, 500);
+  }
+
   async function resendSignupCode() {
     const target = pendingEmail || $("#authEmail").value.trim();
     if (!target) { $("#authError").textContent = "Enter your email address first."; return; }
+    const button = $("#resendCode");
+    if (button && button.disabled) return;
+    /* The old digits must not stay in the box: they are dead once a new code is asked for. */
+    $("#authCode").value = "";
+    window.FCU_CODEBOX?.reset();
     $("#authError").textContent = "Sending…";
     const { error } = await client.auth.resend({ type: "signup", email: target });
-    $("#authError").textContent = error ? error.message : "Email sent again. Check your inbox.";
+    if (error) {
+      const code = String(error.code ?? "").toLowerCase();
+      $("#authError").textContent = /rate limit|too many/i.test(code + " " + (error.message || ""))
+        ? "A code was just sent. Wait about a minute before asking for another one."
+        : error.message || "Could not send a new code. Try again in a minute.";
+      return;
+    }
+    $("#authError").textContent = "New code sent. Check your inbox.";
+    startResendCooldown(60);
   }
 
   async function refreshSession() {
