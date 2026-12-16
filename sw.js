@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-16b";
+const VERSION = "2026-12-16c";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -20,7 +20,12 @@ const CORE = [
   "js/account-system.js",
   "js/code-box.js",
   "js/offline.js",
-  "assets/images/default-avatar.svg"
+  "assets/images/default-avatar.svg",
+  "manifest.webmanifest",
+  "assets/images/icon-192.png",
+  "assets/images/icon-512.png",
+  "assets/images/icon-maskable-512.png",
+  "assets/images/apple-touch-icon-180.png"
 ].map(path => new URL(path, SCOPE).href);
 
 const FALLBACK = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -119,3 +124,4 @@ self.addEventListener("fetch", event => {
     return response || new Response("", { status: 504, statusText: "Offline" });
   })());
 });
+
