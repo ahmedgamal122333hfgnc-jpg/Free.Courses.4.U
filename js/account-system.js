@@ -34,6 +34,7 @@
   let modal = null;
   let favoriteIds = new Set();
   let enrolledIds = new Set();
+  let savedFlash = false;
 
   function toast(message) {
     const node = $("#toast");
@@ -42,6 +43,24 @@
     node.classList.add("show");
     setTimeout(() => node.classList.remove("show"), 2800);
   }
+
+  /* ---------- Motion ----------
+     Every action on the dashboard is answered with a small movement: the pencil
+     and the gear pop and their panel drops in, a save flashes, a data change or
+     a language switch replays the page, and signing out slides away before the
+     page changes. Nothing moves when the system asks for less motion. */
+  const prefersReducedMotion = () =>
+    typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOTION_MS = 200;
+  function replayMotion(node, className) {
+    if (!node || prefersReducedMotion()) return;
+    node.classList.remove(className);
+    void node.offsetWidth; // restart the animation even when the class is already there
+    node.classList.add(className);
+  }
+  const afterMotion = () => prefersReducedMotion()
+    ? Promise.resolve()
+    : new Promise(resolve => setTimeout(resolve, MOTION_MS));
 
   function ensureDashboard() {
     const main = $(".main-content");
@@ -58,10 +77,6 @@
           <span class="owner-flag-text">Official owner of FREE COURSES 4 U</span>
         </div>
         <p>Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
-        <div class="account-actions">
-          <button class="account-button primary" id="editInterestsBtn">Manage interests</button>
-          <button class="account-button" id="signOutBtn">Sign out</button>
-        </div>
       </div>
       <div class="account-profile-section">
         <div class="account-section-title profile-title-row">
@@ -89,8 +104,6 @@
       <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
-    $("#editInterestsBtn").addEventListener("click", openInterests);
-    $("#signOutBtn").addEventListener("click", signOut);
     $("#profileEditBtn").addEventListener("click", () => toggleProfilePanel("edit"));
     $("#profileSettingsBtn").addEventListener("click", () => toggleProfilePanel("settings"));
   }
@@ -172,7 +185,12 @@
     modal.classList.add("open");
     $("#authEmail").focus();
   }
-  function closeModal() { modal?.classList.remove("open"); }
+  function closeModal() {
+    if (!modal || !modal.classList.contains("open")) return;
+    if (prefersReducedMotion()) { modal.classList.remove("open"); return; }
+    modal.classList.add("is-closing");
+    setTimeout(() => modal.classList.remove("open", "is-closing"), 170);
+  }
 
   /* Supabase answers a wrong code and an expired code with the same thing
      ("Token has expired or is invalid"), so the message has to say both. */
@@ -430,7 +448,10 @@
       <button class="account-button primary" id="saveInterests" style="width:100%">Save interests</button>
     </div>`;
     document.body.appendChild(panel);
-    const close = () => panel.remove();
+    const close = () => {
+      panel.classList.add("is-closing");
+      setTimeout(() => panel.remove(), 170);
+    };
     $(".account-auth-close", panel).addEventListener("click", close);
     panel.addEventListener("click", e => { if (e.target === panel) close(); });
     $("#saveInterests", panel).addEventListener("click", async () => {
@@ -624,15 +645,30 @@
           <div class="profile-settings-copy"><strong>Password</strong><small class="account-muted">Change the password you use to sign in to FREE COURSES 4 U.</small></div>
           <button class="account-button" id="changePasswordBtn" type="button">Change password</button>
         </div>
+        <div class="profile-settings-row">
+          <div class="profile-settings-copy"><strong>Interests</strong><small class="account-muted">Choose the topics that shape your recommendations.</small></div>
+          <button class="account-button" id="interestsBtn" type="button">Manage interests</button>
+        </div>
+        <div class="profile-settings-row">
+          <div class="profile-settings-copy"><strong>Session</strong><small class="account-muted">Sign out of FREE COURSES 4 U on this device.</small></div>
+          <button class="account-button danger" id="signOutBtn" type="button">Sign out</button>
+        </div>
       </div>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
     $("#profileForm").addEventListener("submit", saveProfile);
     $("#profileCancelBtn").addEventListener("click", cancelProfileEdit);
     $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
+    $("#interestsBtn").addEventListener("click", openInterests);
+    $("#signOutBtn").addEventListener("click", signOut);
     /* The panel is rebuilt from scratch, so the pencil and the gear go back to
        their closed state with it (a language switch re-renders the dashboard). */
     setProfilePanel(null);
     wireProfilePhoto();
+    /* A rebuild means something changed: a save, a new interest, a language
+       switch, a completed course. The dashboard moves in again so the change is
+       visible instead of silently repainting. */
+    replayMotion(dashboardPage, "is-refreshed");
+    if (savedFlash) { savedFlash = false; replayMotion($("#profilePanel"), "is-saved"); }
   }
 
   /* The profile panel is read-only until the pencil is pressed. The gear beside
@@ -645,6 +681,8 @@
     const showSettings = which === "settings";
     edit.hidden = !showEdit;
     settings.hidden = !showSettings;
+    if (showEdit) replayMotion(edit, "panel-in");
+    if (showSettings) replayMotion(settings, "panel-in");
     const editButton = $("#profileEditBtn");
     const settingsButton = $("#profileSettingsBtn");
     if (editButton) { editButton.setAttribute("aria-expanded", String(showEdit)); editButton.classList.toggle("is-active", showEdit); }
@@ -736,6 +774,7 @@
     profile = data;
     pendingAvatar = null;
     updateAccountButton();
+    savedFlash = true;
     await renderDashboard();
     toast("Profile updated.");
   }
@@ -938,8 +977,14 @@
   }
 
   async function signOut() {
+    if (dashboardPage) dashboardPage.classList.add("is-leaving");
     const { error } = await client.auth.signOut();
-    if (error) return toast(error.message);
+    if (error) {
+      if (dashboardPage) dashboardPage.classList.remove("is-leaving");
+      return toast(error.message);
+    }
+    await afterMotion();
+    if (dashboardPage) dashboardPage.classList.remove("is-leaving");
     session = null; profile = null;
     favoriteIds = new Set();
     enrolledIds = new Set();
