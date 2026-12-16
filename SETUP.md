@@ -128,3 +128,36 @@ The dashboard shows an "OWNER" pill (with a gold crown) next to the display name
   `insert into public.site_owners (user_id, title) select id, 'Owner' from auth.users where email = '<email>';`
   `delete from public.site_owners where user_id = (select id from auth.users where email = '<email>');`
 - The client reads the row in `loadProfile` (`loadOwnerRecord` in `js/account-system.js`). If the table is missing or the read fails, the badge is simply hidden; the dashboard keeps working.
+
+## Security hardening (16 Dec 2026)
+
+Live penetration test on the site and the Supabase project: no path lets a visitor or a signed-in user read another account's rows. Anonymous requests to the five tables are refused before RLS is even consulted, and a signed-in account sees only its own profile, favorites, enrollments, interests and activity. Two hardening items were applied to the repository:
+
+**1. `index.html` now sends a Content-Security-Policy** (a `<meta http-equiv="Content-Security-Policy">` line right after `<meta charset>`). It allows only:
+- scripts from the site itself and `https://cdn.jsdelivr.net`
+- styles from the site, `https://fonts.googleapis.com`, plus inline style attributes (the dashboard builds some)
+- fonts from `https://fonts.gstatic.com`
+- images from the site, `data:`, `blob:` (photo preview) and the Supabase project host
+- connections to the site and `https://qmkjkgnhlnajxllhyzcs.supabase.co` (plus its `wss://` form)
+
+If a future feature adds another outside service (a new CDN, an analytics script, an image host), add that host to the matching directive, or the browser blocks it.
+
+**2. The Supabase library is pinned and verified.** `js/supabase-config.js` still holds the public key, but `index.html` now loads `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js` with `integrity="sha384-..."` and `crossorigin="anonymous"` instead of the floating `@2`. To upgrade the library later, both values must change together:
+
+```bash
+curl -sS https://cdn.jsdelivr.net/npm/@supabase/supabase-js@<version>/dist/umd/supabase.js -o supabase.js
+openssl dgst -sha384 -binary supabase.js | openssl base64 -A
+```
+
+Put the new version in the `src` and the printed hash in `integrity`. A hash that does not match the file makes the browser refuse to run the script, and sign-in stops working with no visible reason, so change them in one commit.
+
+**Database privileges.** Two SECURITY DEFINER functions were reachable through the public API. Both are now closed to everyone except the owner (the trigger still fires normally, because triggers run as the function owner):
+
+```sql
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+```
+
+Note that `revoke ... from anon, authenticated` alone is not enough: Postgres grants EXECUTE to `PUBLIC` by default, so the revoke must name `public`.
+
+**Leaked-password protection stays off.** Supabase's HaveIBeenPwned check is a Pro-plan feature; the dashboard answers "available on Pro Plans and up". On the Free plan the equivalent is a longer minimum password length in Authentication settings, or a length check in the sign-up form.
