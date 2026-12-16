@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-16h";
+const VERSION = "2026-12-16i";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -15,6 +15,10 @@ const CORE = [
   "css/code-box.css",
   "css/profile-photo.css",
   "css/account-card.css",
+  "learn.html",
+  "css/learn.css",
+  "js/lessons-data.js",
+  "js/learn.js",
   "js/app.js",
   "js/tracks.js",
   "js/supabase-config.js",
@@ -101,7 +105,10 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE);
       try {
         const response = await fetch(request);
-        if (response && response.ok) cache.put(SHELL, response.clone());
+        /* Only the home shell replaces the offline copy; other pages (learn.html)
+           must not overwrite it, or opening the app offline would land there. */
+        const path = new URL(request.url).pathname;
+        if (response && response.ok && /\/(index\.html)?$/.test(path)) cache.put(SHELL, response.clone());
         return response;
       } catch (error) {
         const cached = await cache.match(SHELL, { ignoreSearch: true });
