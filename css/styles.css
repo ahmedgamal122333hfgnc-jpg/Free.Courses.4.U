@@ -339,3 +339,7 @@ html.fcu-offline-on body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0
 .course-watch:hover .cw-arrow{transform:translateX(3px)}
 body[dir=rtl] .course-watch:hover .cw-arrow{transform:translateX(-3px)}
 body.light .course-watch{background:linear-gradient(100deg,rgba(139,13,26,.1),rgba(139,13,26,.02))}
+
+/* A visit that already passed the welcome screen does not see it again, so the
+   phone's back gesture from a lesson page lands on the page he left. */
+html.fc-entered .welcome-screen{display:none!important}
