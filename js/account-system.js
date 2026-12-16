@@ -63,6 +63,20 @@
           <button class="account-button" id="signOutBtn">Sign out</button>
         </div>
       </div>
+      <div class="account-profile-section">
+        <div class="account-section-title profile-title-row">
+          <div><div class="account-auth-kicker">YOUR PROFILE</div><h2>Account details</h2></div>
+          <div class="profile-tools">
+            <button class="profile-icon-btn" id="profileEditBtn" type="button" aria-label="Edit profile" aria-expanded="false" aria-controls="profileEditPanel" title="Edit profile">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4.2L20 8.2a2.4 2.4 0 0 0-3.4-3.4L4.8 16.6V20z"/><path d="m14.6 6.6 3.4 3.4"/></svg>
+            </button>
+            <button class="profile-icon-btn" id="profileSettingsBtn" type="button" aria-label="Account settings" aria-expanded="false" aria-controls="profileSettingsPanel" title="Account settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="account-panel profile-card" id="profilePanel"></div>
+      </div>
       <div class="account-grid">
         <div class="account-stat"><small>Courses started</small><strong id="statStarted">0</strong></div>
         <div class="account-stat"><small>Completed</small><strong id="statCompleted">0</strong></div>
@@ -72,13 +86,13 @@
       <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="myCoursesList"><div class="account-empty">Sign in to see your learning activity.</div></div></div>
       <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
-      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
-      <div class="account-section-title"><div><div class="account-auth-kicker">YOUR PROFILE</div><h2>Account details</h2></div></div>
-      <div class="account-panel" id="profilePanel"></div>`;
+      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
     $("#editInterestsBtn").addEventListener("click", openInterests);
     $("#signOutBtn").addEventListener("click", signOut);
+    $("#profileEditBtn").addEventListener("click", () => toggleProfilePanel("edit"));
+    $("#profileSettingsBtn").addEventListener("click", () => toggleProfilePanel("settings"));
   }
 
   function ensureModal() {
@@ -574,32 +588,89 @@
       </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
     $("#recommendationsList").innerHTML = buildRecommendations(enrolled, saved, manual, logs);
     $("#profilePanel").innerHTML = `
-      <div class="profile-photo-row" id="profilePhotoRow">
-        <button class="profile-photo-btn" id="profilePhotoBtn" type="button" aria-label="Change profile photo">
-          <img class="account-avatar" id="profileAvatarImg" src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
-          <span class="profile-photo-badge" aria-hidden="true">+</span>
-        </button>
-        <div class="profile-photo-copy">
+      <div class="profile-summary">
+        <img class="account-avatar profile-avatar" data-avatar-preview src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
+        <div class="profile-identity">
           <div class="profile-name-row"><strong>${escapeHTML(profile?.display_name || "Learner")}</strong>${ownerRecord ? OWNER_BADGE(ownerRecord.title) : ""}</div>
-          <div class="account-muted">${escapeHTML(session.user.email)}</div>
+          <div class="account-muted profile-email">${escapeHTML(session.user.email)}</div>
           ${ownerRecord ? `<small class="owner-note">Official owner &amp; founder of FREE COURSES 4 U</small>` : ""}
-          <div class="profile-photo-actions">
-            <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-            <button class="account-button" id="profilePhotoPick" type="button">Upload photo</button>
-            <button class="account-button" id="profilePhotoRemove" type="button"${profile?.avatar_url ? "" : " hidden"}>Remove</button>
-          </div>
-          <small class="profile-photo-hint" id="profilePhotoHint" role="status">Pick a photo from your device. It is cropped square and shrunk before it is saved.</small>
         </div>
       </div>
-      <form id="profileForm" class="account-form-actions">
-        <input id="profileName" class="account-button" aria-label="Display name" maxlength="60" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name">
-        <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
-      </form>
-      <button class="account-button" id="changePasswordBtn" type="button" style="margin-top:12px">Change password</button>`;
+      <div class="profile-edit" id="profileEditPanel" hidden>
+        <div class="profile-photo-row" id="profilePhotoRow">
+          <button class="profile-photo-btn" id="profilePhotoBtn" type="button" aria-label="Change profile photo">
+            <img class="account-avatar" data-avatar-preview src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
+            <span class="profile-photo-badge" aria-hidden="true">+</span>
+          </button>
+          <div class="profile-photo-copy">
+            <div class="profile-photo-actions">
+              <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+              <button class="account-button" id="profilePhotoPick" type="button">Upload photo</button>
+              <button class="account-button" id="profilePhotoRemove" type="button"${profile?.avatar_url ? "" : " hidden"}>Remove</button>
+            </div>
+            <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
+          </div>
+        </div>
+        <form id="profileForm" class="profile-edit-form">
+          <label class="profile-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name"></label>
+          <div class="account-form-actions">
+            <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
+            <button class="account-button" id="profileCancelBtn" type="button">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="profile-settings" id="profileSettingsPanel" hidden>
+        <div class="profile-settings-row">
+          <div class="profile-settings-copy"><strong>Password</strong><small class="account-muted">Change the password you use to sign in to FREE COURSES 4 U.</small></div>
+          <button class="account-button" id="changePasswordBtn" type="button">Change password</button>
+        </div>
+      </div>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
     $("#profileForm").addEventListener("submit", saveProfile);
+    $("#profileCancelBtn").addEventListener("click", cancelProfileEdit);
     $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
     wireProfilePhoto();
+  }
+
+  /* The profile panel is read-only until the pencil is pressed. The gear beside
+     it opens the account settings, which is where the password change lives. */
+  function setProfilePanel(which) {
+    const edit = $("#profileEditPanel");
+    const settings = $("#profileSettingsPanel");
+    if (!edit || !settings) return;
+    const showEdit = which === "edit";
+    const showSettings = which === "settings";
+    edit.hidden = !showEdit;
+    settings.hidden = !showSettings;
+    const editButton = $("#profileEditBtn");
+    const settingsButton = $("#profileSettingsBtn");
+    if (editButton) { editButton.setAttribute("aria-expanded", String(showEdit)); editButton.classList.toggle("is-active", showEdit); }
+    if (settingsButton) { settingsButton.setAttribute("aria-expanded", String(showSettings)); settingsButton.classList.toggle("is-active", showSettings); }
+    if (showEdit) $("#profileName")?.focus({ preventScroll: true });
+  }
+
+  function toggleProfilePanel(which) {
+    const panel = which === "edit" ? $("#profileEditPanel") : $("#profileSettingsPanel");
+    if (!panel) return;
+    if (!panel.hidden) {
+      if (which === "edit") cancelProfileEdit(); else setProfilePanel(null);
+      return;
+    }
+    setProfilePanel(which);
+  }
+
+  /* Closing the editor drops an unsaved photo and puts the saved details back. */
+  function cancelProfileEdit() {
+    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
+    pendingAvatar = null;
+    const saved = profile?.avatar_url || AVATAR_FALLBACK;
+    $$("[data-avatar-preview]").forEach(preview => { preview.src = saved; preview.classList.remove("is-pending"); });
+    const removeButton = $("#profilePhotoRemove");
+    if (removeButton) removeButton.hidden = !profile?.avatar_url;
+    const nameInput = $("#profileName");
+    if (nameInput) nameInput.value = profile?.display_name || "";
+    setAvatarNote(AVATAR_HINT);
+    setProfilePanel(null);
   }
 
   function buildRecommendations(enrolled, saved, manual, logs) {
@@ -674,6 +745,7 @@
   const AVATAR_BUCKET = "avatars";
   const AVATAR_MAX_FILE = 8 * 1024 * 1024;
   const AVATAR_MAX_UPLOAD = 600 * 1024;
+  const AVATAR_HINT = "Pick a photo from your device. It is cropped square and shrunk before it is saved.";
   let pendingAvatar = null; // { blob, url } once a photo is picked, or { removed: true }
 
   function humanSize(bytes) {
@@ -814,13 +886,12 @@
       const blob = await compressAvatar(source);
       if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
       pendingAvatar = { blob, url: URL.createObjectURL(blob) };
-      const preview = $("#profileAvatarImg");
-      if (preview) {
+      $$("[data-avatar-preview]").forEach(preview => {
         preview.src = pendingAvatar.url;
         preview.classList.remove("is-pending");
         void preview.offsetWidth;
         preview.classList.add("is-pending");
-      }
+      });
       const removeButton = $("#profilePhotoRemove");
       if (removeButton) removeButton.hidden = false;
       setAvatarNote(`Photo ready (${humanSize(blob.size)}). Press “Save profile” to keep it.`, "ok");
@@ -843,8 +914,7 @@
     $("#profilePhotoRemove")?.addEventListener("click", () => {
       if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
       pendingAvatar = { removed: true };
-      const preview = $("#profileAvatarImg");
-      if (preview) { preview.src = AVATAR_FALLBACK; preview.classList.remove("is-pending"); }
+      $$("[data-avatar-preview]").forEach(preview => { preview.src = AVATAR_FALLBACK; preview.classList.remove("is-pending"); });
       const removeButton = $("#profilePhotoRemove");
       if (removeButton) removeButton.hidden = true;
       setAvatarNote("Photo removed. Press “Save profile” to confirm.", "busy");
