@@ -2,10 +2,14 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-16n";
+const VERSION = "2026-12-16o";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
+
+/* The only other origins worth keeping offline: fonts and the Supabase client
+   library. Every other cross-origin request goes straight to the network. */
+const ASSET_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 
 const CORE = [
   "./",
@@ -85,6 +89,11 @@ self.addEventListener("fetch", event => {
   /* Fonts and the Supabase library come from other origins: keep a copy, but
      never let their failure break the page. */
   if (url.origin !== self.location.origin) {
+    /* Anything that answers with the account's own data (the Supabase REST and
+       auth API) must always come from the network. A cached copy would keep
+       showing an old answer - a saved-courses count of 0, a course that is
+       still listed after it was removed - long after the database changed. */
+    if (!ASSET_HOSTS.test(url.hostname)) return;
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request);
