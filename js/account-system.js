@@ -237,6 +237,7 @@
       errMismatch: "The two passwords do not match.",
       errHaveAccount: "This email already has an account. Sign in with your password, or use \"Forgot password?\".",
       errAuth: "Authentication failed.",
+      errEmailSend: "We could not send the email right now. Please try again in a few minutes.",
       errSavePassword: "Could not save the new password.",
       errNeedEmail: "Enter your email address first.",
       sending: "Sending…",
@@ -292,6 +293,7 @@
       errMismatch: "الباسوردين مش متطابقين.",
       errHaveAccount: "الإيميل ده عنده حساب بالفعل. سجّل دخولك بالباسورد، أو استخدم «نسيت الباسورد؟».",
       errAuth: "حصلت مشكلة في تسجيل الدخول.",
+      errEmailSend: "معرفناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.",
       errSavePassword: "معرفناش نحفظ الباسورد الجديد.",
       errNeedEmail: "اكتب الإيميل الأول.",
       sending: "بيتبعت…",
@@ -468,6 +470,16 @@
     return { invalid: false, text: message || A("codeFailed") };
   }
 
+  /* Supabase's own error strings are not for visitors: a broken mail sender
+     showed up on the signup form as "Error sending confirmation email". */
+  function describeAuthError(error) {
+    const code = String(error?.code ?? error?.error_code ?? "").toLowerCase();
+    const message = String(error?.message ?? "");
+    if (/confirmation email|smtp|error sending/i.test(message)) return A("errEmailSend");
+    if (code === "429" || /rate limit|too many/i.test(message)) return A("tooMany");
+    return message || A("errAuth");
+  }
+
   async function submitAuth() {
     const email = $("#authEmail").value.trim();
     const password = $("#authPassword").value;
@@ -568,7 +580,7 @@
         toast(mode === "signup" ? "Welcome! Your account is ready." : "Signed in successfully.");
       }
     } catch (error) {
-      $("#authError").textContent = error.message || A("errAuth");
+      $("#authError").textContent = describeAuthError(error);
     } finally {
       button.disabled = false;
     }
