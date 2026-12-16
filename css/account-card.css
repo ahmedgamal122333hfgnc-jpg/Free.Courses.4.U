@@ -229,3 +229,21 @@ body.light .account-pw-hint{color:#8a7d7b}
   .account-pw-meter,.account-pw-seg,.account-pw-label,.account-pw-hint{transition:none}
   .account-pw-meter[data-level="3"] .account-pw-seg.on{animation:none}
 }
+
+/* ---------- Account card in Arabic ----------
+   The card carries its own dir, taken from the site language, so Arabic copy lays
+   out right to left while the English card keeps its punctuation on the right. */
+.account-auth-card[dir="rtl"]{text-align:right}
+.account-auth-card[dir="rtl"] .account-auth-close{right:auto;left:14px}
+.account-auth-card[dir="rtl"] .account-auth-kicker{letter-spacing:0;font-size:12px}
+.account-auth-card[dir="rtl"] h2,
+.account-auth-card[dir="rtl"] > p,
+.account-auth-card[dir="rtl"] .account-auth-error{text-align:right}
+.account-auth-card[dir="rtl"] .account-field label{text-align:right}
+.account-auth-card[dir="rtl"] .account-auth-switch{direction:rtl}
+.account-auth-card[dir="ltr"] .account-auth-switch{direction:ltr}
+
+/* The switch line can wrap instead of overlapping on a narrow phone. */
+.account-auth-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px}
+.account-auth-switch[hidden]{display:none}
+.account-auth-switch > *{flex:0 0 auto}
