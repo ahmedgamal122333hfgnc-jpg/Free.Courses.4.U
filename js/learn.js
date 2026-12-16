@@ -99,8 +99,14 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.body.dir = lang === "ar" ? "rtl" : "ltr";
-    $("langBtn").textContent = lang === "ar" ? "English" : "عربي";
-    $("backLabel").textContent = t.back;
+    var nextLang = lang === "ar" ? "EN" : "ع";
+    var langTitle = lang === "ar" ? "Switch to English" : "التبديل إلى العربية";
+    $("langBtn").textContent = nextLang;
+    $("langBtn").setAttribute("aria-label", langTitle);
+    $("langBtn").setAttribute("title", langTitle);
+    var backTitle = lang === "ar" ? "رجوع إلى الموقع" : "Back to the site";
+    $("backLink").setAttribute("aria-label", backTitle);
+    $("backLink").setAttribute("title", backTitle);
     $("brandSub").textContent = t.eyebrow;
     $("headEyebrow").textContent = t.eyebrow;
     $("chooserEyebrow").textContent = t.eyebrow;
