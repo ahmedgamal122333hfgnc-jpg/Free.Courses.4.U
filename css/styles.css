@@ -349,3 +349,7 @@ body.light .course-watch{background:linear-gradient(100deg,rgba(139,13,26,.1),rg
 /* A visit that already passed the welcome screen does not see it again, so the
    phone's back gesture from a lesson page lands on the page he left. */
 html.fc-entered .welcome-screen{display:none!important}
+
+.owner-line{display:block;margin:12px 4px 0;font-size:10px;line-height:1.7;color:var(--muted);text-align:start}
+html[lang="ar"] .owner-line-en{display:none}
+html:not([lang="ar"]) .owner-line-ar{display:none}
