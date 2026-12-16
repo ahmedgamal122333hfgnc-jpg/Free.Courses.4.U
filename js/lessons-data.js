@@ -650,7 +650,7 @@ window.FC_LESSONS={
    },
    {
     "id": "htiNBPxcXgo",
-    "en": "Lesson 8 - Practical Deep Learning for Coders 2022",
+    "en": "Lesson 8",
     "ar": "الدرس ٨",
     "dur": "1:36:55"
    }
