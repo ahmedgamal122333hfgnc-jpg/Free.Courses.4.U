@@ -326,3 +326,4 @@ body.light .fcu-offline-bar{background:rgba(255,244,245,.97);color:#3a1218;borde
 body.light .fcu-offline-retry{border-color:rgba(58,18,24,.22);background:rgba(58,18,24,.05);color:#3a1218}
 @keyframes fcuOfflinePulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.fcu-offline-dot{animation:none}}
+html.fcu-offline-on body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
