@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-16j";
+const VERSION = "2026-12-16k";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -119,17 +119,23 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  /* Files: answer from the cache at once and refresh it in the background. */
+  /* Files: an exact cached copy answers at once and refreshes in the
+     background. A new version of a file (a bumped ?v=) is not in the cache, so
+     it comes from the network instead of an older copy - that is what makes a
+     deploy show up on the next open rather than a day later. */
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    /* An exact copy (with its ?v= version) wins over an older unversioned one. */
-    const cached = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
+    const exact = await cache.match(request);
     const network = fetch(request).then(response => {
       if (response && response.ok) cache.put(request, response.clone());
       return response;
     }).catch(() => null);
-    if (cached) return cached;
+    if (exact) return exact;
     const response = await network;
-    return response || new Response("", { status: 504, statusText: "Offline" });
+    if (response) return response;
+    /* Offline and this exact version was never stored: the copy of the same
+       file from an earlier version still works. */
+    const older = await cache.match(request, { ignoreSearch: true });
+    return older || new Response("", { status: 504, statusText: "Offline" });
   })());
 });
