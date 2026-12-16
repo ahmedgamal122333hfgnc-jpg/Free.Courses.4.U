@@ -83,32 +83,9 @@
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   } catch (error) { /* older browsers: the bar just keeps its first language */ }
 
-  /* Every time the app opens, ask the site for a fresh copy. If a new worker
-     takes over, reload once so he never sees yesterday's version. */
   if ("serviceWorker" in navigator) {
-    const hadController = !!navigator.serviceWorker.controller;
-    let reloading = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!hadController || reloading) return;
-      reloading = true;
-      location.reload();
-    });
-    const checkForUpdate = (registration) => {
-      try { registration.update().catch(() => {}); } catch (error) { }
-    };
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-        .then(checkForUpdate)
-        .catch(() => {});
-    });
-    let lastCheck = 0;
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") return;
-      if (Date.now() - lastCheck < 60000) return;
-      lastCheck = Date.now();
-      navigator.serviceWorker.getRegistration()
-        .then(registration => { if (registration) checkForUpdate(registration); })
-        .catch(() => {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     });
   }
 
