@@ -95,17 +95,20 @@
       <div class="account-grid">
         <div class="account-stat"><small>Courses started</small><strong id="statStarted">0</strong></div>
         <div class="account-stat"><small>Completed</small><strong id="statCompleted">0</strong></div>
-        <div class="account-stat"><small>Saved courses</small><strong id="statSaved">0</strong></div>
+        <button class="account-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><small>Saved courses</small><strong id="statSaved">0</strong><span class="account-stat-link">View saved list ↓</span></button>
         <div class="account-stat"><small>Top interest</small><strong id="statInterest">—</strong></div>
       </div>
       <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="myCoursesList"><div class="account-empty">Sign in to see your learning activity.</div></div></div>
+      <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
+      <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"><div class="account-empty">Sign in to see the courses you saved.</div></div></div>
       <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
     $("#profileEditBtn").addEventListener("click", () => toggleProfilePanel("edit"));
     $("#profileSettingsBtn").addEventListener("click", () => toggleProfilePanel("settings"));
+    $("#savedTile").addEventListener("click", openSavedList);
   }
 
   /* ---------- Password strength ----------
@@ -804,6 +807,7 @@
         if (error) return toast(error.message);
         favoriteIds.delete(course.id);
         paintAllCards();
+        refreshDashboard();
         toast("Removed from your favorites.");
         return;
       }
@@ -814,6 +818,7 @@
       if (error) return toast(error.message);
       favoriteIds.add(course.id);
       paintAllCards();
+      refreshDashboard();
       await logActivity("favorite", course);
       toast("Saved to your favorites.");
       return;
@@ -828,6 +833,54 @@
     paintAllCards();
     await logActivity("started", course);
     toast("Course added to My Courses.");
+  }
+
+  /* The saved-courses list is a first-class part of the dashboard: the tile
+     above it is a button, and every row can be opened or removed from here. */
+  function openSavedList() {
+    const tile = $("#savedTile"), title = $("#savedSectionTitle"), panel = $("#savedCoursesPanel");
+    if (tile) tile.setAttribute("aria-expanded", "true");
+    const target = title || panel;
+    if (target && target.scrollIntoView) {
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    }
+    [title, panel].forEach(node => {
+      if (!node) return;
+      node.classList.remove("is-flash");
+      void node.offsetWidth;
+      node.classList.add("is-flash");
+      setTimeout(() => node.classList.remove("is-flash"), 1700);
+    });
+  }
+
+  function renderSavedList(saved) {
+    const list = $("#savedCoursesList");
+    if (!list) return;
+    list.innerHTML = saved.length ? saved.map(item => `
+      <div class="account-course-row">
+        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")}</small></div>
+        <div class="account-form-actions">
+          <a class="account-button" href="${escapeHTML(item.course_url)}" target="_blank" rel="noopener">Open course ↗</a>
+          <button class="account-button secondary" type="button" data-unsave="${escapeHTML(item.course_id)}">Remove</button>
+        </div>
+      </div>`).join("") : `<div class="account-empty">No saved courses yet. Press “Save” on any course card and it will show up here.</div>`;
+    $$("[data-unsave]", list).forEach(button => button.addEventListener("click", () => removeSaved(Number(button.dataset.unsave))));
+  }
+
+  async function removeSaved(courseId) {
+    if (!session || !Number.isFinite(courseId)) return;
+    const { error } = await client.from("favorites").delete()
+      .eq("user_id", session.user.id).eq("course_id", courseId);
+    if (error) return toast(error.message);
+    favoriteIds.delete(courseId);
+    paintAllCards();
+    await renderDashboard();
+    toast("Removed from your saved courses.");
+  }
+
+  /* A save or a removal has to show up in the numbers at once, without a reload. */
+  function refreshDashboard() {
+    if (dashboardPage && dashboardPage.classList.contains("active")) renderDashboard();
   }
 
   async function renderDashboard() {
@@ -862,6 +915,7 @@
     });
     const top = [...scores.entries()].sort((a,b) => b[1]-a[1])[0]?.[0];
     $("#statInterest").textContent = TRACKS.find(x => x[0] === top)?.[1] || "Explore";
+    renderSavedList(saved);
     $("#myCoursesList").innerHTML = enrolled.length ? enrolled.map(item => `
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")} · ${item.status === "completed" ? "Completed" : "In progress"}</small></div>
