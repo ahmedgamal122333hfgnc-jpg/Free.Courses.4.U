@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261216f">
-  <link rel="stylesheet" href="css/learn.css?v=20261216b">
+  <link rel="stylesheet" href="css/learn.css?v=20261217a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon-180.png">
 </head>
@@ -53,7 +53,11 @@
           <div class="learn-col">
             <div class="player-card glass">
               <div class="frame-wrap">
-                <iframe id="player" title="Lesson video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+                <iframe id="player" title="Lesson video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <div id="playerOverlay" class="player-overlay" hidden>
+                  <span id="playerStatus" role="status"></span>
+                  <a id="playerFallback" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
+                </div>
               </div>
               <div class="now-bar">
                 <div class="now-text">
@@ -105,6 +109,6 @@
   </div>
 
   <script defer src="js/lessons-data.js?v=20261216a"></script>
-  <script defer src="js/learn.js?v=20261216b"></script>
+  <script defer src="js/learn.js?v=20261217a"></script>
 </body>
 </html>
