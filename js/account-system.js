@@ -35,6 +35,11 @@
   let favoriteIds = new Set();
   let enrolledIds = new Set();
   let savedFlash = false;
+  let checkingSession = false;
+  let pendingAccountOpen = false;
+  let accountLoad = null;
+  let identityReady = Promise.resolve();
+  let dashboardRender = 0;
 
   function toast(message) {
     const node = $("#toast");
@@ -93,15 +98,15 @@
         <div class="account-panel profile-card" id="profilePanel"></div>
       </div>
       <div class="account-grid">
-        <div class="account-stat"><small>Courses started</small><strong id="statStarted">0</strong></div>
-        <div class="account-stat"><small>Completed</small><strong id="statCompleted">0</strong></div>
-        <button class="account-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><small>Saved courses</small><strong id="statSaved">0</strong><span class="account-stat-link">View saved list ↓</span></button>
+        <div class="account-stat"><small>Courses started</small><strong id="statStarted">—</strong></div>
+        <div class="account-stat"><small>Completed</small><strong id="statCompleted">—</strong></div>
+        <button class="account-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><small>Saved courses</small><strong id="statSaved">—</strong><span class="account-stat-link">View saved list ↓</span></button>
         <div class="account-stat"><small>Top interest</small><strong id="statInterest">—</strong></div>
       </div>
       <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
-      <div class="account-panel"><div class="account-list" id="myCoursesList"><div class="account-empty">Sign in to see your learning activity.</div></div></div>
+      <div class="account-panel"><div class="account-list" id="myCoursesList"></div></div>
       <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
-      <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"><div class="account-empty">Sign in to see the courses you saved.</div></div></div>
+      <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"></div></div>
       <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>`;
     const footer = $(".footer");
@@ -647,12 +652,46 @@
 
   async function refreshSession() {
     if (!client) return;
-    const { data } = await client.auth.getSession();
-    session = data.session;
-    await loadProfile();
+    const { data, error } = await client.auth.getSession();
+    if (error) console.warn("Session read:", error.message);
+    const wasOpen = dashboardPage?.classList.contains("active");
+    const ready = applySession(data?.session);
+    if (wasOpen && session) await renderDashboard();
+    await ready;
+  }
+
+  function applySession(nextSession) {
+    const previousId = session?.user.id;
+    session = nextSession || null;
+    checkingSession = false;
+    const user = session?.user;
+    if (user?.id !== previousId || (user && !accountLoad)) {
+      profile = null;
+      ownerRecord = null;
+      favoriteIds = new Set();
+      enrolledIds = new Set();
+      if (user) {
+        const load = {};
+        accountLoad = load;
+        identityReady = Promise.all([loadOwnerRecord(user.id), loadProfile(user)]).then(([owner, details]) => {
+          if (accountLoad !== load) return;
+          ownerRecord = owner;
+          profile = details;
+          updateAccountButton();
+        });
+        load.ready = Promise.all([identityReady, loadCourseState(user.id, load)]);
+      } else {
+        accountLoad = null;
+        identityReady = Promise.resolve();
+        paintAllCards();
+      }
+    }
     updateAccountButton();
-    await loadCourseState();
-    if ($("#page-dashboard")?.classList.contains("active")) await renderDashboard();
+    if (pendingAccountOpen) {
+      pendingAccountOpen = false;
+      showDashboard();
+    }
+    return accountLoad?.ready;
   }
 
   /* Reads the owner record for this account. A missing table or a failed read
@@ -668,38 +707,42 @@
     }
   }
 
-  async function loadProfile() {
-    if (!session?.user) { profile = null; ownerRecord = null; return; }
-    const user = session.user;
-    ownerRecord = await loadOwnerRecord(user.id);
-    const { data, error } = await client.from("profiles")
-      .select("id, display_name, avatar_url")
-      .eq("id", user.id).maybeSingle();
-    if (error) console.warn("Profile read:", error.message);
-    profile = data || { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner", avatar_url: null };
-    if (!data) {
+  async function loadProfile(user) {
+    const fallback = { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner", avatar_url: null };
+    try {
+      const { data, error } = await client.from("profiles")
+        .select("id, display_name, avatar_url")
+        .eq("id", user.id).maybeSingle();
+      if (error) throw error;
+      if (data) return data;
+      if (session?.user.id !== user.id) return fallback;
       const { data: created, error: createError } = await client.from("profiles")
-        .upsert({ id: user.id, display_name: profile.display_name }, { onConflict: "id" })
-        .select().single();
-      if (!createError) profile = created;
+        .upsert({ id: user.id, display_name: fallback.display_name }, { onConflict: "id", ignoreDuplicates: true })
+        .select().maybeSingle();
+      if (createError) throw createError;
+      return created || fallback;
+    } catch (error) {
+      console.warn("Profile read:", error?.message || error);
+      return fallback;
     }
   }
 
   function updateAccountButton() {
     const label = $("[data-account-label]");
-    if (label) label.textContent = session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
+    if (label) label.textContent = checkingSession ? "Checking your account…" : session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
     const nav = $('[data-account-action="open"]');
     if (nav) nav.classList.toggle("active", !!session && $("#page-dashboard")?.classList.contains("active"));
   }
 
-  async function showDashboard() {
+  function showDashboard() {
+    if (checkingSession) { pendingAccountOpen = true; return; }
     if (!session) { openModal("signin"); return; }
     ensureDashboard();
-    if (typeof window.showPage === "function") window.showPage("dashboard");
+    if (typeof window.showPage === "function") return window.showPage("dashboard");
     dashboardPage.classList.add("active");
     $("#crumb").textContent = "My Dashboard";
     updateAccountButton();
-    await renderDashboard();
+    return renderDashboard();
   }
 
   async function getUserInterests() {
@@ -711,7 +754,13 @@
 
   async function openInterests() {
     if (!session) return openModal();
-    const existing = await getUserInterests().catch(() => []);
+    let existing;
+    try { existing = await getUserInterests(); }
+    catch (error) {
+      console.warn("Interests read:", error?.message || error);
+      toast("Couldn't load your interests. Try again.");
+      return;
+    }
     const chosen = new Set(existing.map(x => x.interest_key));
     const panel = document.createElement("div");
     panel.className = "account-modal open";
@@ -791,19 +840,25 @@
 
   // The button state always comes from the rows in the database for the
   // signed-in user, so a reload shows the same thing the database holds.
-  async function loadCourseState() {
-    favoriteIds = new Set();
-    enrolledIds = new Set();
-    if (session && client) {
-      const [saved, enrolled] = await Promise.all([
-        client.from("favorites").select("course_id").eq("user_id", session.user.id),
-        client.from("enrollments").select("course_id").eq("user_id", session.user.id)
-      ]);
-      if (saved.error) console.warn(saved.error.message);
-      if (enrolled.error) console.warn(enrolled.error.message);
-      (saved.data || []).forEach(row => { if (row.course_id != null) favoriteIds.add(Number(row.course_id)); });
-      (enrolled.data || []).forEach(row => { if (row.course_id != null) enrolledIds.add(Number(row.course_id)); });
+  async function readList(table, read) {
+    try {
+      const result = await read();
+      if (result.error) throw result.error;
+      return { rows: result.data || [], failed: false };
+    } catch (error) {
+      console.warn(`${table} read:`, error?.message || error);
+      return { rows: [], failed: true };
     }
+  }
+
+  async function loadCourseState(userId, load) {
+    const [saved, enrolled] = await Promise.all([
+      readList("Favorites", () => client.from("favorites").select("course_id").eq("user_id", userId)),
+      readList("Enrollments", () => client.from("enrollments").select("course_id").eq("user_id", userId))
+    ]);
+    if (accountLoad !== load) return;
+    saved.rows.forEach(row => { if (row.course_id != null) favoriteIds.add(Number(row.course_id)); });
+    enrolled.rows.forEach(row => { if (row.course_id != null) enrolledIds.add(Number(row.course_id)); });
     paintAllCards();
   }
 
@@ -895,19 +950,41 @@
     if (dashboardPage && dashboardPage.classList.contains("active")) renderDashboard();
   }
 
+  function setStat(id, value, failed = false) {
+    const stat = $(`#${id}`);
+    stat.classList.toggle("stat-unavailable", failed);
+    stat.textContent = failed ? "Unavailable" : value;
+  }
+
   async function renderDashboard() {
     if (!session) return;
     if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
     pendingAvatar = null; // an unsaved photo is dropped when the panel is rebuilt
     const userId = session.user.id;
+    const render = ++dashboardRender;
+    const loading = '<div class="account-empty">Loading…</div>';
+    const unavailable = message => `<div class="account-empty">${message} Try opening the dashboard again.</div>`;
+    dashboardPage.setAttribute("aria-busy", "true");
+    $("#dashGreeting").textContent = "Loading your dashboard…";
+    $("#dashOwnerFlag").hidden = true;
+    for (const id of ["statStarted", "statCompleted", "statSaved", "statInterest"]) setStat(id, "—");
+    for (const id of ["profilePanel", "myCoursesList", "savedCoursesList", "recommendationsList"]) $(`#${id}`).innerHTML = loading;
+    for (const id of ["profileEditBtn", "profileSettingsBtn"]) {
+      const button = $(`#${id}`);
+      button.disabled = true;
+      button.setAttribute("aria-expanded", "false");
+      button.classList.remove("is-active");
+    }
     const [enrollments, favorites, interests, activity] = await Promise.all([
-      client.from("enrollments").select("*").eq("user_id", userId).order("updated_at", { ascending: false }),
-      client.from("favorites").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
-      getUserInterests(),
-      client.from("activity_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)
+      readList("Enrollments", () => client.from("enrollments").select("*").eq("user_id", userId).order("updated_at", { ascending: false })),
+      readList("Favorites", () => client.from("favorites").select("*").eq("user_id", userId).order("created_at", { ascending: false })),
+      readList("Interests", async () => ({ data: await getUserInterests() })),
+      readList("Activity", () => client.from("activity_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)),
+      identityReady
     ]);
-    for (const r of [enrollments, favorites, interests, activity]) if (r.error) console.warn(r.error.message);
-    const enrolled = enrollments.data || [], saved = favorites.data || [], manual = interests.data || [], logs = activity.data || [];
+    if (render !== dashboardRender || session?.user.id !== userId) return;
+    const { rows: enrolled } = enrollments, { rows: saved } = favorites;
+    const { rows: manual } = interests, { rows: logs } = activity;
     const completed = enrolled.filter(x => x.status === "completed").length;
     $("#dashGreeting").textContent = `Welcome, ${profile?.display_name || "Learner"}.`;
     const ownerFlag = $("#dashOwnerFlag");
@@ -915,9 +992,9 @@
       ownerFlag.hidden = !ownerRecord;
       if (ownerRecord) $("#dashOwnerBadge").innerHTML = OWNER_BADGE(ownerRecord.title);
     }
-    $("#statStarted").textContent = enrolled.length;
-    $("#statCompleted").textContent = completed;
-    $("#statSaved").textContent = saved.length;
+    setStat("statStarted", enrolled.length, enrollments.failed);
+    setStat("statCompleted", completed, enrollments.failed);
+    setStat("statSaved", saved.length, favorites.failed);
     const scores = new Map();
     manual.forEach(x => scores.set(x.interest_key, (scores.get(x.interest_key) || 0) + Number(x.weight || 5)));
     logs.forEach(x => {
@@ -926,9 +1003,10 @@
       if (key) scores.set(key, (scores.get(key) || 0) + (x.event_type === "started" || x.event_type === "completed" ? 3 : 1));
     });
     const top = [...scores.entries()].sort((a,b) => b[1]-a[1])[0]?.[0];
-    $("#statInterest").textContent = TRACKS.find(x => x[0] === top)?.[1] || "Explore";
-    renderSavedList(saved);
-    $("#myCoursesList").innerHTML = enrolled.length ? enrolled.map(item => `
+    setStat("statInterest", TRACKS.find(x => x[0] === top)?.[1] || "Explore", interests.failed || activity.failed);
+    if (favorites.failed) $("#savedCoursesList").innerHTML = unavailable("Couldn't load your saved courses.");
+    else renderSavedList(saved);
+    $("#myCoursesList").innerHTML = enrollments.failed ? unavailable("Couldn't load your courses.") : enrolled.length ? enrolled.map(item => `
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")} · ${item.status === "completed" ? "Completed" : "In progress"}</small></div>
         <div class="account-form-actions">
@@ -936,7 +1014,9 @@
           ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">Mark completed</button>` : `<span class="account-chip">Completed</span>`}
         </div>
       </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
-    $("#recommendationsList").innerHTML = buildRecommendations(enrolled, saved, manual, logs);
+    $("#recommendationsList").innerHTML = [enrollments, favorites, interests, activity].some(result => result.failed)
+      ? unavailable("Couldn't load your recommendations.")
+      : buildRecommendations(enrolled, saved, manual, logs);
     $("#profilePanel").innerHTML = `
       <div class="profile-summary">
         <img class="account-avatar profile-avatar" data-avatar-preview src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
@@ -991,6 +1071,8 @@
     $("#signOutBtn").addEventListener("click", signOut);
     /* The panel is rebuilt from scratch, so the pencil and the gear go back to
        their closed state with it (a language switch re-renders the dashboard). */
+    for (const id of ["profileEditBtn", "profileSettingsBtn"]) $(`#${id}`).disabled = false;
+    dashboardPage.removeAttribute("aria-busy");
     setProfilePanel(null);
     wireProfilePhoto();
     /* A rebuild means something changed: a save, a new interest, a language
@@ -1314,11 +1396,7 @@
     }
     await afterMotion();
     if (dashboardPage) dashboardPage.classList.remove("is-leaving");
-    session = null; profile = null;
-    favoriteIds = new Set();
-    enrolledIds = new Set();
-    paintAllCards();
-    updateAccountButton();
+    applySession(null);
     if (typeof window.showPage === "function") window.showPage("home");
     toast("Signed out.");
   }
@@ -1347,17 +1425,18 @@
 
   function installNavigation() {
     const nav = $('[data-account-action="open"]');
-    nav?.addEventListener("click", () => session ? showDashboard() : openModal("signin"));
+    nav?.addEventListener("click", showDashboard);
     const original = window.showPage;
     if (typeof original === "function") {
       window.showPage = function(page, keep) {
-        if (page === "dashboard" && !session) { openModal("signin"); return; }
+        if (page === "dashboard" && !session) { showDashboard(); return; }
         const result = original(page, keep);
         if (page === "dashboard") {
           ensureDashboard();
           dashboardPage.classList.add("active");
           $("#crumb").textContent = "My Dashboard";
-          renderDashboard();
+          updateAccountButton();
+          return renderDashboard();
         }
         return result;
       };
@@ -1382,18 +1461,26 @@
       return;
     }
     client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
-    await refreshSession();
-    client.auth.onAuthStateChange((event, newSession) => {
-      session = newSession;
-      setTimeout(async () => { await loadProfile(); updateAccountButton(); await loadCourseState(); }, 0);
-      if (event === "PASSWORD_RECOVERY") {
-        pendingEmail = newSession?.user?.email || "";
-        setTimeout(() => openModal("reset"), 0);
-      }
-    });
+    checkingSession = true;
+    updateAccountButton();
     installNavigation();
     installCourseActions();
-    if (session) updateAccountButton();
+    client.auth.onAuthStateChange((event, newSession) => {
+      if (event === "INITIAL_SESSION") return; // getSession() handles the first check
+      // Supabase may still hold its auth lock inside this callback.
+      setTimeout(() => {
+        applySession(newSession);
+        if (event === "PASSWORD_RECOVERY") {
+          pendingEmail = newSession?.user?.email || "";
+          openModal("reset");
+        }
+      }, 0);
+    });
+    try { await refreshSession(); }
+    catch (error) {
+      console.warn("Session read:", error?.message || error);
+      applySession(null);
+    }
     if (recoveryLanding && session) {
       pendingEmail = session.user?.email || "";
       openModal("reset");
