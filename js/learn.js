@@ -28,6 +28,8 @@
       notesSaved: "Saved on this device",
       notesHint: "Only you can see this. It stays on this browser.",
       openYt: "Open on YouTube",
+      videoLoading: "Loading video…",
+      videoSlow: "The video is taking longer than expected.",
       provider: "Original course page",
       lessonOf: function (n, t) { return "Lesson " + n + " of " + t; },
       progress: function (d, t) { return d + " of " + t + " watched"; },
@@ -52,6 +54,8 @@
       notesSaved: "اتحفظت على جهازك",
       notesHint: "محدش بيشوفها غيرك. محفوظة في المتصفح ده بس.",
       openYt: "افتحه على يوتيوب",
+      videoLoading: "جاري تحميل الفيديو…",
+      videoSlow: "الفيديو بياخد وقت أطول من المتوقع.",
       provider: "صفحة الكورس الأصلية",
       lessonOf: function (n, t) { return "الدرس " + n + " من " + t; },
       progress: function (d, t) { return "خلصت " + d + " من " + t; },
@@ -114,6 +118,8 @@
     $("prevLabel").textContent = t.prev;
     $("nextLabel").textContent = t.next;
     $("ytLabel").textContent = t.openYt;
+    $("playerFallback").textContent = t.openYt;
+    paintPlayerStatus();
     $("providerLabel").textContent = t.provider;
     $("notesLabel").textContent = t.notes;
     $("chooserTitle").textContent = t.chooserTitle;
@@ -210,6 +216,37 @@
 
   /* ---------- one course ---------- */
   var current = null; // {id, entry, lessonId}
+  var playerState = "ready";
+  var playerTimeout;
+
+  function paintPlayerStatus() {
+    $("playerOverlay").hidden = playerState === "ready";
+    $("playerStatus").textContent = playerState === "loading" ? t.videoLoading : playerState === "slow" ? t.videoSlow : "";
+    $("playerFallback").hidden = playerState !== "slow";
+  }
+
+  function loadPlayer(url) {
+    var previous = $("player");
+    if (previous.src === url) return;
+    clearTimeout(playerTimeout);
+    // A fresh frame lets us ignore the old lesson's load event on a quick switch.
+    var frame = previous.cloneNode(false);
+    playerState = "loading";
+    paintPlayerStatus();
+    frame.addEventListener("load", function () {
+      if ($("player") !== frame) return;
+      clearTimeout(playerTimeout);
+      playerState = "ready";
+      paintPlayerStatus();
+    }, { once: true });
+    frame.src = url;
+    previous.replaceWith(frame);
+    playerTimeout = setTimeout(function () {
+      if ($("player") !== frame) return;
+      playerState = "slow";
+      paintPlayerStatus();
+    }, 8000);
+  }
 
   function renderCourse(courseId, lessonId, push) {
     var entry = DATA[courseId];
@@ -274,13 +311,11 @@
     state.last[current.id] = lessonId;
     persist();
 
-    var frame = $("player");
-    var next = embedUrl(lesson.id);
-    if (frame.src !== next) frame.src = next;
-
     $("nowIndex").textContent = t.lessonOf(idx + 1, lessons.length);
     $("lessonTitle").textContent = lessonLabel(lesson);
     $("ytLink").href = watchUrl(lesson.id, entry.playlistId);
+    $("playerFallback").href = $("ytLink").href;
+    loadPlayer(embedUrl(lesson.id));
     $("providerLink").href = (entry.meta && entry.meta.url) || "index.html";
 
     $("prevBtn").disabled = idx === 0;

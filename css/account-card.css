@@ -247,3 +247,6 @@ body.light .account-pw-hint{color:#8a7d7b}
 .account-auth-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px}
 .account-auth-switch[hidden]{display:none}
 .account-auth-switch > *{flex:0 0 auto}
+
+/* Interest labels and read errors can be wider than a numeric stat. */
+.account-stat #statInterest,.account-stat .stat-unavailable{font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
