@@ -144,3 +144,8 @@ body.light .hx-pill small { color: #6f6664; }
 @media (prefers-reduced-motion: reduce) {
   .hx-art, .hx-glow, .hx-pill.p1, .hx-pill.p2 { transform: none !important; }
 }
+
+/* phone-only track cards: the site hides the desktop grid below 760px and
+   expects .mobile-tracks; keep it off above that breakpoint */
+@media (min-width: 761px) { .mobile-tracks { display: none; } }
+@media (max-width: 760px) { .mobile-tracks { padding: 0 2%; } }
