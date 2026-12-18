@@ -402,3 +402,5 @@ body.light .dash-skeleton:after{background:linear-gradient(110deg,transparent 20
 .brand b i{color:#e05f6f}
 .course-card h2{font-size:16px;margin:16px 0 7px;letter-spacing:-.02em}
 body.light{--muted:#6b615f}
+body .learn-brand-text b i{color:#e05f6f}
+body.light .nav-link{color:#655c5a}
