@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://qmkjkgnhlnajxllhyzcs.supabase.co; connect-src 'self' https://qmkjkgnhlnajxllhyzcs.supabase.co wss://qmkjkgnhlnajxllhyzcs.supabase.co; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://qmkjkgnhlnajxllhyzcs.supabase.co; connect-src 'self' https://qmkjkgnhlnajxllhyzcs.supabase.co wss://qmkjkgnhlnajxllhyzcs.supabase.co; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0B0B0B">
   <meta name="description" content="Discover free AI, English, programming, and cybersecurity courses from trusted learning institutions.">
@@ -13,10 +13,9 @@
   <meta property="og:description" content="Discover free AI, English, programming, and cybersecurity courses from trusted learning institutions.">
   <meta name="twitter:card" content="summary">
   <title>FREE COURSES 4 U — Learn More. Pay Nothing.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261218c">
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css?v=20261218a">
+  <link rel="stylesheet" href="css/styles.css?v=20261218d">
   <link rel="stylesheet" href="css/tracks.css">
   <link rel="stylesheet" href="css/code-box.css">
   <link rel="stylesheet" href="css/profile-photo.css?v=20261216b">
@@ -185,12 +184,12 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script defer src="js/lessons-data.js?v=20261216a"></script>
-  <script defer src="js/app.js?v=20261218d"></script>
+  <script defer src="js/lessons-index.js?v=20261218a"></script>
+  <script defer src="js/app.js?v=20261218e"></script>
   <script defer src="js/tracks.js"></script>
   <script defer src="js/supabase-config.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-  <script defer src="js/account-system.js?v=20261217a"></script>
+  <script defer src="js/sdk.js?v=20261218a"></script>
+  <script defer src="js/account-system.js?v=20261218b"></script>
   <script defer src="js/code-box.js?v=20261216c"></script>
   <script defer src="js/offline.js?v=20261216d"></script>
   <script defer src="js/password-eye.js?v=20261218a"></script>
