@@ -8,7 +8,7 @@
      password-reset link) loads it straight away, so nothing about signing in
      changes for them;
    - everyone else loads it on the first sign of interest: a tap or a key press,
-     or two and a half seconds of an idle page, whichever comes first.
+     or a second of an idle page, whichever comes first.
    Either way it is fetched once, with a hard timeout so a slow or blocked CDN
    can never hold the page up. If it never arrives, the site still works: the
    catalog, the player and the offline shell do not depend on it. */
@@ -17,7 +17,7 @@
   var SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
   var INTEGRITY = "sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7";
   var LOAD_TIMEOUT = 9000;
-  var IDLE_DELAY = 2500;
+  var IDLE_DELAY = 1200;
 
   var inflight = null;
 
