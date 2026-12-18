@@ -165,11 +165,10 @@ body.light .hx-pill small { color: #6f6664; }
 
 /* fallback page fade: runs on every page switch, in every browser, so a page
    change is never a hard cut (View Transitions are not required for it) */
-.main-content.vt-fade { animation: vtFallbackIn .2s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes vtFallbackIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
+/* Opacity only, 140ms, and on its own compositor layer: the fade must not force
+   the whole content column to re-raster while the new page is painting, because
+   that raster is what the interaction metric was charging for. */
+.main-content.vt-fade { animation: vtFallbackIn .14s cubic-bezier(.2,.7,.2,1) both; will-change: opacity; }
 @media (prefers-reduced-motion: reduce) {
   .main-content.vt-fade { animation: none !important; }
 }
