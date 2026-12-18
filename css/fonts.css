@@ -36,3 +36,14 @@
   src: url('../assets/fonts/cairo-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+2661, U+2665, U+2713, U+2714, U+FEFF, U+FFFD;
 }
+
+/* Cinzel: the engraved Roman capitals the name is set in. One weight, latin
+   only, served from this folder like the rest. */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cinzel-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}

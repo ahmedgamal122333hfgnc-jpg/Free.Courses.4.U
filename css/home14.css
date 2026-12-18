@@ -261,7 +261,10 @@ body[dir="rtl"] .fx-mark { right: auto; left: clamp(18px, 5vw, 90px); }
 body.light .fx-hero .eyebrow { color: #b8253a; }
 
 .fx-title {
-  font-family: 'FC Display', "DM Sans", sans-serif;
+  /* engraved Roman capitals, the same voice as the seal */
+  font-family: 'Cinzel', 'FC Display', "DM Sans", serif;
+  text-transform: uppercase;
+  letter-spacing: .012em;
   font-weight: 700;
   font-size: clamp(50px, 9.6vw, 156px);
   line-height: .92;
@@ -476,7 +479,7 @@ body[dir=rtl] .fx-copy {
   text-align: right;
 }
 body[dir=rtl] .fx-tag { letter-spacing: .2em; }
-body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display", sans-serif; }
+body[dir=rtl] .fx-title { letter-spacing: .012em; font-family: 'Cinzel', 'FC Display', sans-serif; }
 
 /* ---------- the row answers the pointer: one card lights, the rest recede ----------
    Only where a real pointer can hover: on a touch screen the cards keep exactly
@@ -554,3 +557,29 @@ body.light.fx-home .nav-link:not(.account-nav-link) { color: #6b615f; }
 body.light.fx-home .nav-link:not(.account-nav-link):hover { color: #281b1d; }
 body.light.fx-home .nav-link.active:not(.account-nav-link),
 body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
+
+/* ---------- the sign-in card is glass like the rest of the interface ----------
+   It used to be its own dark slab with a red glow. Same panel material as the
+   cards now, so the interface is one material top to bottom. */
+.account-auth-card {
+  color: var(--text);
+  background: linear-gradient(150deg, rgba(34, 20, 24, .60), rgba(12, 10, 11, .56));
+  border-color: rgba(245, 242, 237, .16);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .13);
+}
+body.light .account-auth-card {
+  color: #21191a;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .76), rgba(246, 240, 236, .66));
+  border-color: rgba(30, 20, 20, .14);
+  box-shadow: 0 30px 80px rgba(60, 30, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+body.light .account-auth-card h2,
+body.light .account-auth-card p,
+body.light .account-auth-card .account-field label { color: #21191a; }
+body.light .account-auth-kicker { color: #a11d2e; }
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .account-auth-card { background: rgba(22, 17, 19, .94); }
+  body.light .account-auth-card { background: rgba(250, 246, 243, .96); }
+}
