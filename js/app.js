@@ -219,10 +219,12 @@ function setTheme(light,btn){
     blinked out and came back in the new theme. Nothing is snapshotted now: the
     page stays exactly where it is and only the colours cross over. */
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
- /* the ground he is leaving goes on a layer under the seal, and that layer
-    drains into the switch: real motion, no snapshot, so nothing blinks out */
+ /* the ground he is leaving goes over the page, frozen in the old theme, and
+    the new ground opens out of the switch he pressed: the circle is read from
+    that button's own box at the moment of the click, so it starts on the
+    button whether the bar is in the middle or on the right in Arabic */
  const backdrop=document.getElementById("fxBackdrop");
- let wipe=null;
+ let wipe=null,reach=0;
  if(backdrop&&getComputedStyle(backdrop).opacity!=="0"){
   /* a copy of the ground he is leaving, frozen in the old theme, so the part
      the circle has not reached yet still looks exactly right */
@@ -237,17 +239,19 @@ function setTheme(light,btn){
    const cs=getComputedStyle(from[i]);
    for(let k=0;k<props.length;k++)to[i].style[props[k]]=cs[props[k]];
   }
-  let wx="88%",wy="6%";
-  if(btn){const r=btn.getBoundingClientRect();wx=(r.left+r.width/2)+"px";wy=(r.top+r.height/2)+"px"}
-  wipe.style.setProperty("--tx",wx);
-  wipe.style.setProperty("--ty",wy);
+  let cx=window.innerWidth/2,cy=window.innerHeight/2;
+  if(btn){const r=btn.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
+  reach=Math.ceil(Math.max(Math.hypot(cx,cy),Math.hypot(window.innerWidth-cx,cy),Math.hypot(cx,window.innerHeight-cy),Math.hypot(window.innerWidth-cx,window.innerHeight-cy)))+4;
+  wipe.style.setProperty("--wx",cx+"px");
+  wipe.style.setProperty("--wy",cy+"px");
+  wipe.style.setProperty("--wr","0px");
   backdrop.appendChild(wipe);
  }
  document.body.classList.add("theme-anim");
  apply();
  if(wipe){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   wipe.style.clipPath="circle(0px at var(--tx) var(--ty))";
+   wipe.style.setProperty("--wr",reach+"px");
    setTimeout(()=>wipe.remove(),720);
   }));
  }
