@@ -726,3 +726,9 @@ body.light .page-intro p { color: #6d5a58; }
 body.light .brand b { color: #191516; }
 body.light .brand small { color: #6f6560; }
 body.light .brand b i { color: inherit; }
+
+/* the phone bar carries the trail, and on the pale bar its first word washed
+   out: it gets the same ink weight as the page name beside it */
+body.light .topbar .breadcrumb { opacity: 1; }
+body.light .topbar .breadcrumb b,
+body.light .topbar .breadcrumb span { color: #4b3b3d; }
