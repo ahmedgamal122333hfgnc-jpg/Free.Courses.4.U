@@ -92,7 +92,7 @@
             <p class="hx-ar" lang="ar" dir="rtl">المعرفة مجانية. مستقبلك لا يقدّر بثمن.</p>
             <p data-i18n="heroText">Explore carefully selected AI, English, programming, and cybersecurity courses from trusted institutions — without paying for access.</p>
             <div class="hero-actions">
-              <button class="primary-btn" data-go="ai"><span data-i18n="explore">Explore courses</span><b>↗</b></button>
+              <button class="primary-btn" id="revealTracks" type="button" aria-expanded="false" aria-controls="homeTracks"><span data-i18n="explore">Explore courses</span><b>↗</b></button>
               <button class="text-btn" data-go="about"><span data-i18n="meet">About the project</span> <b>→</b></button>
             </div>
             <div class="hero-proof"><span class="proof-line"></span><span data-i18n="proof">A smarter way to learn, without the price tag.</span></div>
@@ -110,11 +110,11 @@
             <div class="hx-pill p2"><span class="sym">↗</span><span class="p2-text">Links straight to the provider<small>No paywall in between</small></span></div>
           </div>
         </div>
-        <div class="section-heading">
+        <div class="section-heading" id="homeTracksHead">
           <div><div class="eyebrow muted" data-i18n="theLibrary">THE LIBRARY</div><h2 data-i18n="startExplore">Start exploring</h2><p data-i18n="chooseTrack">Choose a learning track and find your next course.</p></div>
           <span class="section-index">01 / 04</span>
         </div>
-        <div class="track-grid">
+        <div class="track-grid" id="homeTracks">
           <button class="track-card ai-track" data-go="ai"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">AI <small>01</small></span><span class="track-desc" data-i18n="aiDesc">Understand the technology shaping tomorrow.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card en-track" data-go="english"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">English <small>02</small></span><span class="track-desc" data-i18n="enDesc">Build practical skills for study and work.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card programming-track" data-go="programming"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span><span class="track-desc" data-i18n="programmingDesc">Learn popular programming languages through free courses and certificates.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
@@ -128,6 +128,7 @@
         </div>
         <div class="trust-strip"><span>HARVARD</span><span>UNIVERSITY OF HELSINKI</span><span>C++ INSTITUTE</span><span>freeCodeCamp</span><span>CISCO</span><span>IBM</span><span>KAGGLE</span><span>NVIDIA</span></div>
       </section>
+
 
       <section class="page" id="page-catalog">
         <div class="page-intro"><div class="eyebrow muted" data-i18n="learningLibrary">LEARNING LIBRARY</div><h1 id="catalogTitle">AI Courses</h1><p id="catalogSubtitle">Learn from trusted sources. Check every certificate detail before you enroll.</p></div>
