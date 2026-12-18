@@ -213,11 +213,15 @@ function watch(root){(root||document).querySelectorAll(REVEAL).forEach(el=>{el.c
 document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const c=e.target.closest&&e.target.closest(".course-card,.institution-card,.cert-explain,.track-card");if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}});
 const metaTheme=document.querySelector("meta[name=theme-color]");
 function setTheme(light,btn){
- const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=light?"#eeeae5":"#0B0B0B";btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
+ const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=light?"#8B0D1A":"#0B0B0B";btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
+ /* The mode change used to go through a view transition with a circle wipe.
+    That replaced the live page with snapshots, so on his phone the content
+    blinked out and came back in the new theme. Nothing is snapshotted now: the
+    page stays exactly where it is and only the colours cross over. */
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
- if(!document.startViewTransition){document.body.classList.add("theme-anim");apply();setTimeout(()=>document.body.classList.remove("theme-anim"),700);return}
- const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
- document.startViewTransition(apply).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:850,easing:"cubic-bezier(.7,0,.2,1)",pseudoElement:"::view-transition-new(root)"}));
+ document.body.classList.add("theme-anim");
+ apply();
+ setTimeout(()=>document.body.classList.remove("theme-anim"),620);
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
 try{if(localStorage.getItem("fc-theme")==="light"){document.body.classList.add("light");metaTheme.content="#eeeae5";$("#themeBtn").setAttribute("aria-pressed","true")}}catch(e){}
