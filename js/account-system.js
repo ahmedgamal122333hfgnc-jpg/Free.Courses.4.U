@@ -744,7 +744,10 @@
 
   function updateAccountButton() {
     const label = $("[data-account-label]");
-    if (label) label.textContent = checkingSession ? "Checking your account…" : session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
+    /* Before the library has arrived there is nothing to check yet, so the
+       button keeps its ordinary label instead of saying "Checking…" while it
+       waits. */
+    if (label) label.textContent = checkingSession && client ? "Checking your account…" : session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
     const nav = $('[data-account-action="open"]');
     if (nav) nav.classList.toggle("active", !!session && $("#page-dashboard")?.classList.contains("active"));
   }
