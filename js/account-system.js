@@ -40,6 +40,7 @@
   let accountLoad = null;
   let identityReady = Promise.resolve();
   let dashboardRender = 0;
+  let sessionRead = null;
 
   function toast(message) {
     const node = $("#toast");
@@ -442,8 +443,12 @@
   }
 
   function openModal(next = "signin") {
-    if (!configReady() || !client) {
+    if (!configReady()) {
       toast(A("setupMissing"));
+      return;
+    }
+    if (!client) {
+      ensureClient().then(ready => ready ? openModal(next) : toast(A("setupMissing")));
       return;
     }
     ensureModal();
@@ -486,6 +491,7 @@
   }
 
   async function submitAuth() {
+    if (!(await requireClient())) return;
     const email = $("#authEmail").value.trim();
     const password = $("#authPassword").value;
     const name = $("#authName").value.trim();
@@ -592,6 +598,7 @@
   }
 
   async function resetPassword() {
+    if (!(await requireClient())) return;
     const email = $("#authEmail").value.trim();
     if (!email) { $("#authError").textContent = A("errNeedEmail"); return; }
     $("#authError").textContent = A("sending");
@@ -630,6 +637,7 @@
   }
 
   async function resendSignupCode() {
+    if (!(await requireClient())) return;
     const target = pendingEmail || $("#authEmail").value.trim();
     if (!target) { $("#authError").textContent = A("errNeedEmail"); return; }
     const button = $("#resendCode");
@@ -650,14 +658,21 @@
     startResendCooldown(60);
   }
 
-  async function refreshSession() {
-    if (!client) return;
-    const { data, error } = await client.auth.getSession();
-    if (error) console.warn("Session read:", error.message);
-    const wasOpen = dashboardPage?.classList.contains("active");
-    const ready = applySession(data?.session);
-    if (wasOpen && session) await renderDashboard();
-    await ready;
+  /* Opening the dashboard, a password recovery landing and the first page load
+     can all ask for the session within the same second. They now share one
+     request instead of firing three. */
+  function refreshSession() {
+    if (!client) return Promise.resolve();
+    if (sessionRead) return sessionRead;
+    sessionRead = (async () => {
+      const { data, error } = await client.auth.getSession();
+      if (error) console.warn("Session read:", error.message);
+      const wasOpen = dashboardPage?.classList.contains("active");
+      const ready = applySession(data?.session);
+      if (wasOpen && session) await renderDashboard();
+      await ready;
+    })().finally(() => { sessionRead = null; });
+    return sessionRead;
   }
 
   function applySession(nextSession) {
@@ -840,15 +855,42 @@
 
   // The button state always comes from the rows in the database for the
   // signed-in user, so a reload shows the same thing the database holds.
+  /* A read that never answers is worse than one that fails: it leaves the
+     dashboard saying "Loading" forever. Every read now has a deadline and two
+     backed-off retries (about 0.4 s, then 1.2 s, with a little jitter so two
+     panels do not retry in lockstep). Only reads go through here - a write is
+     never repeated behind the visitor's back. */
+  const READ_TIMEOUT = 8000;
+  const READ_RETRY = 3;
+
+  function withTimeout(promise, ms, label) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`${label} took too long`)), ms);
+      promise.then(
+        value => { clearTimeout(timer); resolve(value); },
+        error => { clearTimeout(timer); reject(error); }
+      );
+    });
+  }
+
+  const permanentReadError = message =>
+    /permission denied|row-level security|does not exist|invalid api key|jwt expired|not found/i.test(message);
+
   async function readList(table, read) {
-    try {
-      const result = await read();
-      if (result.error) throw result.error;
-      return { rows: result.data || [], failed: false };
-    } catch (error) {
-      console.warn(`${table} read:`, error?.message || error);
-      return { rows: [], failed: true };
+    let last = "";
+    for (let attempt = 0; attempt < READ_RETRY; attempt++) {
+      try {
+        const result = await withTimeout(Promise.resolve().then(read), READ_TIMEOUT, table);
+        if (result && result.error) throw result.error;
+        return { rows: (result && result.data) || [], failed: false };
+      } catch (error) {
+        last = error?.message || String(error);
+        if (attempt === READ_RETRY - 1 || permanentReadError(last)) break;
+        await new Promise(done => setTimeout(done, 400 * Math.pow(3, attempt) + Math.random() * 200));
+      }
     }
+    console.warn(`${table} read:`, last);
+    return { rows: [], failed: true };
   }
 
   async function loadCourseState(userId, load) {
@@ -867,37 +909,54 @@
     const course = courseDetails(card);
     if (!course.url) return;
     if (!course.id) return toast("Could not read this course. Refresh the page and try again.");
+    /* Each of these shows the change first and then writes it. If the write
+       fails the card goes back to exactly what it showed before, so the button
+       never claims something the account does not hold. */
     if (favorite) {
       if (favoriteIds.has(course.id)) {
-        const { error } = await client.from("favorites").delete()
-          .eq("user_id", session.user.id).eq("course_id", course.id);
-        if (error) return toast(error.message);
         favoriteIds.delete(course.id);
         paintAllCards();
         refreshDashboard();
+        const { error } = await client.from("favorites").delete()
+          .eq("user_id", session.user.id).eq("course_id", course.id);
+        if (error) {
+          favoriteIds.add(course.id);
+          paintAllCards();
+          refreshDashboard();
+          return toast(error.message);
+        }
         toast("Removed from your favorites.");
         return;
       }
+      favoriteIds.add(course.id);
+      paintAllCards();
+      refreshDashboard();
       const { error } = await client.from("favorites").upsert({
         user_id: session.user.id, course_id: course.id, course_url: course.url,
         course_title: course.title, track: course.track
       }, { onConflict: "user_id,course_id" });
-      if (error) return toast(error.message);
-      favoriteIds.add(course.id);
-      paintAllCards();
-      refreshDashboard();
+      if (error) {
+        favoriteIds.delete(course.id);
+        paintAllCards();
+        refreshDashboard();
+        return toast(error.message);
+      }
       await logActivity("favorite", course);
       toast("Saved to your favorites.");
       return;
     }
     if (enrolledIds.has(course.id)) { toast("This course is already in My Courses."); return; }
+    enrolledIds.add(course.id);
+    paintAllCards();
     const { error } = await client.from("enrollments").upsert({
       user_id: session.user.id, course_id: course.id, course_url: course.url,
       course_title: course.title, track: course.track, status: "in_progress"
     }, { onConflict: "user_id,course_id" });
-    if (error) return toast(error.message);
-    enrolledIds.add(course.id);
-    paintAllCards();
+    if (error) {
+      enrolledIds.delete(course.id);
+      paintAllCards();
+      return toast(error.message);
+    }
     await logActivity("started", course);
     toast("Course added to My Courses.");
   }
@@ -962,13 +1021,18 @@
     pendingAvatar = null; // an unsaved photo is dropped when the panel is rebuilt
     const userId = session.user.id;
     const render = ++dashboardRender;
-    const loading = '<div class="account-empty">Loading…</div>';
+    /* The dashboard used to say "Loading…" in four places while it waited.
+       It now shows the shape of the rows that are coming, so a slow connection
+       reads as "nearly there" instead of "nothing happened". */
+    const skeletonRow = '<div class="dash-skeleton" aria-hidden="true"><span class="skeleton-block short"></span><span class="skeleton-block text"></span><span class="skeleton-block text medium"></span></div>';
+    const loading = skeletonRow.repeat(2);
     const unavailable = message => `<div class="account-empty">${message} Try opening the dashboard again.</div>`;
     dashboardPage.setAttribute("aria-busy", "true");
     $("#dashGreeting").textContent = "Loading your dashboard…";
     $("#dashOwnerFlag").hidden = true;
     for (const id of ["statStarted", "statCompleted", "statSaved", "statInterest"]) setStat(id, "—");
-    for (const id of ["profilePanel", "myCoursesList", "savedCoursesList", "recommendationsList"]) $(`#${id}`).innerHTML = loading;
+    $("#profilePanel").innerHTML = '<div class="dash-skeleton dash-skeleton-profile" aria-hidden="true"><span class="skeleton-block avatar"></span><span class="skeleton-lines"><span class="skeleton-block text medium"></span><span class="skeleton-block text short"></span></span></div>';
+    for (const id of ["myCoursesList", "savedCoursesList", "recommendationsList"]) $(`#${id}`).innerHTML = loading;
     for (const id of ["profileEditBtn", "profileSettingsBtn"]) {
       const button = $(`#${id}`);
       button.disabled = true;
@@ -976,10 +1040,10 @@
       button.classList.remove("is-active");
     }
     const [enrollments, favorites, interests, activity] = await Promise.all([
-      readList("Enrollments", () => client.from("enrollments").select("*").eq("user_id", userId).order("updated_at", { ascending: false })),
-      readList("Favorites", () => client.from("favorites").select("*").eq("user_id", userId).order("created_at", { ascending: false })),
+      readList("Enrollments", () => client.from("enrollments").select("course_id, course_url, course_title, track, status, updated_at").eq("user_id", userId).order("updated_at", { ascending: false })),
+      readList("Favorites", () => client.from("favorites").select("course_id, course_url, course_title, track, created_at").eq("user_id", userId).order("created_at", { ascending: false })),
       readList("Interests", async () => ({ data: await getUserInterests() })),
-      readList("Activity", () => client.from("activity_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)),
+      readList("Activity", () => client.from("activity_logs").select("event_type, track, course_url, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)),
       identityReady
     ]);
     if (render !== dashboardRender || session?.user.id !== userId) return;
@@ -1063,7 +1127,7 @@
           <button class="account-button danger" id="signOutBtn" type="button">Sign out</button>
         </div>
       </div>`;
-    $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete)));
+    $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete, button)));
     $("#profileForm").addEventListener("submit", saveProfile);
     $("#profileCancelBtn").addEventListener("click", cancelProfileEdit);
     $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
@@ -1140,10 +1204,14 @@
     return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(c.url)}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
   }
 
-  async function markCompleted(url) {
+  async function markCompleted(url, button) {
+    /* The row says "Completed" the moment it is pressed; a failed write rebuilds
+       the dashboard from the database, which puts the button back. */
+    const row = button?.closest(".account-course-row");
+    if (row) row.querySelector(".account-form-actions").innerHTML = '<span class="account-chip">Completed</span>';
     const { error } = await client.from("enrollments").update({ status: "completed", completed_at: new Date().toISOString() })
       .eq("user_id", session.user.id).eq("course_url", url);
-    if (error) return toast(error.message);
+    if (error) { await renderDashboard(); return toast(error.message); }
     await client.from("activity_logs").insert({ user_id: session.user.id, event_type: "completed", course_url: url });
     await renderDashboard();
     toast("Course marked as completed.");
@@ -1443,6 +1511,49 @@
     }
   }
 
+  let clientStarted = false;
+
+  function startClient() {
+    if (clientStarted) return !!client;
+    if (!window.supabase?.createClient) return false;
+    clientStarted = true;
+    client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
+    client.auth.onAuthStateChange((event, newSession) => {
+      if (event === "INITIAL_SESSION") return; // getSession() handles the first check
+      // Supabase may still hold its auth lock inside this callback.
+      setTimeout(() => {
+        applySession(newSession);
+        if (event === "PASSWORD_RECOVERY") {
+          pendingEmail = newSession?.user?.email || "";
+          openModal("reset");
+        }
+      }, 0);
+    });
+    return true;
+  }
+
+  /* The Supabase library is fetched on demand (js/sdk.js). Anything that needs
+     it - the account button, the modal, a dashboard visit - waits here rather
+     than failing because it happened to be pressed early. */
+  async function ensureClient() {
+    if (client) return client;
+    if (window.FCU_sdk) {
+      try { await window.FCU_sdk.load(); }
+      catch (error) { console.warn("Supabase library:", error.message); return null; }
+    }
+    if (!startClient()) return null;
+    try { await refreshSession(); }
+    catch (error) { console.warn("Session read:", error?.message || error); applySession(null); }
+    return client;
+  }
+
+  async function requireClient() {
+    if (client) return true;
+    if (await ensureClient()) return true;
+    toast(A("setupMissing"));
+    return false;
+  }
+
   async function init() {
     ensureDashboard();
     ensureModal();
@@ -1456,26 +1567,22 @@
       installCourseActions();
       return;
     }
-    if (!window.supabase?.createClient) {
-      console.error("Supabase JS library did not load.");
-      return;
-    }
-    client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
     checkingSession = true;
     updateAccountButton();
     installNavigation();
     installCourseActions();
-    client.auth.onAuthStateChange((event, newSession) => {
-      if (event === "INITIAL_SESSION") return; // getSession() handles the first check
-      // Supabase may still hold its auth lock inside this callback.
-      setTimeout(() => {
-        applySession(newSession);
-        if (event === "PASSWORD_RECOVERY") {
-          pendingEmail = newSession?.user?.email || "";
-          openModal("reset");
-        }
-      }, 0);
-    });
+    /* Wait for the library. A device that has signed in before gets it at once;
+       everyone else gets it on the first tap or after a moment of idle, so the
+       catalog is never held up by an account feature nobody asked for yet. */
+    const lib = await (window.FCU_sdk ? window.FCU_sdk.ready : Promise.resolve(window.supabase || null));
+    if (!lib) {
+      checkingSession = false;
+      updateAccountButton();
+      console.warn("FCU: the Supabase library did not load; accounts are unavailable in this visit.");
+      return;
+    }
+    // An account action that was pressed early has already started the client.
+    if (!startClient()) return;
     try { await refreshSession(); }
     catch (error) {
       console.warn("Session read:", error?.message || error);
