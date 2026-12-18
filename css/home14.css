@@ -1132,3 +1132,38 @@ body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
   body.light #page-main .orb-seal.mark-ivory { display: none; }
   body.light #page-main .orb-core small { color: #8B0D1A; }
 }
+
+/* ---------- desktop nav, his call at 1:20 AM: the tab you are on is the only
+   bright one and the rest sit back. No rectangle on hover, no curve under the
+   active tab, no outline: hover only lifts the text colour. ---------- */
+@media (min-width: 901px) {
+  .sidebar .side-nav .nav-link {
+    box-shadow: none !important;
+    outline: 0;
+    border-radius: 999px;
+    transition: color .18s ease;
+  }
+  .sidebar .side-nav .nav-link:hover,
+  .sidebar .side-nav .nav-link:focus-visible,
+  body.light .sidebar .side-nav .nav-link:hover,
+  body.light .sidebar .side-nav .nav-link:focus-visible { box-shadow: none !important; outline: 0; }
+  /* the keyboard still gets a marker, and it is a pill that follows the radius */
+  .sidebar .side-nav .nav-link:focus-visible { box-shadow: 0 0 0 1px currentColor !important; }
+
+  body:not(.light) .sidebar .side-nav .nav-link:not(.account-nav-link) { color: rgba(245, 242, 237, .52); }
+  body:not(.light) .sidebar .side-nav .nav-link:not(.account-nav-link):hover { color: rgba(245, 242, 237, .84); }
+  body:not(.light) .sidebar .side-nav .nav-link.active:not(.account-nav-link),
+  body:not(.light) .sidebar .side-nav .nav-link.active:not(.account-nav-link):hover { color: #F5F2ED; }
+
+  body.light .sidebar .side-nav .nav-link:not(.account-nav-link) { color: rgba(25, 21, 22, .52); }
+  body.light .sidebar .side-nav .nav-link:not(.account-nav-link):hover { color: rgba(25, 21, 22, .86); }
+  body.light .sidebar .side-nav .nav-link.active:not(.account-nav-link),
+  body.light .sidebar .side-nav .nav-link.active:not(.account-nav-link):hover { color: #191516; }
+}
+
+/* the phone's welcome screen drops the red eyebrow line: the seal goes straight
+   to the name (his call, 1:19 AM). The home page keeps its own eyebrow. */
+@media (max-width: 900px) {
+  #page-home .fx-copy .eyebrow { display: none; }
+  #page-home .fx-copy .fx-title { margin-top: 10px; }
+}
