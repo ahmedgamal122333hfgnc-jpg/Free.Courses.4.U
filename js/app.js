@@ -446,3 +446,24 @@ if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntrie
  window.addEventListener("load",markOverflow);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(markOverflow);
 })();
+
+/* ===== accessibility pass 2026-12-18: the language button says what it does,
+   in the language you are reading, and includes the words you can see ===== */
+(function () {
+  function syncLangButton() {
+    var b = document.getElementById("langBtn");
+    if (!b) return;
+    var visible = (b.textContent || "").replace(/\s+/g, " ").trim();
+    if (!visible) return;
+    var arabicUI = document.documentElement.lang === "ar";
+    var action = arabicUI ? "\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629" : "\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0639\u0631\u0628\u064a\u0629";
+    var label = visible + " \u2014 " + action;
+    if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
+  }
+  document.addEventListener("DOMContentLoaded", syncLangButton);
+  window.addEventListener("load", syncLangButton);
+  setTimeout(syncLangButton, 600);
+  setTimeout(syncLangButton, 2200);
+  var b = document.getElementById("langBtn");
+  if (b && window.MutationObserver) new MutationObserver(syncLangButton).observe(b, { childList: true, characterData: true, subtree: true });
+})();
