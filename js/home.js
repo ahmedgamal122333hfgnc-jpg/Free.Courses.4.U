@@ -98,7 +98,7 @@
   }
   function showVideo(){
     if (document.body.classList.contains('light')) { showStill(); return; }
-    var base = small.matches ? 'assets/video/hero-loop-sm' : 'assets/video/hero-loop';
+    var base = small.matches ? 'assets/images/hero-loop-sm' : 'assets/images/hero-loop';
     var url = base + (v.canPlayType('video/webm; codecs="vp9"') ? '.webm' : '.mp4');
     if (v.getAttribute('src') !== url) { v.setAttribute('src', url); }
     v.classList.add('on');
