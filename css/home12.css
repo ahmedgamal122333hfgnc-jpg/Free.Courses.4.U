@@ -14,6 +14,10 @@
 
 #page-home { padding: 0; }
 
+/* the brand is one word: the red tail sits tight against the white head,
+   with no letter-space gap at the join */
+.brand b i { letter-spacing: 0; margin-left: -.12em; }
+
 .fx-hero {
   position: relative;
   overflow: hidden;
@@ -152,7 +156,7 @@ html.fx-js .fx-fold:not(.is-open) { display: none; }
     background:
       linear-gradient(0deg, rgba(7, 7, 10, .97) 0%, rgba(7, 7, 10, .9) 22%, rgba(7, 7, 10, .5) 46%, rgba(7, 7, 10, .08) 66%, rgba(7, 7, 10, 0) 100%);
   }
-  .fx-bg img { object-position: 50% 42%; }
+  .fx-bg img { object-position: 44% 45%; }
   .fx-trust { margin-top: 18px; }
   .fx-fold { padding: 18px 0 36px; scroll-margin-top: 80px; }
 }
