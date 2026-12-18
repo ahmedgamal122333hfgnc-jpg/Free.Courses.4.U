@@ -20,6 +20,25 @@
 
   btn.addEventListener("click", function () { set(!isOpen()); });
 
+  /* The theme switch animates with a view transition, which photographs the
+     whole page and clips a circle over it. On the one-screen home the page is
+     a full-bleed photograph under four glass cards, so that snapshot is the
+     most expensive thing the toggle can do. On this page the class swap is
+     enough: the photograph changes with it. Every other page keeps the
+     animated switch. */
+  try {
+    var nativeVT = document.startViewTransition && document.startViewTransition.bind(document);
+    if (nativeVT) {
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        get: function () {
+          var page = document.getElementById("page-home");
+          return (page && page.classList.contains("active")) ? undefined : nativeVT;
+        }
+      });
+    }
+  } catch (e) {}
+
   /* the home page is one screen: the footer line belongs to the other pages */
   var footer = document.querySelector(".footer");
   if (footer) footer.style.display = "none";
