@@ -1189,3 +1189,22 @@ body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
     margin: 0;
   }
 }
+
+/* ---------- the theme change has its motion back ----------
+   The ground he is leaving is painted on a layer under the seal, and that layer
+   drains into the switch while the page's colours cross over. Nothing is
+   snapshotted, so the content never blinks out and never moves. */
+.fx-theme-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  clip-path: circle(150% at var(--tx, 88%) var(--ty, 6%));
+  transition: clip-path .62s cubic-bezier(.22, .7, .2, 1);
+}
+body.theme-anim .fx-theme-wipe {
+  transition: clip-path .62s cubic-bezier(.22, .7, .2, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-theme-wipe { display: none; }
+}
