@@ -48,15 +48,6 @@
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 body.light .hx-copy h1 em { background: linear-gradient(96deg, #c8324a 4%, #a11d2e 60%, #7d0c18 96%); -webkit-background-clip: text; background-clip: text; }
-.hx-ar {
-  margin: 14px 0 0; font-family: "Cairo", sans-serif; font-size: 17px; line-height: 1.9;
-  color: #ded7d2; direction: rtl; letter-spacing: 0;
-}
-body.light .hx-ar { color: #4a403e; }
-/* the Arabic tagline shows only in Arabic mode: the site sets html[lang] and
-   body[dir], so gate on both and hide it otherwise */
-.hx-ar { display: none; }
-html[lang="ar"] .hx-ar, body[dir="rtl"] .hx-ar { display: block; }
 .hx-copy > p[data-i18n="heroText"] { margin: 12px 0 0; max-width: 430px; font-size: 13px; line-height: 1.8; }
 .hx-copy .hero-actions { margin-top: 24px; }
 .hx-copy .hero-proof { margin-top: 30px; }
@@ -128,7 +119,6 @@ body.light .hx-pill small { color: #6f6664; }
 @media (max-width: 900px) {
   .hx-hero { grid-template-columns: 1fr; padding: 18px 0 4px; min-height: 0; gap: 0; }
   .hx-copy h1 { font-size: clamp(34px, 9.6vw, 44px); margin-top: 16px; }
-  .hx-ar { font-size: 14px; margin-top: 10px; }
   .hx-copy > p[data-i18n="heroText"] { font-size: 12.5px; max-width: none; }
   .hx-copy .hero-actions { margin-top: 18px; gap: 12px; }
   .hx-copy .hero-proof { margin-top: 20px; }
