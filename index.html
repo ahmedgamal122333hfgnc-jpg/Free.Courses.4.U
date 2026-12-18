@@ -16,7 +16,7 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css?v=20261218a">
   <link rel="stylesheet" href="css/styles.css?v=20261218d">
-  <link rel="stylesheet" href="css/tracks.css">
+  <link rel="stylesheet" href="css/tracks.css?v=20261218e">
   <link rel="stylesheet" href="css/code-box.css">
   <link rel="stylesheet" href="css/profile-photo.css?v=20261216b">
   <link rel="stylesheet" href="css/account-card.css?v=20261217a">
@@ -138,10 +138,24 @@
         <div class="page-intro"><div class="eyebrow muted" data-i18n="learningLibrary">LEARNING LIBRARY</div><h1 id="catalogTitle">AI Courses</h1><p id="catalogSubtitle">Learn from trusted sources. Check every certificate detail before you enroll.</p></div>
         <div class="filter-bar glass">
           <label class="search-wrap"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><input id="searchInput" type="search" placeholder="Search courses or institutions..." data-i18n-placeholder="searchPlaceholder"></label>
-          <select id="certFilter" aria-label="Certificate filter"><option value="all" data-i18n="certAll">All certificate types</option><option value="free" data-i18n="freeCert">Free certificate / badge</option><option value="paid" data-i18n="certPaid">Paid certificate / exam</option><option value="none" data-i18n="noCert">No certificate</option><option value="check" data-i18n="certCheck">Check conditions</option></select>
-          <select id="langFilter" aria-label="Language filter"><option value="all" data-i18n="langAll">All languages</option><option value="en" data-i18n="langEn">English</option><option value="ar" data-i18n="langAr">Arabic</option><option value="both" data-i18n="langBoth">Multiple languages</option></select>
-          <select id="levelFilter" aria-label="Level filter"><option value="all" data-i18n="levelAll">All levels</option><option value="beginner" data-i18n="levelBeginner">Beginner</option><option value="intermediate" data-i18n="levelIntermediate">Intermediate</option><option value="advanced" data-i18n="levelAdvanced">Advanced</option><option value="none" data-i18n="levelNone">Level not stated</option></select>
-          <select id="lengthFilter" aria-label="Length filter"><option value="all" data-i18n="lenAll">Any length</option><option value="short" data-i18n="lenShort">Under 2 hours</option><option value="medium" data-i18n="lenMedium">2–6 hours</option><option value="long" data-i18n="lenLong">Over 6 hours</option><option value="none" data-i18n="lenNone">Length not listed</option></select>
+          <div class="filter-chips" role="group" aria-label="Course filters">
+            <div class="filter-pick">
+              <select id="certFilter" class="filter-native" tabindex="-1" aria-hidden="true"><option value="all" data-short="Type" data-short-ar="النوع" data-i18n="certAll">All certificate types</option><option value="free" data-short="Free" data-short-ar="مجاني" data-i18n="freeCert">Free certificate / badge</option><option value="paid" data-short="Paid" data-short-ar="مدفوع" data-i18n="certPaid">Paid certificate / exam</option><option value="none" data-short="No cert" data-short-ar="بدون شهادة" data-i18n="noCert">No certificate</option><option value="check" data-short="Check" data-short-ar="بشروط" data-i18n="certCheck">Check conditions</option></select>
+              <button type="button" class="filter-chip" data-for="certFilter" aria-haspopup="listbox" aria-expanded="false"><span class="chip-text" data-i18n="fCert">Type</span><svg class="chip-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.4 6 6 6-6"/></svg></button>
+            </div>
+            <div class="filter-pick">
+              <select id="langFilter" class="filter-native" tabindex="-1" aria-hidden="true"><option value="all" data-short="Language" data-short-ar="اللغة" data-i18n="langAll">All languages</option><option value="en" data-short="English" data-short-ar="إنجليزي" data-i18n="langEn">English</option><option value="ar" data-short="Arabic" data-short-ar="عربي" data-i18n="langAr">Arabic</option><option value="both" data-short="Mixed" data-short-ar="مختلط" data-i18n="langBoth">Multiple languages</option></select>
+              <button type="button" class="filter-chip" data-for="langFilter" aria-haspopup="listbox" aria-expanded="false"><span class="chip-text" data-i18n="fLang">Language</span><svg class="chip-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.4 6 6 6-6"/></svg></button>
+            </div>
+            <div class="filter-pick">
+              <select id="levelFilter" class="filter-native" tabindex="-1" aria-hidden="true"><option value="all" data-short="Level" data-short-ar="المستوى" data-i18n="levelAll">All levels</option><option value="beginner" data-short="Beginner" data-short-ar="مبتدئ" data-i18n="levelBeginner">Beginner</option><option value="intermediate" data-short="Intermed." data-short-ar="متوسط" data-i18n="levelIntermediate">Intermediate</option><option value="advanced" data-short="Advanced" data-short-ar="متقدم" data-i18n="levelAdvanced">Advanced</option><option value="none" data-short="Unstated" data-short-ar="غير مذكور" data-i18n="levelNone">Level not stated</option></select>
+              <button type="button" class="filter-chip" data-for="levelFilter" aria-haspopup="listbox" aria-expanded="false"><span class="chip-text" data-i18n="fLevel">Level</span><svg class="chip-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.4 6 6 6-6"/></svg></button>
+            </div>
+            <div class="filter-pick">
+              <select id="lengthFilter" class="filter-native" tabindex="-1" aria-hidden="true"><option value="all" data-short="Length" data-short-ar="المدة" data-i18n="lenAll">Any length</option><option value="short" data-short="Under 2h" data-short-ar="قصير" data-i18n="lenShort">Under 2 hours</option><option value="medium" data-short="2–6h" data-short-ar="متوسط" data-i18n="lenMedium">2–6 hours</option><option value="long" data-short="Over 6h" data-short-ar="طويل" data-i18n="lenLong">Over 6 hours</option><option value="none" data-short="Unlisted" data-short-ar="غير مذكور" data-i18n="lenNone">Length not listed</option></select>
+              <button type="button" class="filter-chip" data-for="lengthFilter" aria-haspopup="listbox" aria-expanded="false"><span class="chip-text" data-i18n="fLength">Length</span><svg class="chip-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.4 6 6 6-6"/></svg></button>
+            </div>
+          </div>
         </div>
         <div class="results-row"><span id="resultCount">Courses</span><span class="verified-note"><span class="tiny-dot"></span><span data-i18n="officialOnly">Official provider links only</span></span></div>
         <div class="course-grid" id="courseGrid"></div>
@@ -185,11 +199,11 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="js/lessons-index.js?v=20261218a"></script>
-  <script defer src="js/app.js?v=20261218e"></script>
+  <script defer src="js/app.js?v=20261218f"></script>
   <script defer src="js/tracks.js"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/sdk.js?v=20261218c"></script>
-  <script defer src="js/account-system.js?v=20261218d"></script>
+  <script defer src="js/account-system.js?v=20261218e"></script>
   <script defer src="js/code-box.js?v=20261216c"></script>
   <script defer src="js/offline.js?v=20261216d"></script>
   <script defer src="js/password-eye.js?v=20261218a"></script>
