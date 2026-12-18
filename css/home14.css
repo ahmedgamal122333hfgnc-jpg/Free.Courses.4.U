@@ -1191,19 +1191,30 @@ body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
 }
 
 /* ---------- the theme change has its motion back ----------
-   The ground he is leaving is painted on a layer under the seal, and that layer
-   drains into the switch while the page's colours cross over. Nothing is
-   snapshotted, so the content never blinks out and never moves. */
+   The ground he is leaving lies over the page, and the new ground opens out of
+   the button he pressed: the circle starts on the switch itself, at its own
+   box read at the click, and grows across the page. The page's colours cross
+   over at the same time. Nothing is snapshotted, so the content never blinks
+   out and never moves. */
+@property --wr {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 .fx-theme-wipe {
   position: fixed;
   inset: 0;
   z-index: 6;
   pointer-events: none;
-  clip-path: circle(150% at var(--tx, 88%) var(--ty, 6%));
-  transition: clip-path .62s cubic-bezier(.22, .7, .2, 1);
+  --wx: 88vw;
+  --wy: 6vh;
+  --wr: 0px;
+  -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy), transparent calc(var(--wr) - 1.5px), #000 calc(var(--wr) + .5px));
+  mask-image: radial-gradient(circle at var(--wx) var(--wy), transparent calc(var(--wr) - 1.5px), #000 calc(var(--wr) + .5px));
+  transition: --wr .62s cubic-bezier(.25, .1, .25, 1);
 }
 body.theme-anim .fx-theme-wipe {
-  transition: clip-path .62s cubic-bezier(.22, .7, .2, 1) !important;
+  transition: --wr .62s cubic-bezier(.25, .1, .25, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-theme-wipe { display: none; }
