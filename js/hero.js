@@ -20,6 +20,10 @@
 
   btn.addEventListener("click", function () { set(!isOpen()); });
 
+  /* the home page is one screen: the footer line belongs to the other pages */
+  var footer = document.querySelector(".footer");
+  if (footer) footer.style.display = "none";
+
   var home = document.getElementById("page-home");
   var backdrop = document.getElementById("fxBackdrop");
   if (home && backdrop) {
