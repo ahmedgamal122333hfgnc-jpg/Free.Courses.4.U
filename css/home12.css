@@ -43,6 +43,8 @@
   background-position: center;
 }
 body.fx-home .fx-backdrop { opacity: 1; }
+/* the old red ambience would tint the photograph: it is the backdrop now */
+body.fx-home .ambient { display: none; }
 html:not(.fx-js) .fx-backdrop { opacity: 1; }
 
 .fx-backdrop picture { position: absolute; inset: 0; display: block; }
