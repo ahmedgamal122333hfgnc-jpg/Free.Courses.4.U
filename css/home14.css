@@ -43,27 +43,43 @@ body.fx-home .footer { display: none; }
   opacity: 0;
   transition: opacity .45s ease;
   pointer-events: none;
-  background-color: #07070a;
-  /* the blurred placeholder: a 40px copy of the photo, painted before the file
-     arrives, so the page is never a flat black box. No filter: it is scaled up
-     from a tiny file, which is already soft, and costs nothing on a phone. */
-  background-image: url("data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABQBgCdASooABQAPulcqE4pJKOiMBVdUSAdCWUAzJQum/waz+eeJko5G0fDdKCTvX2YqRn2VgFHb+rrlAD+9q5b6ZtzwDe01FBKyOzSput/h5mH59ts7r3XDMXKzQ0b9+KsXaEy/CGuAsVqy6uhSyi9exi0pVl2s7pa3nkfnRJ/LxmIAYp58rMeBz9+RojjQrTetdjcHyAAAA==");
-  background-size: cover;
-  background-position: center;
+  background-color: #0B0B0B;
+  /* blood red bleeding into black: the lit red sits where the moon used to,
+     and the field falls away to ink at the edges and along the foot */
+  background-image:
+    radial-gradient(76% 60% at 74% 30%, rgba(225, 91, 105, .50) 0%, rgba(187, 38, 56, .44) 20%, rgba(139, 13, 26, .42) 42%, rgba(58, 7, 13, .58) 64%, rgba(11, 11, 11, 0) 84%),
+    radial-gradient(90% 70% at 6% 92%, rgba(139, 13, 26, .38) 0%, rgba(11, 11, 11, 0) 62%),
+    linear-gradient(158deg, #1b0509 0%, #0B0B0B 58%, #12060a 100%);
+}
+/* daylight: the same red, thinning into cream */
+body.light .fx-backdrop {
+  background-color: #eeeae5;
+  background-image:
+    radial-gradient(74% 58% at 74% 30%, rgba(170, 20, 38, .64) 0%, rgba(186, 50, 62, .50) 26%, rgba(208, 140, 136, .40) 54%, rgba(238, 234, 229, 0) 80%),
+    radial-gradient(90% 70% at 6% 92%, rgba(190, 60, 70, .22) 0%, rgba(238, 234, 229, 0) 58%),
+    linear-gradient(158deg, #f6efe8 0%, #eeeae5 55%, #e6d9cf 100%);
 }
 body.fx-home .fx-backdrop { opacity: 1; }
 /* the old red ambience would tint the photograph: it is the backdrop now */
 body.fx-home .ambient { display: none; }
 html:not(.fx-js) .fx-backdrop { opacity: 1; }
 
-.fx-backdrop picture { position: absolute; inset: 0; display: block; }
-.fx-backdrop img {
+/* his monogram, standing where the tree and the moon were */
+.fx-mark {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  height: auto;
+  transform: translateY(-50%);
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
+  opacity: .95;
+  filter: drop-shadow(0 26px 60px rgba(0, 0, 0, .55));
 }
+body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
+.fx-mark.mark-ink { display: none; }
+body.light .fx-mark.mark-ink { display: block; }
+body.light .fx-mark.mark-ivory { display: none; }
 
 /* the shade the type needs: the sky is knocked back on the left, the bottom of
    the page is darkened so the strip and any content below stay readable */
@@ -71,44 +87,58 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(96deg, rgba(7, 7, 10, .93) 0%, rgba(7, 7, 10, .86) 24%, rgba(7, 7, 10, .58) 45%, rgba(7, 7, 10, .16) 62%, rgba(7, 7, 10, 0) 74%),
-    linear-gradient(180deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, .10) 24%, rgba(7, 7, 10, .26) 58%, rgba(7, 7, 10, .88) 100%);
+    linear-gradient(96deg, rgba(11, 11, 11, .58) 0%, rgba(11, 11, 11, .40) 30%, rgba(11, 11, 11, .10) 58%, rgba(11, 11, 11, 0) 76%),
+    linear-gradient(180deg, rgba(11, 11, 11, .30) 0%, rgba(11, 11, 11, 0) 26%, rgba(11, 11, 11, .12) 62%, rgba(11, 11, 11, .38) 100%);
+}
+body.light .fx-backdrop-veil {
+  background:
+    linear-gradient(96deg, rgba(238, 234, 229, .46) 0%, rgba(238, 234, 229, .22) 34%, rgba(238, 234, 229, 0) 64%),
+    linear-gradient(180deg, rgba(238, 234, 229, .18) 0%, rgba(238, 234, 229, 0) 34%, rgba(238, 234, 229, .28) 100%);
 }
 
-/* ---------- which photograph the hero wears ----------
-   The dark theme wears the moonlit poppy field; the light theme keeps the older
-   night photo until its own replacement arrives. Swapping is a theme class, not
-   a file edit, so the second photograph drops in without touching the markup. */
-.fx-backdrop .fx-photo { position: absolute; inset: 0; display: block; }
-body.light .fx-photo-night { display: none; }
-body:not(.light) .fx-photo-day { display: none; }
-/* the moon and the tree stand on the right of the frame: hold them there, clear
-   of the name block on the left */
-/* both photographs share the same composition: moon and tree on the right */
-.fx-backdrop .fx-photo img { object-position: 52% 48%; }
-
-/* over a photograph the type stays light in both themes: the light theme's dark
-   ink would vanish against these night skies */
+/* ---------- which theme wears what ----------
+   The ground is a gradient now, so the light theme can go back to its own ink:
+   dark type on cream, with the glass panels frosted white instead of smoked. */
 body.light .fx-title,
-body.light .fx-row-title { color: #F5F2ED; }
-body.light .fx-tag { color: #cbbfbd; }
-body.light .fx-card { color: #F5F2ED; }
-body.light .fx-card-num { color: #a99e9b; }
-body.light .fx-trust .trust-strip { color: #b9aeab; }
-body.light .fx-card { background: rgba(15, 13, 15, .58); border-color: rgba(245, 242, 237, .18); }
-body.light .fx-trust .trust-strip { background: rgba(10, 9, 11, .42); border-color: rgba(245, 242, 237, .10); }
+body.light .fx-row-title { color: #141011; }
+body.light .fx-tag { color: #554b48; }
+body.light .fx-hero .eyebrow { color: #b8303f; }
+body.light .fx-card {
+  color: #191516;
+  background: rgba(255, 255, 255, .52);
+  border-color: rgba(30, 20, 20, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+body.light .fx-card-num { color: #7c716d; }
+body.light .fx-card:hover { background: rgba(255, 255, 255, .78); border-color: rgba(139, 13, 26, .34); }
+body.light .fx-trust .trust-strip {
+  color: #5c5350;
+  background: rgba(255, 255, 255, .48);
+  border-color: rgba(30, 20, 20, .10);
+}
 
-/* ---------- the home bar over the photograph ----------
-   The home page's bar always sits on a photo, and the light theme otherwise
-   turns its text to dark ink, which vanishes against the night sky. Only the
-   bar's own text is kept light here; the icon buttons keep their white pills,
-   and every other page's bar is untouched. */
-body.fx-home .sidebar .brand b { color: #F5F2ED; }
-body.fx-home .sidebar .brand b i { color: #e15b69; }
-body.fx-home .topbar .breadcrumb span { color: #F5F2ED; }
-body.fx-home .topbar .breadcrumb span i { color: #e15b69; font-style: normal; }
-body.fx-home .topbar .breadcrumb b { color: #b9aeab; }
-body.fx-home .topbar .breadcrumb strong { color: #e15b69; }
+/* ---------- the home bar is glass over the ground ----------
+   On the home page the bar is frosted glass in both themes: smoked over the
+   night field, white over the cream. His monogram takes the place of the old
+   mark, ivory on the dark bar and ink on the pale one. */
+body.fx-home .sidebar,
+body.fx-home .topbar {
+  background: rgba(16, 12, 14, .42);
+  border-color: rgba(245, 242, 237, .14);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+body.light.fx-home .sidebar,
+body.light.fx-home .topbar {
+  background: rgba(255, 255, 255, .42);
+  border-color: rgba(30, 20, 20, .12);
+}
+body.light.fx-home .sidebar .brand b { color: #191516; }
+body.light.fx-home .sidebar .brand b i { color: #a11d2e; }
+/* the monogram follows the bar it sits in */
+.brand-mark .mark-ink { display: none; }
+body.light .brand-mark .mark-ink { display: block; }
+body.light .brand-mark .mark-ivory { display: none; }
 
 /* ---------- the hero: type on the photograph, the four tracks along its foot ---------- */
 .fx-hero {
@@ -198,17 +228,6 @@ body.light .fx-hero .eyebrow { color: #e8848f; }
 /* the top bar floats on the photograph: a soft scrim under it keeps the trust
    strip from showing through the gaps around the bar */
 body.fx-home .topbar { position: relative; }
-body.fx-home .topbar::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  right: -14px;
-  top: -20px;
-  height: calc(100% + 30px);
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(7, 7, 10, .92) 0%, rgba(7, 7, 10, .74) 58%, rgba(7, 7, 10, 0) 100%);
-}
 
 /* ---------- the four tracks: one row along the foot of the hero ---------- */
 .fx-fold { grid-row: 3; padding: 0 clamp(14px, 3vw, 44px); }
@@ -313,15 +332,16 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
   .fx-veil {
     background: linear-gradient(0deg, rgba(7, 7, 10, .8) 0%, rgba(7, 7, 10, .42) 34%, rgba(7, 7, 10, .04) 62%, rgba(7, 7, 10, 0) 100%);
   }
-  /* the portrait render, with its own tiny placeholder for a tall screen */
-  .fx-backdrop {
-    background-image: url("data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABQBwCdASokAEAAPsVQnUunrKMhsrtsyZAYiWcA1MhK1GHvbbEExV9ey6okumcuZXYQfEHynbcFRQKSf/oL9TkKL4YAAP72ITlg6BQwdzTM9UbHTmLvbl00jxq35EwFEYESKtOLCmnCJJZJslAldTLsanchH6DLXdoyMg2T1qYqyeUqtUCkS9c05Ski/wpa/cXGxsrh1atPSTZonTcbaVgB0YAMhyU8uoNqUqnrJ9ugDf5b3Su4hZyjuE12LUbCFrcWZ/AA");
-    background-position: center;
+  /* the monogram rides above the name on a tall screen */
+  .fx-mark {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    width: min(46vw, 205px);
+    opacity: .55;
   }
-  .fx-backdrop img { object-position: 50% 50%; }
-  /* a landscape photograph on a tall screen: keep the moon and the poppies, and
-     give the name the little shade it needs where the moon runs behind it */
-  .fx-backdrop .fx-photo img { object-position: 63% 50%; }
+  body.light .fx-mark { opacity: .58; }
   .fx-copy::before {
     content: "";
     position: absolute;
@@ -330,10 +350,17 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
     border-radius: 46px;
     pointer-events: none;
     background: radial-gradient(118% 96% at 10% 50%,
-                rgba(7, 7, 10, .82) 0%,
-                rgba(7, 7, 10, .62) 40%,
-                rgba(7, 7, 10, .22) 66%,
-                rgba(7, 7, 10, 0) 84%);
+                rgba(11, 11, 11, .58) 0%,
+                rgba(11, 11, 11, .40) 40%,
+                rgba(11, 11, 11, .12) 66%,
+                rgba(11, 11, 11, 0) 84%);
+  }
+  body.light .fx-copy::before {
+    background: radial-gradient(118% 96% at 10% 50%,
+                rgba(238, 234, 229, .72) 0%,
+                rgba(238, 234, 229, .50) 40%,
+                rgba(238, 234, 229, .16) 66%,
+                rgba(238, 234, 229, 0) 84%);
   }
   .fx-trust .trust-strip { padding: 14px 3%; margin-bottom: 22px; font-size: 9px; }
 
@@ -397,3 +424,43 @@ body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display
   html.fx-js .fx-fold .mt-card { transition: none; transform: none; }
   .fx-cta, .fx-cta b { transition: none; }
 }
+
+/* ---------- premium glass, across the whole interface ----------
+   Every surface on the site is the same material: a frosted pane with a lit top
+   edge, a hairline border and a soft shadow under it. Surfaces only - no layout
+   is touched, so the catalogue, the player and the account pages keep their
+   arrangement. */
+.glass,
+.filter-bar,
+.course-card,
+.institution-card,
+.cert-explain,
+.about-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015));
+  border: 1px solid rgba(245, 242, 237, .13);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  backdrop-filter: blur(26px) saturate(145%);
+}
+body.light .glass,
+body.light .filter-bar,
+body.light .course-card,
+body.light .institution-card,
+body.light .cert-explain,
+body.light .about-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42));
+  border-color: rgba(30, 20, 20, .10);
+  box-shadow: 0 22px 50px rgba(60, 25, 30, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .glass, .filter-bar, .course-card, .institution-card, .cert-explain, .about-card { background-color: rgba(22, 17, 19, .92); }
+  body.light .glass, body.light .filter-bar, body.light .course-card,
+  body.light .institution-card, body.light .cert-explain, body.light .about-card { background-color: rgba(255, 255, 255, .92); }
+}
+
+/* the bar is glass over a pale ground in daylight: the nav has to be ink again.
+   home11 left it near-white for the old photograph bar. */
+body.light .nav-link:not(.account-nav-link) { color: #6b615f; }
+body.light .nav-link:not(.account-nav-link):hover { color: #281b1d; }
+body.light .nav-link.active:not(.account-nav-link),
+body.light .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
