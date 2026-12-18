@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-18b";
+const VERSION = "2026-12-18c";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -10,6 +10,7 @@ const SHELL = new URL("index.html", SCOPE).href;
 /* The only other origins worth keeping offline: fonts and the Supabase client
    library. Every other cross-origin request goes straight to the network. */
 const ASSET_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
+
 const CORE = [
   "./",
   "index.html",
