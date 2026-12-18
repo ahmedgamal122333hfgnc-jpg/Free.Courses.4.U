@@ -1479,7 +1479,7 @@
         const link = $(".course-link", card);
         if (!link) return;
         const actions = document.createElement("div");
-        actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+        actions.className = "course-actions";
         const courseUrl = link.getAttribute("href") || "#";
         actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">Open course</a><button type="button" class="account-button secondary" data-start-course>Add to My Courses</button><button type="button" class="account-favorite-btn" data-save-course>♡ Save</button>`;
         link.insertAdjacentElement("afterend", actions);

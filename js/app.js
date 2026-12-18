@@ -91,8 +91,8 @@ institutions.push(
  ["NV","NVIDIA Deep Learning Institute","Free self-paced AI, data science and accelerated-computing courses; certificates are offered for select courses.","https://www.nvidia.com/en-us/training/find-training/?Free+Courses=Free"],
 );
 const translations={
- ar:{theLibrary:"المكتبة",learningLibrary:"مكتبة التعلم",trustedSources:"مصادر موثوقة",noSurprises:"بدون مفاجآت",behind:"وراء المشروع",creator:"عن المشروع",heroAi:"الذكاء الاصطناعي",heroAiSub:"فكّر بلا حدود",heroEn:"مهارات الإنجليزية",heroEnSub:"اتكلم بثقة",certAll:"كل أنواع الشهادات",certPaid:"شهادة أو امتحان مدفوع",certCheck:"راجع الشروط",langAll:"كل اللغات",langEn:"إنجليزي",langAr:"عربي",langBoth:"لغات متعددة",visit:"زيارة الموقع الرسمي ↗",phone:"الهاتف",email:"البريد",feedback:"للملاحظات والاقتراحات",workspace:"مساحة العمل",home:"الرئيسية",institutions:"المؤسسات",certificates:"معلومات الشهادات",discover:"اكتشف",about:"تعرف علينا",note:"تعلم من مصادر موثوقة، بدون رسوم",eyebrow:"بداية رحلتك القادمة من هنا",heroTitle:"المعرفة مجانية.<br><em>ومستقبلك لا يُقدّر بثمن.</em>",heroText:"اكتشف كورسات مختارة في الذكاء الاصطناعي والإنجليزية والبرمجة والأمن السيبراني من مؤسسات موثوقة، بدون دفع مقابل الوصول للمحتوى.",explore:"استكشف الكورسات",meet:"عن المشروع",proof:"طريق أذكى للتعلم، بدون تكلفة.",startExplore:"ابدأ الاستكشاف",chooseTrack:"اختار المجال وابدأ رحلتك التعليمية.",aiDesc:"افهم التكنولوجيا التي تشكل المستقبل.",enDesc:"طور مهاراتك للدراسة والعمل.",programming:"كورسات البرمجة",programmingDesc:"اتعلم لغات برمجة مختلفة من مصادر عالمية مع شهادة مجانية واضحة الشروط.",aiTitle:"كورسات الذكاء الاصطناعي",aiSubtitle:"اكتشف فرص التعلم في الذكاء الاصطناعي.",englishTitle:"كورسات اللغة الإنجليزية",englishSubtitle:"طور لغتك الإنجليزية من خلال فرص التعلم المتاحة.",programmingTitle:"كورسات البرمجة",programmingSubtitle:"تعلم لغات برمجة متنوعة من جامعات ومؤسسات عالمية، مع توضيح شروط كل شهادة مجانية.",cybersecurity:"الأمن السيبراني",cybersecurityDesc:"اتعلم مبادئ حماية الحسابات والبيانات من تهديدات الإنترنت.",cybersecurityTitle:"كورسات الأمن السيبراني",cybersecuritySubtitle:"ابدأ بأساسيات حماية حساباتك وبياناتك، واكتشف التهديدات الرقمية وطرق التعامل معها.",browseTrack:"استكشف القسم",officialOnly:"روابط رسمية من الجهات المقدمة",institutionsTitle:"تعلم من المصدر.",institutionsText:"مجموعة بداية من منصات التعلم الرسمية. قد تختلف الإتاحة وشروط الشهادات حسب كل كورس.",certTitle:"اعرف هتحصل على إيه.",certText:"مجانية الكورس لا تعني تلقائيًا أن الشهادة مجانية. نفرّق بين المحتوى وإثبات الإتمام والترقيات المدفوعة.",freeCert:"شهادة أو شارة مجانية",freeCertText:"الجهة المقدمة توضح أن شهادة الإتمام أو الشارة الرقمية متاحة دون تكلفة، مع مراعاة المتطلبات المذكورة.",noCert:"بدون شهادة",noCertText:"المحتوى متاح للتعلم، لكن لا توجد شهادة إتمام معلنة لهذا الكورس.",conditions:"توجد شروط",conditionsText:"قد تُطلب أهلية أو اختبارات أو حضور أو طلب منفصل. راجع شروط الجهة المقدمة.",policyTitle:"قاعدة إدراج الكورسات",policyText:"الكورسات التي تتطلب دفعًا للحصول على الشهادة لن نعرضها كفرص شهادات مجانية بالكامل. راجع الموقع الرسمي دائمًا للتأكد من الشروط الحالية.",founderRole:"التعلم المجاني صار أسهل",aboutText:"يهدف FREE COURSES 4 U إلى تسهيل الوصول لفرص تعلم مفيدة ومجانية، مع توضيح شروط الشهادات.",contact:"للتواصل",privacyHint:"بيانات التواصل ظاهرة للعامة لأن الموقع مخصص للنشر العام.",footerLine:"صُنع للعقول الفضولية، بالمعرفة المجانية.",searchPlaceholder:"ابحث باسم لغة أو موضوع أو كورس أو جهة..."},
- en:{theLibrary:"THE LIBRARY",learningLibrary:"LEARNING LIBRARY",trustedSources:"TRUSTED SOURCES",noSurprises:"NO SURPRISES",behind:"BEHIND THE PROJECT",creator:"ABOUT THE PROJECT",heroAi:"Artificial Intelligence",heroAiSub:"Think beyond limits",heroEn:"English Skills",heroEnSub:"Speak with confidence",certAll:"All certificate types",certPaid:"Paid certificate / exam",certCheck:"Check conditions",langAll:"All languages",langEn:"English",langAr:"Arabic",langBoth:"Multiple languages",visit:"VISIT OFFICIAL WEBSITE ↗",phone:"PHONE",email:"EMAIL",feedback:"For feedback and suggestions",workspace:"WORKSPACE",home:"Home",institutions:"Institutions",certificates:"Certificates Info",discover:"DISCOVER",about:"About Us",note:"Curated learning. Zero tuition.",eyebrow:"YOUR NEXT CHAPTER STARTS HERE",heroTitle:"Knowledge is free.<br><em>Your future is priceless.</em>",heroText:"Explore carefully selected AI, English, programming, and cybersecurity courses from trusted institutions — without paying for access.",explore:"Explore courses",meet:"About the project",proof:"A smarter way to learn, without the price tag.",startExplore:"Start exploring",chooseTrack:"Choose a learning track and find your next course.",aiDesc:"Understand the technology shaping tomorrow.",enDesc:"Build practical skills for study and work.",programming:"Programming Courses",programmingDesc:"Learn different programming languages from global providers with clear free certificate requirements.",aiTitle:"AI Courses",aiSubtitle:"Explore artificial intelligence learning opportunities.",englishTitle:"English Courses",englishSubtitle:"Improve your English through these learning opportunities.",programmingTitle:"Programming Courses",programmingSubtitle:"Learn a range of programming languages through global universities and institutions, with the free certificate requirements made clear.",cybersecurity:"Cybersecurity",cybersecurityDesc:"Learn how to protect accounts and data from online threats.",cybersecurityTitle:"Cybersecurity Courses",cybersecuritySubtitle:"Build essential skills in protecting your accounts and data, and learn about common digital threats.",browseTrack:"BROWSE TRACK",officialOnly:"Official provider links only",institutionsTitle:"Learn from the source.",institutionsText:"A starting list of official learning platforms. Availability and certificate terms can vary by course.",certTitle:"Know what you’re earning.",certText:"A free course does not automatically mean a free certificate. We separate access, completion proof, and paid upgrades.",freeCert:"Free certificate / badge",freeCertText:"The provider states that a completion certificate or digital badge is available at no cost, subject to any listed requirements.",noCert:"No certificate",noCertText:"The learning content is available, but no completion certificate is advertised for that course.",conditions:"Conditions apply",conditionsText:"Eligibility, assessments, attendance, regional access, or a separate application may be required. Read the provider’s terms.",policyTitle:"Our listing rule",policyText:"Courses with paid-only certificates are not presented as fully free certificate opportunities. Always open the official provider page to confirm current terms.",founderRole:"Free learning, made easier.",aboutText:"FREE COURSES 4 U makes it easier to find useful free learning opportunities and understand certificate conditions.",contact:"CONTACT",privacyHint:"Contact details are displayed publicly because this is a public website.",footerLine:"Built for curious minds. Powered by free knowledge.",searchPlaceholder:"Search a language, topic, course, or provider..."}
+ ar:{theLibrary:"المكتبة",learningLibrary:"مكتبة التعلم",trustedSources:"مصادر موثوقة",noSurprises:"بدون مفاجآت",behind:"وراء المشروع",creator:"عن المشروع",heroAi:"الذكاء الاصطناعي",heroAiSub:"فكّر بلا حدود",heroEn:"مهارات الإنجليزية",heroEnSub:"اتكلم بثقة",fCert:"النوع",fLang:"اللغة",fLevel:"المستوى",fLength:"المدة",certAll:"كل أنواع الشهادات",certPaid:"شهادة أو امتحان مدفوع",certCheck:"راجع الشروط",langAll:"كل اللغات",langEn:"إنجليزي",langAr:"عربي",langBoth:"لغات متعددة",visit:"زيارة الموقع الرسمي ↗",phone:"الهاتف",email:"البريد",feedback:"للملاحظات والاقتراحات",workspace:"مساحة العمل",home:"الرئيسية",institutions:"المؤسسات",certificates:"معلومات الشهادات",discover:"اكتشف",about:"تعرف علينا",note:"تعلم من مصادر موثوقة، بدون رسوم",eyebrow:"بداية رحلتك القادمة من هنا",heroTitle:"المعرفة مجانية.<br><em>ومستقبلك لا يُقدّر بثمن.</em>",heroText:"اكتشف كورسات مختارة في الذكاء الاصطناعي والإنجليزية والبرمجة والأمن السيبراني من مؤسسات موثوقة، بدون دفع مقابل الوصول للمحتوى.",explore:"استكشف الكورسات",meet:"عن المشروع",proof:"طريق أذكى للتعلم، بدون تكلفة.",startExplore:"ابدأ الاستكشاف",chooseTrack:"اختار المجال وابدأ رحلتك التعليمية.",aiDesc:"افهم التكنولوجيا التي تشكل المستقبل.",enDesc:"طور مهاراتك للدراسة والعمل.",programming:"كورسات البرمجة",programmingDesc:"اتعلم لغات برمجة مختلفة من مصادر عالمية مع شهادة مجانية واضحة الشروط.",aiTitle:"كورسات الذكاء الاصطناعي",aiSubtitle:"اكتشف فرص التعلم في الذكاء الاصطناعي.",englishTitle:"كورسات اللغة الإنجليزية",englishSubtitle:"طور لغتك الإنجليزية من خلال فرص التعلم المتاحة.",programmingTitle:"كورسات البرمجة",programmingSubtitle:"تعلم لغات برمجة متنوعة من جامعات ومؤسسات عالمية، مع توضيح شروط كل شهادة مجانية.",cybersecurity:"الأمن السيبراني",cybersecurityDesc:"اتعلم مبادئ حماية الحسابات والبيانات من تهديدات الإنترنت.",cybersecurityTitle:"كورسات الأمن السيبراني",cybersecuritySubtitle:"ابدأ بأساسيات حماية حساباتك وبياناتك، واكتشف التهديدات الرقمية وطرق التعامل معها.",browseTrack:"استكشف القسم",officialOnly:"روابط رسمية من الجهات المقدمة",institutionsTitle:"تعلم من المصدر.",institutionsText:"مجموعة بداية من منصات التعلم الرسمية. قد تختلف الإتاحة وشروط الشهادات حسب كل كورس.",certTitle:"اعرف هتحصل على إيه.",certText:"مجانية الكورس لا تعني تلقائيًا أن الشهادة مجانية. نفرّق بين المحتوى وإثبات الإتمام والترقيات المدفوعة.",freeCert:"شهادة أو شارة مجانية",freeCertText:"الجهة المقدمة توضح أن شهادة الإتمام أو الشارة الرقمية متاحة دون تكلفة، مع مراعاة المتطلبات المذكورة.",noCert:"بدون شهادة",noCertText:"المحتوى متاح للتعلم، لكن لا توجد شهادة إتمام معلنة لهذا الكورس.",conditions:"توجد شروط",conditionsText:"قد تُطلب أهلية أو اختبارات أو حضور أو طلب منفصل. راجع شروط الجهة المقدمة.",policyTitle:"قاعدة إدراج الكورسات",policyText:"الكورسات التي تتطلب دفعًا للحصول على الشهادة لن نعرضها كفرص شهادات مجانية بالكامل. راجع الموقع الرسمي دائمًا للتأكد من الشروط الحالية.",founderRole:"التعلم المجاني صار أسهل",aboutText:"يهدف FREE COURSES 4 U إلى تسهيل الوصول لفرص تعلم مفيدة ومجانية، مع توضيح شروط الشهادات.",contact:"للتواصل",privacyHint:"بيانات التواصل ظاهرة للعامة لأن الموقع مخصص للنشر العام.",footerLine:"صُنع للعقول الفضولية، بالمعرفة المجانية.",searchPlaceholder:"ابحث باسم لغة أو موضوع أو كورس أو جهة..."},
+ en:{theLibrary:"THE LIBRARY",learningLibrary:"LEARNING LIBRARY",trustedSources:"TRUSTED SOURCES",noSurprises:"NO SURPRISES",behind:"BEHIND THE PROJECT",creator:"ABOUT THE PROJECT",heroAi:"Artificial Intelligence",heroAiSub:"Think beyond limits",heroEn:"English Skills",heroEnSub:"Speak with confidence",fCert:"Type",fLang:"Language",fLevel:"Level",fLength:"Length",certAll:"All certificate types",certPaid:"Paid certificate / exam",certCheck:"Check conditions",langAll:"All languages",langEn:"English",langAr:"Arabic",langBoth:"Multiple languages",visit:"VISIT OFFICIAL WEBSITE ↗",phone:"PHONE",email:"EMAIL",feedback:"For feedback and suggestions",workspace:"WORKSPACE",home:"Home",institutions:"Institutions",certificates:"Certificates Info",discover:"DISCOVER",about:"About Us",note:"Curated learning. Zero tuition.",eyebrow:"YOUR NEXT CHAPTER STARTS HERE",heroTitle:"Knowledge is free.<br><em>Your future is priceless.</em>",heroText:"Explore carefully selected AI, English, programming, and cybersecurity courses from trusted institutions — without paying for access.",explore:"Explore courses",meet:"About the project",proof:"A smarter way to learn, without the price tag.",startExplore:"Start exploring",chooseTrack:"Choose a learning track and find your next course.",aiDesc:"Understand the technology shaping tomorrow.",enDesc:"Build practical skills for study and work.",programming:"Programming Courses",programmingDesc:"Learn different programming languages from global providers with clear free certificate requirements.",aiTitle:"AI Courses",aiSubtitle:"Explore artificial intelligence learning opportunities.",englishTitle:"English Courses",englishSubtitle:"Improve your English through these learning opportunities.",programmingTitle:"Programming Courses",programmingSubtitle:"Learn a range of programming languages through global universities and institutions, with the free certificate requirements made clear.",cybersecurity:"Cybersecurity",cybersecurityDesc:"Learn how to protect accounts and data from online threats.",cybersecurityTitle:"Cybersecurity Courses",cybersecuritySubtitle:"Build essential skills in protecting your accounts and data, and learn about common digital threats.",browseTrack:"BROWSE TRACK",officialOnly:"Official provider links only",institutionsTitle:"Learn from the source.",institutionsText:"A starting list of official learning platforms. Availability and certificate terms can vary by course.",certTitle:"Know what you’re earning.",certText:"A free course does not automatically mean a free certificate. We separate access, completion proof, and paid upgrades.",freeCert:"Free certificate / badge",freeCertText:"The provider states that a completion certificate or digital badge is available at no cost, subject to any listed requirements.",noCert:"No certificate",noCertText:"The learning content is available, but no completion certificate is advertised for that course.",conditions:"Conditions apply",conditionsText:"Eligibility, assessments, attendance, regional access, or a separate application may be required. Read the provider’s terms.",policyTitle:"Our listing rule",policyText:"Courses with paid-only certificates are not presented as fully free certificate opportunities. Always open the official provider page to confirm current terms.",founderRole:"Free learning, made easier.",aboutText:"FREE COURSES 4 U makes it easier to find useful free learning opportunities and understand certificate conditions.",contact:"CONTACT",privacyHint:"Contact details are displayed publicly because this is a public website.",footerLine:"Built for curious minds. Powered by free knowledge.",searchPlaceholder:"Search a language, topic, course, or provider..."}
 };
 Object.assign(translations.ar,{
  welcomeEyebrow:"أهلاً بيك في مساحة للتعلّم",welcomeTitle:"ابدأ رحلتك التعليمية من هنا.",welcomeText:"اكتشف كورسات مجانية في الذكاء الاصطناعي والإنجليزية والبرمجة والأمن السيبراني من مصادر موثوقة.",welcomeEnter:"ادخل الموقع وابدأ التعلّم",welcomeNote:"كورسات مفيدة. شروط شهادات واضحة. استكشف مجانًا.",
@@ -255,3 +255,194 @@ if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntrie
   "| first paint "+(paint?Math.round(paint.startTime):"?")+" ms",
   "| catalog "+(fcu?Math.round(fcu.duration):"?")+" ms");
 }
+
+/* ---------- catalog filters: one compact row of chips ----------
+   The four filters were <select> elements, so tapping one on a phone opened
+   the browser's own white list on top of the page, and stacked up they took
+   most of the first screen. The selects are still in the page and still the
+   single source of truth - renderCourses() reads their value, and the
+   language switch rewrites their option labels - but they are no longer
+   drawn. Each one now has a chip that opens a glass menu built from that
+   select's own options. Picking an item sets the select's value and fires the
+   same change event a native select would, so nothing downstream changed. */
+(function filterChips(){
+ const bar=document.querySelector(".filter-chips");
+ if(!bar)return;
+ const pickers=[];
+ [].forEach.call(bar.querySelectorAll(".filter-pick"),pick=>{
+  const select=pick.querySelector("select"),chip=pick.querySelector(".filter-chip"),text=pick.querySelector(".chip-text");
+  if(!select||!chip||!text)return;
+  const menu=document.createElement("div");
+  menu.className="filter-menu";
+  menu.setAttribute("role","listbox");
+  menu.hidden=true;
+  document.body.appendChild(menu);
+  pickers.push({pick,select,chip,text,menu});
+ });
+ if(!pickers.length)return;
+
+ const dict=()=>translations[language]||{};
+ const shortName=p=>dict()[p.text.dataset.i18n]||p.text.textContent.trim();
+ const valueText=p=>{const o=p.select.options[p.select.selectedIndex];return o?o.textContent.trim():""};
+
+ /* The chip carries a short label for the chosen value ("Free", "Under 2h"),
+    so the four chips fit one row on a phone whatever is selected, while the
+    menu spells every option out in full. */
+ function shortValue(p){
+  const option=p.select.options[p.select.selectedIndex];
+  if(!option)return"";
+  const ar=language==="ar";
+  return (ar?option.dataset.shortAr:option.dataset.short)||option.textContent.trim();
+ }
+ function sync(p){
+  const value=valueText(p),isDefault=p.select.value==="all";
+  p.text.textContent=shortValue(p);
+  p.chip.classList.toggle("is-active",!isDefault);
+  p.chip.setAttribute("aria-label",shortName(p)+": "+value);
+  p.chip.title=value;
+  markOverflow();
+ }
+ function syncAll(){pickers.forEach(sync)}
+ function markOverflow(){bar.classList.toggle("is-scrollable",bar.scrollWidth>bar.clientWidth+1)}
+
+ function build(p){
+  const current=p.select.value;
+  const frag=document.createDocumentFragment();
+  [].forEach.call(p.select.options,(option,index)=>{
+   const item=document.createElement("button");
+   item.type="button";
+   item.className="filter-option";
+   item.setAttribute("role","option");
+   item.dataset.value=option.value;
+   item.setAttribute("aria-selected",option.value===current?"true":"false");
+   item.style.setProperty("--i",index);
+   const label=document.createElement("span");
+   label.textContent=option.textContent.trim();
+   item.appendChild(label);
+   item.insertAdjacentHTML("beforeend",'<svg class="fo-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>');
+   item.addEventListener("click",()=>choose(p,option.value));
+   frag.appendChild(item);
+  });
+  p.menu.replaceChildren(frag);
+ }
+
+ /* Placed with fixed coordinates so no ancestor can clip it, and kept inside
+    the window: under the chip when there is room, above it when there is not,
+    and always at least 12px from every edge. */
+ function place(p){
+  const chipRect=p.chip.getBoundingClientRect();
+  const edge=12;
+  const width=Math.min(Math.max(chipRect.width,212),innerWidth-edge*2);
+  p.menu.style.width=width+"px";
+  p.menu.style.left="-9999px";
+  p.menu.style.top="0px";
+  p.menu.hidden=false;
+  const height=p.menu.offsetHeight;
+  const rtl=document.documentElement.dir==="rtl";
+  let left=rtl?chipRect.right-width:chipRect.left;
+  left=Math.max(edge,Math.min(left,innerWidth-edge-width));
+  let top=chipRect.bottom+8,flip=false;
+  if(top+height>innerHeight-edge){
+   const above=chipRect.top-height-8;
+   if(above>=edge){top=above;flip=true}
+   else top=Math.max(edge,innerHeight-edge-height);
+  }
+  p.menu.style.left=Math.round(left)+"px";
+  p.menu.style.top=Math.round(top)+"px";
+  const anchor=rtl?chipRect.right-left:chipRect.left-left;
+  p.menu.style.transformOrigin=Math.round(Math.max(14,Math.min(width-14,anchor+chipRect.width/2)))+"px "+(flip?"100%":"0");
+ }
+
+ let open=null,scrim=null,closeTimer=0;
+ function onScroll(event){
+  if(event.target&&event.target.closest&&event.target.closest(".filter-chips"))return;
+  closeMenu();
+ }
+ function onKey(event){
+  if(!open)return;
+  const p=open,items=[].slice.call(p.menu.querySelectorAll(".filter-option"));
+  if(!items.length)return;
+  const at=items.indexOf(document.activeElement);
+  if(event.key==="Escape"){event.preventDefault();closeMenu();p.chip.focus({preventScroll:true})}
+  else if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+   event.preventDefault();
+   const step=event.key==="ArrowDown"?1:-1;
+   const next=at<0?(step>0?0:items.length-1):(at+step+items.length)%items.length;
+   items[next].focus({preventScroll:true});
+  } else if(event.key==="Tab"){closeMenu()}
+ }
+ function closeMenu(){
+  if(!open)return;
+  const p=open;
+  open=null;
+  p.chip.setAttribute("aria-expanded","false");
+  p.menu.classList.remove("is-open");
+  clearTimeout(closeTimer);
+  closeTimer=setTimeout(()=>{if(!open)p.menu.hidden=true},240);
+  if(scrim){
+   const gone=scrim;
+   scrim=null;
+   gone.classList.remove("is-open");
+   setTimeout(()=>gone.remove(),240);
+  }
+  document.removeEventListener("keydown",onKey,true);
+  window.removeEventListener("scroll",onScroll,true);
+  window.removeEventListener("resize",closeMenu);
+ }
+ function openMenu(p){
+  if(open===p){closeMenu();return}
+  closeMenu();
+  build(p);
+  /* The page scrolls smoothly on this site, so the chip is only moved when it
+     is actually off screen, and the menu is measured after that - otherwise
+     the menu would sit where the chip used to be. */
+  const chipRect=p.chip.getBoundingClientRect();
+  if(chipRect.left<4||chipRect.right>innerWidth-4||chipRect.top<4||chipRect.bottom>innerHeight-4){
+   p.chip.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+  }
+  place(p);
+  open=p;
+  p.chip.setAttribute("aria-expanded","true");
+  scrim=document.createElement("div");
+  scrim.className="filter-scrim";
+  scrim.addEventListener("click",closeMenu);
+  document.body.appendChild(scrim);
+  requestAnimationFrame(()=>{
+   if(open!==p)return;
+   place(p);
+   if(scrim)scrim.classList.add("is-open");
+   p.menu.classList.add("is-open");
+  });
+  document.addEventListener("keydown",onKey,true);
+  window.addEventListener("scroll",onScroll,{capture:true,passive:true});
+  window.addEventListener("resize",closeMenu);
+ }
+ function choose(p,value){
+  if(p.select.value!==value){
+   p.select.value=value;
+   sync(p);
+   p.select.dispatchEvent(new Event("change",{bubbles:true}));
+  } else sync(p);
+  closeMenu();
+  p.chip.focus({preventScroll:true});
+ }
+
+ pickers.forEach(p=>{
+  sync(p);
+  p.chip.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openMenu(p)});
+  /* anything else that moves the select (a restored state, a future control)
+     keeps the chip's label in step */
+  p.select.addEventListener("change",()=>sync(p));
+  /* The language switch rewrites the option labels in place, so the chip and
+     an open menu follow it without a second code path. */
+  new MutationObserver(()=>{sync(p);if(open===p)build(p)}).observe(p.select,{childList:true,subtree:true,characterData:true});
+ });
+ /* A phone narrow enough to hold only three of the four chips gets a soft
+    edge on the row, so the last one reads as "more to the side" rather than
+    cut off. On the widths people actually use, all four fit. */
+ syncAll();
+ markOverflow();
+ window.addEventListener("resize",markOverflow);
+ window.addEventListener("load",markOverflow);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(markOverflow);
+})();
