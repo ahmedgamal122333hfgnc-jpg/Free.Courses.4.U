@@ -69,6 +69,29 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
     linear-gradient(180deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, .10) 24%, rgba(7, 7, 10, .26) 58%, rgba(7, 7, 10, .88) 100%);
 }
 
+/* ---------- which photograph the hero wears ----------
+   The dark theme wears the moonlit poppy field; the light theme keeps the older
+   night photo until its own replacement arrives. Swapping is a theme class, not
+   a file edit, so the second photograph drops in without touching the markup. */
+.fx-backdrop .fx-photo { position: absolute; inset: 0; display: block; }
+body.light .fx-photo-night { display: none; }
+body:not(.light) .fx-photo-day { display: none; }
+/* the moon and the tree stand on the right of the frame: hold them there, clear
+   of the name block on the left */
+/* both photographs share the same composition: moon and tree on the right */
+.fx-backdrop .fx-photo img { object-position: 52% 48%; }
+
+/* over a photograph the type stays light in both themes: the light theme's dark
+   ink would vanish against these night skies */
+body.light .fx-title,
+body.light .fx-row-title { color: #F5F2ED; }
+body.light .fx-tag { color: #cbbfbd; }
+body.light .fx-card { color: #F5F2ED; }
+body.light .fx-card-num { color: #a99e9b; }
+body.light .fx-trust .trust-strip { color: #b9aeab; }
+body.light .fx-card { background: rgba(15, 13, 15, .58); border-color: rgba(245, 242, 237, .18); }
+body.light .fx-trust .trust-strip { background: rgba(10, 9, 11, .42); border-color: rgba(245, 242, 237, .10); }
+
 /* ---------- the hero: type on the photograph, the four tracks along its foot ---------- */
 .fx-hero {
   position: relative;
@@ -278,6 +301,22 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
     background-position: center;
   }
   .fx-backdrop img { object-position: 50% 50%; }
+  /* a landscape photograph on a tall screen: keep the moon and the poppies, and
+     give the name the little shade it needs where the moon runs behind it */
+  .fx-backdrop .fx-photo img { object-position: 63% 50%; }
+  .fx-copy::before {
+    content: "";
+    position: absolute;
+    inset: -8% -16% -12% -12%;
+    z-index: -1;
+    border-radius: 46px;
+    pointer-events: none;
+    background: radial-gradient(118% 96% at 10% 50%,
+                rgba(7, 7, 10, .82) 0%,
+                rgba(7, 7, 10, .62) 40%,
+                rgba(7, 7, 10, .22) 66%,
+                rgba(7, 7, 10, 0) 84%);
+  }
   .fx-trust .trust-strip { padding: 14px 3%; margin-bottom: 22px; font-size: 9px; }
 
   .fx-fold { padding: 4px 0 34px; }
