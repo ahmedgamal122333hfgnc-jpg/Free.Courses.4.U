@@ -353,3 +353,27 @@ html.fc-entered .welcome-screen{display:none!important}
 .owner-line{display:block;margin:12px 4px 0;font-size:10px;line-height:1.7;color:var(--muted);text-align:start}
 html[lang="ar"] .owner-line-en{display:none}
 html:not([lang="ar"]) .owner-line-ar{display:none}
+
+/* ===== level and length chips, per-course details and related courses ===== */
+.course-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.course-chip{font-size:10px;letter-spacing:.04em;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--panel2);white-space:nowrap}
+.course-chip.level-beginner{border-color:rgba(123,214,164,.35);color:#8fd9b3}
+.course-chip.level-intermediate{border-color:rgba(224,161,95,.4);color:#e0a15f}
+.course-chip.level-advanced{border-color:rgba(200,60,77,.45);color:#e0646f}
+.course-more{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;transition:.2s}
+.course-more:hover{color:var(--text);border-color:rgba(200,60,77,.45)}
+.course-more b{font-size:13px;line-height:1;color:#d05a69}
+.course-detail{margin:12px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16)}
+body.light .course-detail{background:rgba(0,0,0,.03)}
+.course-detail[hidden]{display:none}
+.detail-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;padding:3px 0;color:var(--muted)}
+.detail-row b{color:var(--text);font-weight:600;text-align:end}
+.detail-tags{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+.detail-tags span{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.related-head{font-size:9.5px;letter-spacing:.16em;color:#a79c98;margin:13px 0 7px}
+.related-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.related-card{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);background:var(--panel);transition:.2s;min-width:0}
+.related-card:hover{border-color:rgba(200,60,77,.45);transform:translateY(-1px)}
+.related-card span{font-size:9px;letter-spacing:.08em;color:#c96a76;font-weight:700}
+.related-card b{font-size:11.5px;line-height:1.35;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.related-card small{font-size:9.5px;color:var(--muted)}
