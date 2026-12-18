@@ -74,11 +74,14 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* empty air, the name, the four cards, the strip: the name sits centred and
+     the cards come to rest directly on top of the institutions strip */
+  grid-template-rows: 1fr auto auto auto;
   align-items: center;
   gap: clamp(12px, 2.4vh, 26px);
-  /* one screen: the name, the four tracks, the strip, and nothing to scroll to */
-  min-height: calc(100svh - 112px);
+  /* one screen: the name, the four tracks, the strip, and nothing to scroll to.
+     The 76px is the floating top bar, so the hero fills exactly the rest. */
+  min-height: calc(100svh - 76px);
   padding: 4px 0 2px;
 }
 
@@ -88,8 +91,9 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
 .fx-copy {
   position: relative;
   z-index: 1;
+  grid-row: 2;
   max-width: 70%;
-  align-self: start;
+  align-self: center;
   padding: clamp(8px, 2.4vh, 30px) 0 0 clamp(28px, 4.4vw, 66px);
 }
 
@@ -166,7 +170,7 @@ body.fx-home .topbar::before {
 }
 
 /* ---------- the four tracks: one row along the foot of the hero ---------- */
-.fx-fold { padding: 0 clamp(14px, 3vw, 44px); }
+.fx-fold { grid-row: 3; padding: 0 clamp(14px, 3vw, 44px); }
 .fx-row-title {
   margin: 0 0 clamp(8px, 1.4vh, 14px);
   font-size: clamp(15px, 1.5vw, 19px);
@@ -225,7 +229,7 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(3) { transition-delay: .17s, .17s
 html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s, 0s, 0s; }
 
 /* the strip of names, in a thin sheet of glass under the hero */
-.fx-trust { margin: 0; }
+.fx-trust { grid-row: 4; margin: 0; }
 .fx-trust .trust-strip {
   padding: 14px 2%;
   margin: 0 0 4px;
@@ -244,9 +248,15 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
 @media (max-width: 900px) {
   .fx-hero {
     min-height: calc(100svh - 70px);
+    /* the phone has more air than the laptop: share it above and below the
+       name so the name lands on the middle of the screen */
+    grid-template-rows: 1fr auto .3fr auto auto;
     gap: 10px;
     padding: 4px 0 2px;
   }
+  .fx-copy { grid-row: 2; }
+  .fx-fold { grid-row: 4; }
+  .fx-trust { grid-row: 5; }
   .fx-copy { padding: 6px 0 0 18px; }
   .fx-row-title { font-size: 14px; margin-bottom: 8px; }
   .fx-fold { padding: 0 12px 2px; }
@@ -293,6 +303,36 @@ body[dir=rtl] .fx-copy {
 }
 body[dir=rtl] .fx-tag { letter-spacing: .2em; }
 body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display", sans-serif; }
+
+/* ---------- the row answers the pointer: one card lights, the rest recede ----------
+   Only where a real pointer can hover: on a touch screen the cards keep exactly
+   the resting state they have now, and nothing is left lit after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  html.fx-js .fx-fold.is-open .fx-card {
+    transition: transform .16s cubic-bezier(.32, .72, .28, 1),
+                opacity .16s ease,
+                filter .16s ease,
+                border-color .16s ease,
+                background .16s ease,
+                box-shadow .16s ease;
+  }
+  html.fx-js .fx-fold.is-open .fx-row:hover .fx-card:not(:hover) {
+    transform: scale(.955) !important;
+    opacity: .55 !important;
+    filter: brightness(.66) saturate(.8);
+  }
+  html.fx-js .fx-fold.is-open .fx-card:hover {
+    transform: scale(1.045) !important;
+    opacity: 1 !important;
+    filter: brightness(1.16) saturate(1.08);
+    border-color: rgba(225, 91, 105, .78);
+    background: rgba(34, 20, 24, .82);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, .55),
+                0 0 0 1px rgba(225, 91, 105, .30),
+                inset 0 1px 0 rgba(255, 255, 255, .10);
+    z-index: 2;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html.fx-js .fx-fold .section-heading,
