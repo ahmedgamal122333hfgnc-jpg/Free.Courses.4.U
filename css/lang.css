@@ -1,0 +1,3 @@
+/* the Arabic tagline belongs to Arabic mode only (site sets body[dir=rtl]) */
+.hx-ar { display: none; }
+body[dir="rtl"] .hx-ar, html[lang="ar"] .hx-ar { display: block; }
