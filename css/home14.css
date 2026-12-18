@@ -531,6 +531,16 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
   #page-home .fx-panel .section-heading { display: flex; margin: 2px 2% 14px; }
   .fx-panel .section-heading h2 { font-size: 21px; }
   .fx-panel .section-heading p { display: none; }
+
+  /* ---------- his phone notes (he marked them on a screenshot) ----------
+     The daylight bar read as a coloured band over the red, so on the phone it
+     is plain glass with the red showing through, and its type goes cream to
+     stay readable on that. The name, the line under it and the button sit on
+     the centre of the screen, and the button drops into the air below so the
+     phone reads top to bottom: seal, name, then the way in. */
+  .fx-copy { text-align: center; padding-left: 20px; padding-right: 20px; }
+  body[dir="rtl"] .fx-copy { text-align: center; padding-right: 20px; padding-left: 20px; }
+  .fx-actions { margin-top: clamp(40px, 9vh, 78px); justify-content: center; }
 }
 
 @media (max-width: 760px) {
@@ -782,4 +792,24 @@ body.light .topbar .breadcrumb span { color: #4b3b3d; }
    otherwise fades into the field */
 @media (max-width: 900px) {
   body.light .fx-mark { opacity: 1; }
+}
+
+/* ---------- his phone notes: the daylight bar is plain glass ----------
+   The bar used to sit on a dark scrim and a white film, which on the red hero
+   read as a coloured band across the top of the phone. Both are gone here, so
+   the bar is only a light frost over the red, and its type goes cream to stay
+   readable on it. */
+@media (max-width: 900px) {
+  body.light.fx-home .topbar::before { background: none; }
+  body.light .topbar {
+    background: rgba(255, 255, 255, .05);
+    border-color: rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    backdrop-filter: blur(14px) saturate(1.05);
+  }
+  body.light .topbar .breadcrumb,
+  body.light .topbar .breadcrumb b,
+  body.light .topbar .breadcrumb span { color: #fbece6; }
+  body.light .topbar .breadcrumb strong { color: #fff; }
+  body.light .topbar .icon-btn { color: #fdf4ef; background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .28); }
 }
