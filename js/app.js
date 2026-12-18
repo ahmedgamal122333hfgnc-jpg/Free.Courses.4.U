@@ -152,7 +152,7 @@ $("#enterSite").addEventListener("click",()=>{
 $("#menuBtn").addEventListener("click",e=>{e.stopPropagation();document.body.classList.toggle("menu-open",$("#sidebar").classList.toggle("open"))});
 document.addEventListener("click",e=>{if(document.body.classList.contains("menu-open")&&!e.target.closest("#sidebar")){$("#sidebar").classList.remove("open");document.body.classList.remove("menu-open")}});
 $("#searchInput").addEventListener("input",renderCourses);
-["certFilter","langFilter"].forEach(id=>$("#"+id).addEventListener("change",renderCourses));
+["certFilter","langFilter","levelFilter","lengthFilter"].forEach(id=>$("#"+id).addEventListener("change",renderCourses));
 
 /* ===== Motion, glass spotlight and animated theme switch ===== */
 const REVEAL=".page-intro,.section-heading,.track-card,.trust-strip,.filter-bar,.results-row,.course-card,.institution-card,.cert-explain,.callout,.about-card,.contact-row";
