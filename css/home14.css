@@ -341,7 +341,7 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
     width: min(46vw, 205px);
     opacity: .55;
   }
-  body.light .fx-mark { opacity: .58; }
+  body.light .fx-mark { opacity: .78; }
   .fx-copy::before {
     content: "";
     position: absolute;
@@ -430,7 +430,7 @@ body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display
    edge, a hairline border and a soft shadow under it. Surfaces only - no layout
    is touched, so the catalogue, the player and the account pages keep their
    arrangement. */
-.glass,
+.glass:not(.sidebar),
 .filter-bar,
 .course-card,
 .institution-card,
@@ -442,7 +442,7 @@ body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display
   -webkit-backdrop-filter: blur(26px) saturate(145%);
   backdrop-filter: blur(26px) saturate(145%);
 }
-body.light .glass,
+body.light .glass:not(.sidebar),
 body.light .filter-bar,
 body.light .course-card,
 body.light .institution-card,
@@ -453,14 +453,14 @@ body.light .about-card {
   box-shadow: 0 22px 50px rgba(60, 25, 30, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
-  .glass, .filter-bar, .course-card, .institution-card, .cert-explain, .about-card { background-color: rgba(22, 17, 19, .92); }
-  body.light .glass, body.light .filter-bar, body.light .course-card,
+  .glass:not(.sidebar), .filter-bar, .course-card, .institution-card, .cert-explain, .about-card { background-color: rgba(22, 17, 19, .92); }
+  body.light .glass:not(.sidebar), body.light .filter-bar, body.light .course-card,
   body.light .institution-card, body.light .cert-explain, body.light .about-card { background-color: rgba(255, 255, 255, .92); }
 }
 
 /* the bar is glass over a pale ground in daylight: the nav has to be ink again.
    home11 left it near-white for the old photograph bar. */
-body.light .nav-link:not(.account-nav-link) { color: #6b615f; }
-body.light .nav-link:not(.account-nav-link):hover { color: #281b1d; }
-body.light .nav-link.active:not(.account-nav-link),
-body.light .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
+body.light.fx-home .nav-link:not(.account-nav-link) { color: #6b615f; }
+body.light.fx-home .nav-link:not(.account-nav-link):hover { color: #281b1d; }
+body.light.fx-home .nav-link.active:not(.account-nav-link),
+body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
