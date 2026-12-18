@@ -380,6 +380,18 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(2) { transition-delay: .11s, .11s
 html.fx-js .fx-fold.is-open .fx-card:nth-child(3) { transition-delay: .17s, .17s, 0s, 0s; }
 html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s, 0s, 0s; }
 
+/* "Start exploring" belongs to the four domains: it arrives with them, not
+   before them. Hidden without taking anything out of the layout, so opening
+   the row cannot move the name. */
+html.fx-js .fx-fold:not(.is-open) .fx-row-title {
+  opacity: 0;
+  transform: translateY(10px);
+}
+html.fx-js .fx-fold .fx-row-title {
+  transition: opacity .4s ease .06s, transform .5s cubic-bezier(.2, .7, .2, 1) .06s;
+}
+html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
+
 /* the strip of names, in a thin sheet of glass under the hero */
 .fx-trust { grid-row: 4; margin: 0; }
 .fx-trust .trust-strip {

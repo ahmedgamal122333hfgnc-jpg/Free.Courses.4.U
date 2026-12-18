@@ -2,7 +2,9 @@
 #page-home:not(.reveal-tracks) #homeTracksHead,
 #page-home:not(.reveal-tracks) #homeTracks,
 #page-home:not(.reveal-tracks) .mobile-tracks { display: none; }
-#page-home.reveal-tracks #revealTracks { display: none; }
+/* legacy markup only: the new hero keeps its button, so nothing moves
+   when the row opens */
+#page-home.reveal-tracks .hero-actions #revealTracks { display: none; }
 #page-home.reveal-tracks #homeTracksHead,
 #page-home.reveal-tracks #homeTracks,
 #page-home.reveal-tracks .mobile-tracks { animation: hxTrackReveal .52s cubic-bezier(.2,.7,.2,1) both; }
