@@ -53,7 +53,10 @@ body.light .hx-copy h1 em { background: linear-gradient(96deg, #c8324a 4%, #a11d
   color: #ded7d2; direction: rtl; letter-spacing: 0;
 }
 body.light .hx-ar { color: #4a403e; }
-html[dir="rtl"] .hx-ar { display: none; }
+/* the Arabic tagline shows only in Arabic mode: the site sets html[lang] and
+   body[dir], so gate on both and hide it otherwise */
+.hx-ar { display: none; }
+html[lang="ar"] .hx-ar, body[dir="rtl"] .hx-ar { display: block; }
 .hx-copy > p[data-i18n="heroText"] { margin: 12px 0 0; max-width: 430px; font-size: 13px; line-height: 1.8; }
 .hx-copy .hero-actions { margin-top: 24px; }
 .hx-copy .hero-proof { margin-top: 30px; }
@@ -149,19 +152,3 @@ body.light .hx-pill small { color: #6f6664; }
    expects .mobile-tracks; keep it off above that breakpoint */
 @media (min-width: 761px) { .mobile-tracks { display: none; } }
 @media (max-width: 760px) { .mobile-tracks { padding: 0 2%; } }
-
-/* hero CTA reveals the home track cards in place (no navigation, no new page) */
-#page-home:not(.reveal-tracks) #homeTracksHead,
-#page-home:not(.reveal-tracks) #homeTracks,
-#page-home:not(.reveal-tracks) .mobile-tracks { display: none; }
-#page-home.reveal-tracks #revealTracks { display: none; }
-#page-home.reveal-tracks #homeTracksHead,
-#page-home.reveal-tracks #homeTracks,
-#page-home.reveal-tracks .mobile-tracks { animation: hxTrackReveal .52s cubic-bezier(.2,.7,.2,1) both; }
-#page-home.reveal-tracks #homeTracks { animation-delay: .06s; }
-@keyframes hxTrackReveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  #page-home.reveal-tracks #homeTracksHead,
-  #page-home.reveal-tracks #homeTracks,
-  #page-home.reveal-tracks .mobile-tracks { animation: none; }
-}
