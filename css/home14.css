@@ -918,3 +918,217 @@ body[dir="rtl"] .institution-card p { text-align: right; }
   body:not(.light) .sidebar .sidebar-note { color: rgba(245, 242, 237, .82); }
   body:not(.light) .sidebar .account-nav-link { color: rgba(245, 242, 237, .86); }
 }
+
+/* ================= daylight is a cream page =================
+   He turned the palette: daylight is cream now, not a red field. Red is
+   demoted to an accent and to the light that falls on the cream, the seal stays
+   black, the type stays ink. Night is untouched. */
+body.light { --bg: #F3EDE6; }
+body.light .fx-backdrop {
+  background-color: #F3EDE6;
+  background-image:
+    /* the cream falls away at the edges so the page is not flat */
+    radial-gradient(120% 100% at 52% 42%, rgba(255, 255, 255, 0) 40%, rgba(214, 196, 183, .20) 68%, rgba(190, 168, 152, .30) 88%, rgba(172, 148, 132, .38) 100%),
+    /* the red is only the light that falls on the cream now */
+    radial-gradient(54% 46% at 73% 38%, rgba(196, 42, 60, .18) 0%, rgba(158, 26, 42, .10) 34%, rgba(139, 13, 26, 0) 74%),
+    linear-gradient(158deg, #F8F3EC 0%, #F3EDE6 44%, #EFE7DE 74%, #E8DED4 100%);
+}
+body.light .fx-backdrop-veil {
+  /* no dark shade over the type: cream under ink, and only a warm edge at the foot */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 30%, rgba(196, 175, 161, .08) 68%, rgba(172, 148, 132, .16) 100%);
+}
+body.light .fx-mark { filter: drop-shadow(0 16px 30px rgba(96, 64, 50, .22)); }
+body.light .fx-mark-glow {
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, .94) 0%,
+    rgba(255, 252, 247, .80) 24%,
+    rgba(255, 250, 244, .42) 46%,
+    rgba(255, 250, 244, .10) 68%,
+    rgba(255, 250, 244, 0) 84%);
+}
+body.light .fx-title,
+body.light .fx-row-title { color: #191516; }
+body.light .fx-tag { color: #6f6560; }
+body.light .fx-hero .eyebrow { color: #8B0D1A; }
+body.light .fx-card {
+  color: #191516;
+  background: rgba(255, 255, 255, .54);
+  border-color: rgba(139, 13, 26, .16);
+  box-shadow: 0 12px 26px rgba(120, 86, 70, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+body.light .fx-card:hover { background: rgba(255, 255, 255, .76); border-color: rgba(139, 13, 26, .26); }
+body.light .fx-card-num { color: #a33540; }
+body.light .fx-trust .trust-strip {
+  color: #6f6560;
+  background: rgba(255, 255, 255, .46);
+  border-color: rgba(139, 13, 26, .12);
+}
+/* the inner pages are cream panels on the cream page, not pink ones */
+body.light .glass:not(.sidebar),
+body.light .filter-bar,
+body.light .course-card,
+body.light .institution-card,
+body.light .cert-explain,
+body.light .about-card {
+  background-image: linear-gradient(180deg, rgba(255, 253, 249, .88), rgba(250, 244, 236, .66));
+  border-color: rgba(139, 13, 26, .14);
+  box-shadow: 0 22px 50px rgba(120, 86, 70, .12), inset 0 1px 0 rgba(255, 255, 255, .92);
+}
+body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
+
+/* ================= the phone: the hero is the welcome =================
+   The cream welcome panel is gone on the phone. The hero carries the welcome
+   itself, with only the language and the theme control on it, and the Explore
+   button is a glass rectangle in the centre. Pressing it brings the home page,
+   which is where the bar and the menu live. */
+@media (max-width: 900px) {
+  body.phone-ready .welcome-screen { display: none !important; }
+
+  /* the bar is not on the welcome screen: only the two controls, floating */
+  body:not(.phone-home) .topbar {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    left: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    justify-content: flex-end;
+    z-index: 60;
+  }
+  body:not(.phone-home) .topbar #menuBtn,
+  body:not(.phone-home) .topbar .breadcrumb { display: none; }
+  /* Arabic puts the two controls on the other side, the usual mirror */
+  body[dir="rtl"]:not(.phone-home) .topbar { right: auto; left: 12px; }
+  body:not(.phone-home) .topbar .top-actions { gap: 8px; margin: 0; }
+  /* the two controls are glass, so they sit on the cream without a bar */
+  body:not(.phone-home) .topbar .pill-btn,
+  body:not(.phone-home) .topbar .icon-btn {
+    background: rgba(245, 242, 237, .16);
+    border: 1px solid rgba(245, 242, 237, .30);
+    color: #F5F2ED;
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+  }
+  body.light:not(.phone-home) .topbar .pill-btn,
+  body.light:not(.phone-home) .topbar .icon-btn {
+    background: rgba(255, 255, 255, .58);
+    border-color: rgba(25, 21, 22, .16);
+    color: #191516;
+    box-shadow: 0 10px 24px rgba(120, 86, 70, .16);
+  }
+
+  /* the four tracks belong to the home page on the phone, not to the hero */
+  .fx-fold { display: none; }
+
+  /* the button: centre of the screen, glass, no arrow */
+  .fx-actions {
+    position: absolute;
+    top: 56vh;
+    left: 50%;
+    right: auto;
+    width: max-content;
+    margin: 0;
+    transform: translateX(-50%);
+    justify-content: center;
+  }
+  /* Arabic: the centred button must stay centred, not fall back to the old gutter */
+  body[dir="rtl"] .fx-actions {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    justify-content: center;
+  }
+  .fx-cta {
+    background: rgba(245, 242, 237, .10);
+    border: 1px solid rgba(245, 242, 237, .38);
+    color: #F5F2ED;
+    padding: 14px 26px;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .10);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+  }
+  body.light .fx-cta {
+    background: rgba(255, 255, 255, .46);
+    border-color: rgba(25, 21, 22, .26);
+    color: #191516;
+    box-shadow: 0 18px 40px rgba(120, 86, 70, .18), inset 0 1px 0 rgba(255, 255, 255, .8);
+  }
+  .fx-cta b { display: none; }
+
+  /* the welcome screen has no bar, so the copy keeps the room the bar took */
+  body:not(.phone-home) .fx-copy { padding-top: calc(clamp(140px, 23vh, 250px) + 68px); }
+
+  /* the old home page, as it was on a phone: the ring buttons would crowd the
+     orb at this width, and the same four tracks sit in cards right below, so
+     the seal gets the stage on its own */
+  #page-main .ring-track { display: none; }
+  #page-main .hero-art { display: flex; height: 250px; min-height: 0; margin: 6px 0 10px; transform: none; }
+  body.main-home .ambient { display: none; }
+  #page-main .orb-seal { width: 76px; height: 76px; display: block; margin: 0 auto 6px; }
+  #page-main .orb-core { gap: 0; }
+}
+
+/* daylight drawer: light glass with ink type, the way he wants the day menu */
+@media (max-width: 900px) {
+  body.light .sidebar {
+    background-color: rgba(252, 248, 242, .74);
+    background-image: linear-gradient(180deg, rgba(255, 253, 249, .82) 0%, rgba(247, 240, 231, .86) 100%);
+    border-color: rgba(139, 13, 26, .16);
+    -webkit-backdrop-filter: blur(26px) saturate(1.1);
+    backdrop-filter: blur(26px) saturate(1.1);
+    box-shadow: 0 26px 64px rgba(120, 86, 70, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
+  }
+  body.light .sidebar .brand b,
+  body.light.fx-home .sidebar .brand b { color: #191516; }
+  body.light .sidebar .brand small { color: #6f6560; }
+  body.light .sidebar .side-label { color: #7c716d; }
+  body.light .sidebar .nav-link:not(.account-nav-link),
+  body.light.fx-home .sidebar .nav-link:not(.account-nav-link) { color: rgba(25, 21, 22, .78); }
+  body.light .sidebar .nav-link:hover,
+  body.light .sidebar .nav-link:focus-visible,
+  body.light.fx-home .sidebar .nav-link:not(.account-nav-link):hover,
+  body.light.fx-home .sidebar .nav-link:not(.account-nav-link):focus-visible { color: #8B0D1A; }
+  body.light .sidebar .nav-link.active,
+  body.light .sidebar .nav-link.active:hover,
+  body.light.fx-home .sidebar .nav-link.active:not(.account-nav-link),
+  body.light.fx-home .sidebar .nav-link.active:not(.account-nav-link):hover { color: #191516; }
+  body.light .sidebar .nav-icon { color: #a11d2e; }
+  body.light .sidebar .nav-count { color: #8B0D1A; border-color: rgba(139, 13, 26, .28); }
+  body.light .sidebar .account-nav-link {
+    color: rgba(25, 21, 22, .82);
+    border-color: rgba(139, 13, 26, .18) !important;
+  }
+  body.light .sidebar .account-nav-link .nav-icon { color: #a11d2e; }
+  body.light .sidebar .sidebar-note {
+    color: #6f6560;
+    border-top-color: rgba(139, 13, 26, .16);
+  }
+  body.light .sidebar .brand-mark .mark-ink { display: block; }
+  body.light .sidebar .brand-mark .mark-ivory { display: none; }
+}
+
+/* the seal's circle on the phone home page: dark at night with the ivory cut,
+   cream by day with the ink cut, the same swap the big seal makes */
+@media (max-width: 900px) {
+  #page-main .orb-core { width: 156px; height: 156px; }
+  #page-main .orb-seal { width: 84px; height: 84px; }
+  #page-main .orb-seal.mark-ink { display: none; }
+  body.light #page-main .orb-core {
+    background: radial-gradient(circle at 35% 25%, #FFFDFA, #F3EBE1 72%);
+    border-color: rgba(139, 13, 26, .22);
+    box-shadow: 0 0 60px rgba(139, 13, 26, .14), inset 0 0 22px rgba(255, 255, 255, .75);
+  }
+  body.light #page-main .orb-seal.mark-ink { display: block; }
+  body.light #page-main .orb-seal.mark-ivory { display: none; }
+  body.light #page-main .orb-core small { color: #8B0D1A; }
+}
