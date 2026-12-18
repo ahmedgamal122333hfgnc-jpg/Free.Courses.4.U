@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261219i">
   <link rel="stylesheet" href="css/tracks.css?v=20261219i">
   <link rel="stylesheet" href="css/home11.css?v=20261219r">
-  <link rel="stylesheet" href="css/home12.css?v=20261219e">
+  <link rel="stylesheet" href="css/home12.css?v=20261219f">
   <link rel="stylesheet" href="css/reveal.css?v=20261219i">
   <link rel="stylesheet" href="css/transitions.css?v=20261219i">
   <link rel="stylesheet" href="css/code-box.css?v=20261219i">
@@ -33,6 +33,15 @@
   <script src="js/boot.js?v=20261219i"></script>
 </head>
 <body>
+  <!-- the photograph, fixed behind the whole home page: content scrolls over it -->
+  <div class="fx-backdrop" id="fxBackdrop" aria-hidden="true">
+    <picture>
+      <source media="(max-width:900px)" srcset="assets/images/hero-night-mobile.webp">
+      <source media="(max-width:1100px)" srcset="assets/images/hero-night-1024.webp">
+      <img src="assets/images/hero-night-1440.webp" srcset="assets/images/hero-night-1440.webp 1440w, assets/images/hero-night-2560.webp 2560w" sizes="100vw" width="1440" height="720" alt="" decoding="async" fetchpriority="high">
+    </picture>
+    <span class="fx-backdrop-veil"></span>
+  </div>
   <section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
     <div class="welcome-panel">
       <div class="brand welcome-brand" aria-label="Lumaxeon">
@@ -91,11 +100,6 @@
 
       <section class="page active" id="page-home">
         <div class="fx-hero">
-          <picture class="fx-bg" aria-hidden="true">
-            <source media="(max-width:900px)" srcset="assets/images/hero-night-mobile.webp">
-            <source media="(max-width:1100px)" srcset="assets/images/hero-night-1024.webp">
-            <img src="assets/images/hero-night-1440.webp" srcset="assets/images/hero-night-1440.webp 1440w, assets/images/hero-night-2560.webp 2560w" sizes="(min-width:1600px) 1560px, 100vw" width="1440" height="720" alt="" decoding="async" fetchpriority="high">
-          </picture>
           <div class="fx-veil" aria-hidden="true"></div>
           <div class="fx-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span></div>
@@ -108,9 +112,11 @@
           </div>
         </div>
         <div class="fx-trust"><div class="trust-strip"><span>HARVARD</span><span>UNIVERSITY OF HELSINKI</span><span>C++ INSTITUTE</span><span>freeCodeCamp</span><span>CISCO</span><span>IBM</span><span>KAGGLE</span><span>NVIDIA</span></div></div>
-        <div class="fx-fold" id="homeTracksPanel">
+        <div class="fx-fold" id="homeTracksPanel" role="dialog" aria-modal="true" aria-labelledby="homeTracksTitle" aria-hidden="true">
+          <div class="fx-panel">
+          <button class="fx-close" id="closeTracks" type="button" aria-label="Close"><span aria-hidden="true">✕</span></button>
           <div class="section-heading" id="homeTracksHead">
-          <div><div class="eyebrow muted" data-i18n="theLibrary">THE LIBRARY</div><h2 data-i18n="startExplore">Start exploring</h2><p data-i18n="chooseTrack">Choose a learning track and find your next course.</p></div>
+          <div><div class="eyebrow muted" data-i18n="theLibrary">THE LIBRARY</div><h2 id="homeTracksTitle" data-i18n="startExplore">Start exploring</h2><p data-i18n="chooseTrack">Choose a learning track and find your next course.</p></div>
           <span class="section-index">01 / 04</span>
         </div>
           <div class="track-grid" id="homeTracks">
@@ -125,6 +131,7 @@
           <button class="mt-card" data-go="programming" type="button"><span class="track-icon">&lt;/&gt;</span><span class="mt-name">Programming<small>03</small></span><span class="mt-arrow">↗</span></button>
           <button class="mt-card" data-go="cybersecurity" type="button"><span class="track-icon">🛡</span><span class="mt-name">Cybersecurity<small>04</small></span><span class="mt-arrow">↗</span></button>
         </div>
+          </div>
         </div>
       </section>
 
@@ -196,7 +203,7 @@
   <script defer src="js/lessons-index.js?v=20261219i"></script>
   <script defer src="js/app.js?v=20261219c"></script>
   <script defer src="js/tracks.js"></script>
-  <script defer src="js/hero.js?v=20261219a"></script>
+  <script defer src="js/hero.js?v=20261219b"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/sdk.js?v=20261219i"></script>
   <script defer src="js/account-system.js?v=20261219i"></script>
