@@ -46,7 +46,7 @@
       lessonOf: function (n, t) { return "Lesson " + n + " of " + t; },
       progress: function (d, t) { return d + " of " + t + " watched"; },
       source: function (ch, url) {
-        return "The videos are the official uploads from the " + ch + " channel on YouTube, played here with YouTube's own player. The site does not host or download any video, so views, captions and quality still come from YouTube. Progress and notes are saved in this browser only.";
+        return "The videos are the official uploads from the " + ch + " channel on YouTube, played here with YouTube's own player. The site does not host or download any video, so views, captions and quality still come from YouTube. Progress and notes are saved on this device, and in your account when you are signed in.";
       },
       chooserTitle: "Courses you can watch right here",
       chooserSub: "These are the courses on the site whose lectures are published by the provider on YouTube. Pick one and the lessons open inside the site instead of sending you away.",
@@ -84,7 +84,7 @@
       lessonOf: function (n, t) { return "الدرس " + n + " من " + t; },
       progress: function (d, t) { return "خلصت " + d + " من " + t; },
       source: function (ch) {
-        return "الفيديوهات دي منشورة رسميًا على قناة " + ch + " على يوتيوب، وبتشتغل هنا بمشغّل يوتيوب نفسه. الموقع مش بيستضيف ولا بينزّل أي فيديو، فالمشاهدات والترجمة والجودة كلها من يوتيوب. التقدم والملاحظات محفوظين في المتصفح ده بس.";
+        return "الفيديوهات دي منشورة رسميًا على قناة " + ch + " على يوتيوب، وبتشتغل هنا بمشغّل يوتيوب نفسه. الموقع مش بيستضيف ولا بينزّل أي فيديو، فالمشاهدات والترجمة والجودة كلها من يوتيوب. التقدم والملاحظات محفوظين على الجهاز ده، وفي حسابك كمان لما تكون مسجل دخول.";
       },
       chooserTitle: "كورسات تتفرج عليها هنا",
       chooserSub: "دي الكورسات اللي فيديوهاتها منشورة رسميًا على يوتيوب. اختار واحد، والدروس هتفتح جوه الموقع بدل ما تطلع برة.",
