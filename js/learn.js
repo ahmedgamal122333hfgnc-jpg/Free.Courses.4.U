@@ -165,24 +165,38 @@
 
   function signedIn() { return !!(client && session && session.user); }
 
+  /* One lookup per page, however many times it is asked for, and the library
+     itself comes from js/sdk.js (a device that has signed in before gets it at
+     once; a first-time visitor gets it on their first tap or after a moment of
+     idle). If it never arrives the player still works: progress stays on the
+     device exactly as it did before accounts existed. */
+  var accountReadyPromise = null;
   function accountReady() {
-    if (!window.supabase || !window.supabase.createClient) return Promise.resolve(null);
-    if (!window.FCU_SUPABASE_URL || !window.FCU_SUPABASE_ANON_KEY) return Promise.resolve(null);
-    try {
-      client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
-    } catch (e) { return Promise.resolve(null); }
-    return client.auth.getSession().then(function (res) {
-      session = (res && res.data && res.data.session) || null;
-      return session;
-    }).catch(function () { return null; });
+    if (accountReadyPromise) return accountReadyPromise;
+    accountReadyPromise = (function () {
+      if (!window.FCU_SUPABASE_URL || !window.FCU_SUPABASE_ANON_KEY) return Promise.resolve(null);
+      var lib = window.FCU_sdk
+        ? window.FCU_sdk.load().catch(function () { return null; })
+        : Promise.resolve(window.supabase || null);
+      return lib.then(function (supabaseLib) {
+        if (!supabaseLib || !supabaseLib.createClient) return null;
+        try {
+          client = supabaseLib.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
+        } catch (e) { return null; }
+        return client.auth.getSession().then(function (res) {
+          session = (res && res.data && res.data.session) || null;
+          return session;
+        }).catch(function () { return null; });
+      });
+    })();
+    return accountReadyPromise;
   }
 
   function markSyncFailed() { syncFailed = true; paintSyncStatus(); }
 
-  function pushLesson(courseId, lessonId) {
-    if (!signedIn()) return Promise.resolve(false);
+  function lessonRow(courseId, lessonId) {
     var done = doneSet(courseId), notes = noteMap(courseId), quiz = quizMap(courseId);
-    var row = {
+    return {
       user_id: session.user.id,
       course_id: String(courseId),
       lesson_id: String(lessonId),
@@ -192,14 +206,30 @@
       quiz_total: quiz[lessonId] ? quiz[lessonId].total : null,
       updated_at: stampOf(courseId, lessonId) || nowIso()
     };
+  }
+
+  function pushLessonsToServer(rows) {
     return client.from("lesson_progress")
-      .upsert(row, { onConflict: "user_id,course_id,lesson_id" })
+      .upsert(rows, { onConflict: "user_id,course_id,lesson_id" })
       .then(function (res) {
         if (res && res.error) { markSyncFailed(); return false; }
         if (syncFailed) { syncFailed = false; paintSyncStatus(); }
         return true;
       })
       .catch(function () { markSyncFailed(); return false; });
+  }
+
+  function pushLesson(courseId, lessonId) {
+    if (!signedIn()) return Promise.resolve(false);
+    return pushLessonsToServer([lessonRow(courseId, lessonId)]);
+  }
+
+  /* One request for every lesson that changed, instead of one request each.
+     Coming back online after a few lessons offline used to mean a dozen
+     separate round trips; now it is one upsert. */
+  function pushLessons(pairs) {
+    if (!signedIn() || !pairs || !pairs.length) return Promise.resolve(false);
+    return pushLessonsToServer(pairs.map(function (pair) { return lessonRow(pair[0], pair[1]); }));
   }
 
   function pushCourse(courseId) {
@@ -228,13 +258,13 @@
 
   /* A course counts as finished on the profile only when every one of its
      lessons has actually been marked watched here. */
-  function pushCompletion(courseId) {
-    if (!signedIn() || !courseIsComplete(courseId)) return Promise.resolve(false);
+  function completionRow(courseId) {
+    if (!signedIn() || !courseIsComplete(courseId)) return null;
     var entry = DATA[courseId];
-    var meta = entry.meta || {};
+    var meta = (entry && entry.meta) || {};
     var numericId = parseInt(courseId, 10);
-    if (!isFinite(numericId) || !/^https?:\/\//.test(meta.url || "")) return Promise.resolve(false);
-    var row = {
+    if (!isFinite(numericId) || !/^https?:\/\//.test(meta.url || "")) return null;
+    return {
       user_id: session.user.id,
       course_id: numericId,
       course_url: meta.url,
@@ -244,13 +274,29 @@
       completed_at: nowIso(),
       updated_at: nowIso()
     };
+  }
+
+  function pushEnrollments(rows) {
     return client.from("enrollments")
-      .upsert(row, { onConflict: "user_id,course_id" })
+      .upsert(rows, { onConflict: "user_id,course_id" })
       .then(function (res) {
         if (res && res.error) { markSyncFailed(); return false; }
         return true;
       })
       .catch(function () { markSyncFailed(); return false; });
+  }
+
+  function pushCompletion(courseId) {
+    var row = completionRow(courseId);
+    if (!row) return Promise.resolve(false);
+    return pushEnrollments([row]);
+  }
+
+  /* Same idea for finished courses: one write for all of them. */
+  function pushCompletions(courseIds) {
+    var rows = (courseIds || []).map(completionRow).filter(Boolean);
+    if (!rows.length) return Promise.resolve(false);
+    return pushEnrollments(rows);
   }
 
   /* Two devices can both have worked offline. Each lesson carries the time of
@@ -286,14 +332,36 @@
     return push;
   }
 
+  /* A read that never answers would leave the player saying "syncing" for ever.
+     It gets eight seconds, then one retry. */
+  function withDeadline(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error("sync timed out")); }, ms);
+      promise.then(
+        function (value) { clearTimeout(timer); resolve(value); },
+        function (error) { clearTimeout(timer); reject(error); }
+      );
+    });
+  }
+
+  function readProgress(uid) {
+    return Promise.all([
+      client.from("lesson_progress").select("course_id,lesson_id,watched,note,quiz_score,quiz_total,updated_at").eq("user_id", uid),
+      client.from("course_state").select("course_id,last_lesson_id,updated_at").eq("user_id", uid)
+    ]);
+  }
+
+  function readProgressWithRetry(uid) {
+    return withDeadline(readProgress(uid), 8000).catch(function () {
+      return new Promise(function (done) { setTimeout(done, 700); }).then(function () { return readProgress(uid); });
+    });
+  }
+
   function syncNow() {
     if (!signedIn() || syncing) return Promise.resolve();
     syncing = true;
     var uid = session.user.id;
-    return Promise.all([
-      client.from("lesson_progress").select("course_id,lesson_id,watched,note,quiz_score,quiz_total,updated_at").eq("user_id", uid),
-      client.from("course_state").select("course_id,last_lesson_id,updated_at").eq("user_id", uid)
-    ]).then(function (out) {
+    return readProgressWithRetry(uid).then(function (out) {
       var lessons = out[0], courses = out[1];
       if (lessons.error || courses.error) { markSyncFailed(); return; }
       var toPush = mergeLessonRows(lessons.data || []);
@@ -313,8 +381,8 @@
       syncFailed = false;
       paintSyncStatus();
       refreshAfterSync();
-      toPush.forEach(function (pair) { pushLesson(pair[0], pair[1]); });
-      Object.keys(DATA).forEach(function (cid) { if (courseIsComplete(cid)) pushCompletion(cid); });
+      pushLessons(toPush);
+      pushCompletions(Object.keys(DATA).filter(courseIsComplete));
     }).catch(function () { markSyncFailed(); }).then(function () { syncing = false; });
   }
 
