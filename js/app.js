@@ -116,7 +116,12 @@ Object.assign(translations.ar,{levelAll:"كل المستويات",levelBeginner:
    lengths when the course plays inside the site. Nothing is invented: a course
    whose tags never state a level or a length is left as "not stated". */
 function courseLevel(c){const text=normalizeSearch([...c.tags,...(c.ar?c.ar.tags:[])].join(" "));if(/متقدم|advanced/.test(text))return"advanced";if(/متوسط|intermediate/.test(text))return"intermediate";if(/مبتدئ|beginner/.test(text))return"beginner";return"none"}
-function lessonMinutes(id){const d=window.FC_LESSONS&&window.FC_LESSONS[id];if(!d||!d.lessons||!d.lessons.length)return 0;let total=0;d.lessons.forEach(l=>{const parts=String(l.dur||"").split(":").map(Number);if(parts.length===3)total+=parts[0]*60+parts[1]+parts[2]/60;else if(parts.length===2)total+=parts[0]+parts[1]/60});return Math.round(total)}
+/* How long a course runs, and how many lessons it has. Both numbers live in
+   js/lessons-index.js so the catalog does not have to download the full lesson
+   list (js/lessons-data.js, about 18 KB) just to print "About 12 h". Inside the
+   player the full data is there and is used as the fallback. */
+function lessonCount(id){const idx=window.FC_LESSONS_INDEX;if(idx&&idx[id])return idx[id].n||0;const d=window.FC_LESSONS&&window.FC_LESSONS[id];return d&&d.lessons?d.lessons.length:0}
+function lessonMinutes(id){const idx=window.FC_LESSONS_INDEX;if(idx&&idx[id]&&typeof idx[id].m==="number")return idx[id].m;const d=window.FC_LESSONS&&window.FC_LESSONS[id];if(!d||!d.lessons||!d.lessons.length)return 0;let total=0;d.lessons.forEach(l=>{const parts=String(l.dur||"").split(":").map(Number);if(parts.length===3)total+=parts[0]*60+parts[1]+parts[2]/60;else if(parts.length===2)total+=parts[0]+parts[1]/60});return Math.round(total)}
 function tagMinutes(c){let best=0;c.tags.forEach(t=>{const s=String(t).toLowerCase();let mins=0;const h=s.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*(\d+(?:\.\d+)?)\s*)?\+?\s*(?:hours?|hrs?|h)\b/);if(h)mins=parseFloat(h[2]||h[1])*60;const m=s.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b/);if(m)mins+=parseFloat(m[1]);if(!mins){if(/ساعتان/.test(s))mins=120;const arh=s.match(/(\d+)\s*(ساعة|ساعات)/);if(arh)mins=Math.max(mins,parseFloat(arh[1])*60);const arm=s.match(/(\d+)\s*(دقيقة|دقائق)/);if(arm)mins=Math.max(mins,parseFloat(arm[1]))}if(mins>best)best=mins});return Math.round(best)}
 function courseMinutes(c){return lessonMinutes(c.id)||tagMinutes(c)}
 function courseLength(c){const m=courseMinutes(c);if(!m)return"none";if(m<120)return"short";if(m<=360)return"medium";return"long"}
@@ -133,9 +138,51 @@ function certStatus(c){if(c==="free")return `<span class="status free">${languag
 const searchAliasGroups=[["html","html5","markup","صفحات الويب","صفحات ويب","انشاء صفحات الويب","بناء صفحات الويب"],["css","css3","style sheets","تنسيق صفحات الويب","تنسيق المواقع","ستايل"],["javascript","java script","js","جافا سكريبت","جافاسكريبت","جافا سكربت"],["c","لغة سي","لغة c"],["c++","cpp","cplusplus","c plus plus","سي بلس بلس"],["c#","csharp","c sharp","سي شارب"],["python","بايثون"],["java","جافا"],["typescript","ts","تايب سكريبت","تايبسكريبت"],["sql","database","databases","قواعد البيانات","قواعد بيانات"],["web development","web design","frontend","front end","html","css","javascript","تطوير الويب","تطوير المواقع","تطوير تطبيقات الويب","برمجة الويب","فرونت اند","واجهات المواقع"],["cybersecurity","cyber security","cyber","information security","امن المعلومات","الامن السيبراني","امن سيبراني","الامن الالكتروني","الامن الرقمي","امن الانترنت","مقدمه في الامن السيبراني","سايبر","سيبر"],["phishing","spear phishing","التصيد","التصيد الاحتيالي","التصيد الالكتروني","تصيد احتيالي"],["ethical hacking","ethical hacker","penetration testing","vulnerability assessment","اختبار الاختراق","الاختراق الاخلاقي","اختراق اخلاقي","مخترق اخلاقي"],["privacy","data privacy","data protection","حماية البيانات","خصوصية البيانات","الخصوصية"],["online safety","digital safety","account protection","حماية الحسابات","امان الانترنت","السلامة الرقمية"],["malware","virus","viruses","البرمجيات الخبيثة","الفيروسات","برمجيات خبيثة"],["network security","network protection","حماية الشبكات","امن الشبكات"],["cloud security","امن الحوسبة السحابية","الامن السحابي"],["cryptography","encryption","التشفير","التشفير الرقمي"]];
 function normalizeSearch(value){return String(value).normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}+#]+/gu," ").trim().replace(/\s+/g," ")}
 function expandSearch(query){const normalized=normalizeSearch(query),terms=new Set(normalized?[normalized]:[]);if(!normalized)return[];const padded=` ${normalized} `,javaScriptAliases=["javascript","java script","js","جافا سكريبت","جافاسكريبت","جافا سكربت"].map(normalizeSearch),isJavaScriptQuery=javaScriptAliases.some(alias=>padded.includes(` ${alias} `));for(const group of searchAliasGroups){const aliases=group.map(normalizeSearch),isPlainJavaGroup=aliases.includes("java")||aliases.includes(normalizeSearch("جافا"));if(isPlainJavaGroup&&isJavaScriptQuery)continue;if(aliases.some(alias=>padded.includes(` ${alias} `))){aliases.forEach(alias=>terms.add(alias))}}return[...terms]}
-function showCourseSkeletons(){const grid=$("#courseGrid");grid.setAttribute("aria-busy","true");grid.innerHTML=Array.from({length:4},()=>`<article class="course-skeleton" aria-hidden="true"><div class="skeleton-meta"><span class="skeleton-block short"></span><span class="skeleton-block badge"></span></div><span class="skeleton-block title"></span><span class="skeleton-block text"></span><span class="skeleton-block text medium"></span><div class="skeleton-tags"><span class="skeleton-block tag"></span><span class="skeleton-block tag"></span><span class="skeleton-block tag"></span></div><span class="skeleton-block link"></span></article>`).join("")}
-function watchLink(c){const d=window.FC_LESSONS&&window.FC_LESSONS[c.id];if(!d||!d.lessons||!d.lessons.length)return "";const n=d.lessons.length,ar=language==="ar";const label=ar?`${n} دروس تتفرج عليها هنا`:`Watch ${n} lessons here`;const hint=ar?"بمشغّل يوتيوب، جوه الموقع":"Inside the site, YouTube player";return `<a class="course-watch" href="learn.html?course=${c.id}&lang=${language}"><span class="cw-play" aria-hidden="true">▶</span><span class="cw-text"><b>${label}</b><small>${hint}</small></span><span class="cw-arrow" aria-hidden="true">›</span></a>`}
-function renderCourses(){const track=["ai","english","programming","cybersecurity"].includes(currentPage)?currentPage:"ai",q=$("#searchInput").value,terms=expandSearch(q),prefix=terms.length===1,cert=$("#certFilter").value,lang=$("#langFilter").value;const levelEl=$("#levelFilter"),lenEl=$("#lengthFilter"),level=levelEl?levelEl.value:"all",length=lenEl?lenEl.value:"all";const list=courses.filter(c=>{const searchable=` ${normalizeSearch([c.title,c.provider,c.desc,c.official,...c.tags,...(c.aliases||[]),...(c.ar?[c.ar.title,c.ar.desc,...c.ar.tags]:[])].join(" "))} `;return c.track===track&&(!terms.length||terms.some(term=>searchable.includes(prefix&&term.length>=2?` ${term}`:` ${term} `)))&&(cert==="all"||c.cert===cert)&&(lang==="all"||c.language===lang||c.language==="both")&&(level==="all"||courseLevel(c)===level)&&(length==="all"||courseLength(c)===length)});$("#resultCount").textContent=`${list.length} ${language==="ar"?"كورسات":"COURSES"}`;const courseGrid=$("#courseGrid");courseGrid.setAttribute("aria-busy","false");courseGrid.innerHTML=list.length?list.map(c=>{const v=courseCopy(c);return `<article class="course-card" data-course-id="${c.id}"><div class="course-meta"><span class="provider">${c.provider}</span><span class="course-meta-badges">${langBadge(c)}${certStatus(c.cert)}</span></div><h3>${v.title}</h3><p>${v.desc}</p><div class="course-tags">${v.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="course-chips">${levelChip(c)}${lengthChip(c)}</div><button class="course-more" type="button" data-more="${c.id}" aria-expanded="false"><span>${language==="ar"?"تفاصيل وكورسات قريبة":"Details & related"}</span><b aria-hidden="true">+</b></button><div class="course-detail" hidden></div>${watchLink(c)}<a class="course-link" href="${c.url}" target="_blank" rel="noopener noreferrer"><span>${v.certLabel}</span><b>↗</b></a></article>`}).join(""):`<div class="empty-state">${language==="ar"?"مفيش نتائج مطابقة. جرّب تغيّر البحث أو الفلاتر.":"No matching courses. Try another search or filter."}</div>`;courseGrid.querySelectorAll("[data-more]").forEach(btn=>btn.addEventListener("click",()=>toggleCourseDetail(btn)));watch(courseGrid);courseGrid.querySelectorAll(".course-card").forEach(card=>card.classList.add("in"))}
+function showCourseSkeletons(){const grid=$("#courseGrid");gridSignature="";grid.setAttribute("aria-busy","true");grid.innerHTML=Array.from({length:4},()=>`<article class="course-skeleton" aria-hidden="true"><div class="skeleton-meta"><span class="skeleton-block short"></span><span class="skeleton-block badge"></span></div><span class="skeleton-block title"></span><span class="skeleton-block text"></span><span class="skeleton-block text medium"></span><div class="skeleton-tags"><span class="skeleton-block tag"></span><span class="skeleton-block tag"></span><span class="skeleton-block tag"></span></div><span class="skeleton-block link"></span></article>`).join("")}
+function watchLink(c){const n=lessonCount(c.id);if(!n)return "";const ar=language==="ar";const label=ar?`${n} دروس تتفرج عليها هنا`:`Watch ${n} lessons here`;const hint=ar?"بمشغّل يوتيوب، جوه الموقع":"Inside the site, YouTube player";return `<a class="course-watch" href="learn.html?course=${c.id}&lang=${language}"><span class="cw-play" aria-hidden="true">▶</span><span class="cw-text"><b>${label}</b><small>${hint}</small></span><span class="cw-arrow" aria-hidden="true">›</span></a>`}
+/* ---------- the catalog grid ----------
+   A track can hold 23 courses, and the page used to build every card - title,
+   description, tags, chips, details panel, watch link - before the first one
+   appeared. Cards are now built twelve at a time: the first twelve straight
+   away, the next twelve when the reader scrolls near the bottom. The number
+   above the grid is still the full count of matches, so nothing on screen
+   overstates or understates what the filters found. */
+const CARD_CHUNK=12;
+let gridList=[],gridPainted=0,gridSignature="",gridSentinel=null,gridWatcher=null;
+
+function courseCardHTML(c){const v=courseCopy(c);return `<article class="course-card" data-course-id="${c.id}"><div class="course-meta"><span class="provider">${c.provider}</span><span class="course-meta-badges">${langBadge(c)}${certStatus(c.cert)}</span></div><h3>${v.title}</h3><p>${v.desc}</p><div class="course-tags">${v.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="course-chips">${levelChip(c)}${lengthChip(c)}</div><button class="course-more" type="button" data-more="${c.id}" aria-expanded="false"><span>${language==="ar"?"تفاصيل وكورسات قريبة":"Details & related"}</span><b aria-hidden="true">+</b></button><div class="course-detail" hidden></div>${watchLink(c)}<a class="course-link" href="${c.url}" target="_blank" rel="noopener noreferrer"><span>${v.certLabel}</span><b>↗</b></a></article>`}
+
+function paintCardChunk(){const grid=$("#courseGrid");if(!grid)return;const slice=gridList.slice(gridPainted,gridPainted+CARD_CHUNK);if(!slice.length)return;const holder=document.createElement("div");holder.innerHTML=slice.map(courseCardHTML).join("");const cards=[...holder.children];cards.forEach((card,i)=>{card.classList.add("reveal");card.style.setProperty("--i",Math.min(i,8));grid.insertBefore(card,gridSentinel);const btn=card.querySelector("[data-more]");if(btn)btn.addEventListener("click",()=>toggleCourseDetail(btn));card.classList.add("in")});gridPainted+=cards.length;if(gridPainted>=gridList.length&&gridSentinel){if(gridWatcher)gridWatcher.disconnect();gridSentinel.remove();gridSentinel=null}}
+
+function renderCourses(){
+ if(window.performance&&performance.mark)performance.mark("fcu-catalog-start");
+ const track=["ai","english","programming","cybersecurity"].includes(currentPage)?currentPage:"ai",q=$("#searchInput").value,terms=expandSearch(q),prefix=terms.length===1,cert=$("#certFilter").value,lang=$("#langFilter").value;
+ const levelEl=$("#levelFilter"),lenEl=$("#lengthFilter"),level=levelEl?levelEl.value:"all",length=lenEl?lenEl.value:"all";
+ const list=courses.filter(c=>{const searchable=` ${normalizeSearch([c.title,c.provider,c.desc,c.official,...c.tags,...(c.aliases||[]),...(c.ar?[c.ar.title,c.ar.desc,...c.ar.tags]:[])].join(" "))} `;return c.track===track&&(!terms.length||terms.some(term=>searchable.includes(prefix&&term.length>=2?` ${term}`:` ${term} `)))&&(cert==="all"||c.cert===cert)&&(lang==="all"||c.language===lang||c.language==="both")&&(level==="all"||courseLevel(c)===level)&&(length==="all"||courseLength(c)===length)});
+ $("#resultCount").textContent=`${list.length} ${language==="ar"?"كورسات":"COURSES"}`;
+ /* The same filters asked twice in a row (a select changed back to where it
+    was) keep the grid that is already on screen instead of rebuilding it. */
+ const signature=[track,q,cert,lang,level,length].join("\u0001");
+ if(signature===gridSignature)return;
+ gridSignature=signature;
+ const courseGrid=$("#courseGrid");
+ courseGrid.setAttribute("aria-busy","false");
+ if(gridWatcher){gridWatcher.disconnect();gridWatcher=null}
+ gridList=list;gridPainted=0;
+ if(!list.length){courseGrid.innerHTML=`<div class="empty-state">${language==="ar"?"مفيش نتائج مطابقة. جرّب تغيّر البحث أو الفلاتر.":"No matching courses. Try another search or filter."}</div>`;gridSentinel=null;return}
+ courseGrid.innerHTML="";
+ gridSentinel=document.createElement("div");
+ gridSentinel.className="grid-sentinel";
+ gridSentinel.setAttribute("aria-hidden","true");
+ courseGrid.appendChild(gridSentinel);
+ paintCardChunk();
+ /* Scrolling near the end of the grid draws the next twelve. */
+ if("IntersectionObserver" in window&&gridList.length>gridPainted){
+  gridWatcher=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))paintCardChunk()},{rootMargin:"600px 0px"});
+  gridWatcher.observe(gridSentinel);
+ }
+ if(window.performance&&performance.mark){performance.mark("fcu-catalog-ready");try{performance.measure("fcu:catalog","fcu-catalog-start","fcu-catalog-ready")}catch(e){}}
+}
 function renderInstitutions(){$("#institutionGrid").innerHTML=institutions.map(i=>`<article class="institution-card"><div class="inst-mark">${i[0]}</div><h3>${i[1]}</h3><p>${i[2]}</p><a href="${i[3]}" target="_blank" rel="noopener noreferrer">${translations[language].visit}</a></article>`).join("")}
 function setLanguage(){language=language==="en"?"ar":"en";const t=translations[language];document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.dir=language==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const k=el.dataset.i18nPlaceholder;if(t[k])el.placeholder=t[k]});$("#langBtn").textContent=language==="ar"?"English":"عربي";$("#welcomeLangBtn").textContent=language==="ar"?"English":"عربي";renderInstitutions();showPage(currentPage,true)}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
@@ -151,8 +198,13 @@ $("#enterSite").addEventListener("click",()=>{
 });
 $("#menuBtn").addEventListener("click",e=>{e.stopPropagation();document.body.classList.toggle("menu-open",$("#sidebar").classList.toggle("open"))});
 document.addEventListener("click",e=>{if(document.body.classList.contains("menu-open")&&!e.target.closest("#sidebar")){$("#sidebar").classList.remove("open");document.body.classList.remove("menu-open")}});
-$("#searchInput").addEventListener("input",renderCourses);
-["certFilter","langFilter","levelFilter","lengthFilter"].forEach(id=>$("#"+id).addEventListener("change",renderCourses));
+/* Typing used to rebuild the whole grid on every keystroke. It now waits for a
+   140 ms pause, and a filter change cancels the pending search so the two can
+   never land out of order. */
+function debounce(fn,ms){let timer=0;const wrapped=function(...args){clearTimeout(timer);timer=setTimeout(()=>fn.apply(null,args),ms)};wrapped.cancel=()=>clearTimeout(timer);return wrapped}
+const searchCourses=debounce(renderCourses,140);
+$("#searchInput").addEventListener("input",searchCourses);
+["certFilter","langFilter","levelFilter","lengthFilter"].forEach(id=>$("#"+id).addEventListener("change",()=>{searchCourses.cancel();renderCourses()}));
 
 /* ===== Motion, glass spotlight and animated theme switch ===== */
 const REVEAL=".page-intro,.section-heading,.track-card,.trust-strip,.filter-bar,.results-row,.course-card,.institution-card,.cert-explain,.callout,.about-card,.contact-row";
@@ -188,3 +240,18 @@ if(cameBack){
 }else{showPage("home")}
 window.addEventListener("pagehide",savePlace);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePlace()});
+
+/* ---------- measuring it ----------
+   Open any page with ?perf at the end of the address and the browser console
+   prints how long the page and the catalog took. It costs one regular
+   expression on load and nothing at all without the parameter. */
+if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntriesByType){
+ const nav=performance.getEntriesByType("navigation")[0];
+ const fcu=performance.getEntriesByType("measure").find(m=>m.name==="fcu:catalog");
+ const paint=performance.getEntriesByType("paint").find(p=>p.name==="first-contentful-paint");
+ console.log("[FCU perf]",
+  "DOM ready "+Math.round((nav&&nav.domContentLoadedEventEnd)||0)+" ms",
+  "| load "+(nav?Math.round(nav.loadEventEnd):"?")+" ms",
+  "| first paint "+(paint?Math.round(paint.startTime):"?")+" ms",
+  "| catalog "+(fcu?Math.round(fcu.duration):"?")+" ms");
+}
