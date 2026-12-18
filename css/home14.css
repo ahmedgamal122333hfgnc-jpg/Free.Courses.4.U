@@ -56,11 +56,15 @@ body.light .fx-backdrop {
   /* daylight used to be a cream field with a red bloom on it. He wants red to
      lead, so the field itself is the red now and cream is only the highlight
      the light makes on it. */
-  background-color: #8B0D1A;
+  background-color: #5a0612;
   background-image:
-    radial-gradient(70% 56% at 76% 26%, rgba(235, 118, 130, .52) 0%, rgba(203, 66, 82, .40) 24%, rgba(150, 20, 36, .26) 54%, rgba(139, 13, 26, 0) 84%),
-    radial-gradient(92% 72% at 8% 94%, rgba(58, 3, 10, .50) 0%, rgba(139, 13, 26, 0) 64%),
-    linear-gradient(158deg, #a0142a 0%, #8B0D1A 48%, #6d0815 100%);
+    /* the field falls away from the light: deep at the edges and along the foot */
+    radial-gradient(122% 104% at 54% 44%, rgba(40, 2, 8, 0) 38%, rgba(52, 3, 10, .26) 64%, rgba(40, 2, 7, .54) 86%, rgba(28, 1, 5, .70) 100%),
+    /* the light that falls, centred on the seal so the cream glow sits inside it */
+    radial-gradient(64% 54% at 73% 40%, rgba(233, 116, 130, .56) 0%, rgba(200, 64, 80, .40) 26%, rgba(158, 26, 42, .22) 52%, rgba(139, 13, 26, 0) 78%),
+    radial-gradient(28% 24% at 73% 40%, rgba(246, 158, 168, .30) 0%, rgba(214, 84, 100, .15) 48%, rgba(160, 25, 42, 0) 82%),
+    /* and the diagonal depth: lifted at the shoulder, deepest at the foot */
+    linear-gradient(158deg, #a3172d 0%, #8B0D1A 38%, #6b0816 68%, #47050f 100%);
 }
 body.fx-home .fx-backdrop { opacity: 1; }
 /* the old red ambience would tint the photograph: it is the backdrop now */
