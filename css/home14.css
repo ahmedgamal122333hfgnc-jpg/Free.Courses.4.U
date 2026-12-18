@@ -92,6 +92,17 @@ body.light .fx-trust .trust-strip { color: #b9aeab; }
 body.light .fx-card { background: rgba(15, 13, 15, .58); border-color: rgba(245, 242, 237, .18); }
 body.light .fx-trust .trust-strip { background: rgba(10, 9, 11, .42); border-color: rgba(245, 242, 237, .10); }
 
+/* ---------- the home bar over the photograph ----------
+   The home page's bar always sits on a photo, and the light theme otherwise
+   turns its text to dark ink, which vanishes against the night sky. Only the
+   bar's own text is kept light here; the icon buttons keep their white pills,
+   and every other page's bar is untouched. */
+@media (max-width: 900px) {
+  body.light.fx-home .topbar .breadcrumb span { color: #e9e3de; }
+  body.light.fx-home .topbar .breadcrumb b { color: #b9aeab; }
+  body.light.fx-home .topbar .breadcrumb strong { color: #e15b69; }
+}
+
 /* ---------- the hero: type on the photograph, the four tracks along its foot ---------- */
 .fx-hero {
   position: relative;
