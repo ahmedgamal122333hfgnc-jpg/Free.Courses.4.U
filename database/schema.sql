@@ -155,3 +155,42 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+-- Lesson progress and notes from the in-site player (js/learn.js).
+-- One row per lesson a signed-in visitor has touched; the browser keeps its own
+-- copy too, so the player still works signed out or offline.
+create table if not exists public.lesson_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  course_id text not null,
+  lesson_id text not null,
+  watched boolean not null default false,
+  note text,
+  quiz_score integer,
+  quiz_total integer,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, course_id, lesson_id)
+);
+
+-- The lesson the visitor was last on, so "continue" follows them across devices.
+create table if not exists public.course_state (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  course_id text not null,
+  last_lesson_id text,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, course_id)
+);
+
+alter table public.lesson_progress enable row level security;
+alter table public.course_state enable row level security;
+
+drop policy if exists "lesson progress own all" on public.lesson_progress;
+create policy "lesson progress own all" on public.lesson_progress
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "course state own all" on public.course_state;
+create policy "course state own all" on public.course_state
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.lesson_progress, public.course_state to authenticated;
+
+create index if not exists lesson_progress_user_idx on public.lesson_progress(user_id, course_id);
