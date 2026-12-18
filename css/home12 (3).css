@@ -1,0 +1,184 @@
+/* ===== Home hero v3 — the night landscape =====
+   Ahmed's photograph, rotated to landscape, becomes the whole top of the home
+   page: poppy field as the ground, moon and bare tree on the right, dark sky
+   upper-left. The type is live HTML on top of it, so the name can change in
+   seconds. Nothing else on the site moves. */
+
+@font-face {
+  font-family: 'FC Display';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../assets/fonts/fc-display.woff2') format('woff2');
+}
+
+#page-home { padding: 0; }
+
+/* the brand is one word: the red tail sits tight against the white head,
+   with no letter-space gap at the join */
+.brand b i { letter-spacing: 0; margin-left: -.12em; }
+
+/* the approved mark replaces the drawn placeholder: same box, same place,
+   the artwork simply fills it */
+.brand .brand-mark:has(.brand-img) { background: none; border-color: transparent; box-shadow: none; }
+.brand-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.fx-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 12px 24px 0;
+  border-radius: 26px;
+  aspect-ratio: 2.02 / 1;
+  min-height: 580px;
+  max-height: 800px;
+  background: #07070a;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .42);
+}
+
+/* the blurred placeholder: a 40px copy of the photo, painted before the file
+   arrives, so the hero is never a flat black box */
+.fx-hero::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: 0;
+  background-image: url("data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABQBgCdASooABQAPulcqE4pJKOiMBVdUSAdCWUAzJQum/waz+eeJko5G0fDdKCTvX2YqRn2VgFHb+rrlAD+9q5b6ZtzwDe01FBKyOzSput/h5mH59ts7r3XDMXKzQ0b9+KsXaEy/CGuAsVqy6uhSyi9exi0pVl2s7pa3nkfnRJ/LxmIAYp58rMeBz9+RojjQrTetdjcHyAAAA==");
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px);
+  transform: scale(1.06);
+}
+
+.fx-bg { position: absolute; inset: 0; z-index: 1; display: block; }
+.fx-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; }
+
+/* a quiet field for the type: the sky is knocked back on the left, and only a
+   whisper of shade is left over the moon so it still reads as the focal point */
+.fx-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(96deg, rgba(7, 7, 10, .93) 0%, rgba(7, 7, 10, .86) 24%, rgba(7, 7, 10, .58) 45%, rgba(7, 7, 10, .16) 62%, rgba(7, 7, 10, 0) 74%),
+    linear-gradient(180deg, rgba(7, 7, 10, .58) 0%, rgba(7, 7, 10, .08) 26%, rgba(7, 7, 10, 0) 62%);
+}
+
+.fx-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 70%;
+  margin-bottom: 6%;
+  padding-left: clamp(28px, 4.4vw, 66px);
+}
+
+.fx-hero .eyebrow { color: #e8848f; }
+body.light .fx-hero .eyebrow { color: #e8848f; }
+
+.fx-title {
+  font-family: 'FC Display', "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(50px, 10.5vw, 168px);
+  line-height: .92;
+  letter-spacing: .004em;
+  margin: 20px 0 0;
+  color: #F5F2ED;
+  text-wrap: balance;
+}
+.fx-name-alt { color: #e15b69; }
+
+.fx-tag {
+  margin: 20px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: #cbbfbd;
+}
+
+.fx-actions { margin-top: 30px; display: flex; align-items: center; gap: 16px; }
+
+.fx-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #14100f;
+  background: #F5F2ED;
+  padding: 9px 9px 9px 24px;
+  border-radius: 999px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  transition: transform .25s, box-shadow .25s, background .25s;
+}
+.fx-cta b {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #8B0D1A; color: #fff;
+  font-size: 15px; line-height: 1;
+  transition: transform .3s, background .3s;
+}
+.fx-cta:hover { transform: translateY(-2px); box-shadow: 0 24px 54px rgba(0, 0, 0, .55); background: #fff; }
+.fx-cta:hover b { transform: rotate(45deg); background: #bb2638; }
+.fx-cta:active { transform: scale(.97); }
+.fx-cta:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 4px; }
+
+.fx-trust { margin: 22px 2% 0; }
+.fx-trust .trust-strip { padding: 0; }
+
+/* ---------- the four tracks, folded away until the button is pressed ---------- */
+.fx-fold { padding: 26px 0 44px; scroll-margin-top: 96px; }
+html.fx-js .fx-fold:not(.is-open) { display: none; }
+.fx-fold.is-open { animation: fxFoldIn .5s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes fxFoldIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- phone: the photo lives inside the hero and nowhere else ---------- */
+@media (max-width: 900px) {
+  .fx-hero {
+    margin: 10px 12px 0;
+    border-radius: 20px;
+    aspect-ratio: auto;
+    height: clamp(470px, 74svh, 620px);
+    max-height: none;
+    align-items: flex-end;
+  }
+  .fx-copy { max-width: 100%; margin: 0; padding: 0 22px 34px; }
+  .fx-title { font-size: clamp(34px, 10.4vw, 56px); margin-top: 16px; }
+  .fx-tag { margin-top: 14px; font-size: 10px; letter-spacing: .28em; }
+  .fx-actions { margin-top: 22px; }
+  .fx-veil {
+    background:
+      linear-gradient(0deg, rgba(7, 7, 10, .97) 0%, rgba(7, 7, 10, .9) 22%, rgba(7, 7, 10, .5) 46%, rgba(7, 7, 10, .08) 66%, rgba(7, 7, 10, 0) 100%);
+  }
+  .fx-bg img { object-position: 44% 45%; }
+  .fx-trust { margin-top: 18px; }
+  .fx-fold { padding: 18px 0 36px; scroll-margin-top: 80px; }
+}
+
+/* ---------- right-to-left: mirror the photograph and the type together ---------- */
+body[dir=rtl] .fx-bg img { transform: scaleX(-1); }
+body[dir=rtl] .fx-veil { transform: scaleX(-1); }
+body[dir=rtl] .fx-copy {
+  margin-left: auto;
+  padding-left: 0;
+  padding-right: clamp(28px, 4.4vw, 66px);
+  text-align: right;
+}
+body[dir=rtl] .fx-tag { letter-spacing: .2em; }
+body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display", sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-fold.is-open { animation: none; }
+  .fx-cta, .fx-cta b { transition: none; }
+}
