@@ -18,6 +18,11 @@
    with no letter-space gap at the join */
 .brand b i { letter-spacing: 0; margin-left: -.12em; }
 
+/* the approved mark replaces the drawn placeholder: same box, same place,
+   the artwork simply fills it */
+.brand .brand-mark { background: none; border-color: transparent; box-shadow: none; }
+.brand-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
 .fx-hero {
   position: relative;
   overflow: hidden;
