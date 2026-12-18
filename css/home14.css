@@ -550,15 +550,17 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
   .fx-copy { text-align: center; padding: clamp(140px, 23vh, 250px) 20px 0; }
   /* the button hangs in the air below the name instead of pushing the block
      down: it is placed against the hero itself, so the drop is the same on
-     every phone and the page still fits one screen */
+     every phone and the page still fits one screen. It sits on the page's
+     right gutter, in the lower empty box he marked on the phone screenshot. */
   .fx-actions {
     position: absolute;
     top: 56vh;
-    left: 50%;
+    right: 20px;
+    left: auto;
     width: max-content;
     margin: 0;
-    transform: translateX(-50%);
-    justify-content: center;
+    transform: none;
+    justify-content: flex-end;
   }
   .fx-cta { white-space: nowrap; }
   /* with the tracks open the row starts under the button instead of behind it */
@@ -836,7 +838,9 @@ body.light .topbar .breadcrumb span { color: #4b3b3d; }
   body.light.fx-home .topbar .icon-btn { color: #fdf4ef; background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .28); }
   /* Arabic keeps the same centred phone layout, over the mirrored copy rule */
   body[dir="rtl"] .fx-copy { text-align: center; margin-left: 0; padding-left: 20px; padding-right: 20px; }
-  body[dir="rtl"] .fx-actions { justify-content: center; }
+  /* in Arabic the button mirrors to the left gutter, the standard mirror of
+     the right-hand placement in the Latin page */
+  body[dir="rtl"] .fx-actions { justify-content: flex-start; right: auto; left: 20px; }
   /* the mark is centred on the phone, so the right-to-left placement that
      belongs to the wide layout would push it half off the screen */
   body[dir="rtl"] .fx-mark,
