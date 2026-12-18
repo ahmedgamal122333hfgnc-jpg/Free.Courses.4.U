@@ -27,7 +27,7 @@ body.fx-home .footer { display: none; }
 
 /* the brand is one word: the red tail sits tight against the white head,
    with no letter-space gap at the join */
-.brand b i { letter-spacing: 0; margin-left: -.19em; }
+.brand b i { letter-spacing: 0; margin-left: 0; }
 
 /* the approved mark replaces the drawn placeholder: same box, same place,
    the artwork simply fills it */
@@ -135,10 +135,18 @@ body.light.fx-home .topbar {
 }
 body.light.fx-home .sidebar .brand b { color: #191516; }
 body.light.fx-home .sidebar .brand b i { color: #a11d2e; }
-/* the monogram follows the bar it sits in */
+/* the monogram follows the ground it actually sits on.
+   The home bar turns pale by day, so the ink cut belongs there and nowhere
+   else: every other page keeps its smoked bar in daylight, and an ink mark
+   on that bar disappears. */
 .brand-mark .mark-ink { display: none; }
-body.light .brand-mark .mark-ink { display: block; }
-body.light .brand-mark .mark-ivory { display: none; }
+body.light.fx-home .brand-mark .mark-ink { display: block; }
+body.light.fx-home .brand-mark .mark-ivory { display: none; }
+/* the welcome panel is its own ground: it turns white by day on any page, so
+   its mark flips with the theme, not with the page. */
+.welcome-brand .brand-mark .mark-ink { display: none; }
+body.light .welcome-brand .brand-mark .mark-ink { display: block; }
+body.light .welcome-brand .brand-mark .mark-ivory { display: none; }
 
 /* ---------- the hero: type on the photograph, the four tracks along its foot ---------- */
 .fx-hero {
@@ -159,6 +167,10 @@ body.light .brand-mark .mark-ivory { display: none; }
 /* no scrim over the photograph: the type sits on the clean image */
 .fx-veil { display: none; }
 
+/* Arabic runs the other way: the copy moves to the right, so the mark takes
+   the left side there instead of sitting underneath the name. */
+body[dir="rtl"] .fx-mark { right: auto; left: clamp(18px, 5vw, 90px); }
+
 .fx-copy {
   position: relative;
   z-index: 1;
@@ -169,7 +181,9 @@ body.light .brand-mark .mark-ivory { display: none; }
 }
 
 .fx-hero .eyebrow { color: #e8848f; }
-body.light .fx-hero .eyebrow { color: #e8848f; }
+/* by day the pale red eyebrow washed out on the cream ground, so it keeps the
+   same red family at a weight that reads */
+body.light .fx-hero .eyebrow { color: #b8253a; }
 
 .fx-title {
   font-family: 'FC Display', "DM Sans", sans-serif;
@@ -376,7 +390,8 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
 }
 
 /* ---------- right-to-left: mirror the photograph and the type together ---------- */
-body[dir=rtl] .fx-backdrop img { transform: scaleX(-1); }
+/* mirroring was for the photograph; the monogram keeps its own placement */
+body[dir=rtl] .fx-backdrop img:not(.fx-mark) { transform: scaleX(-1); }
 body[dir=rtl] .fx-backdrop-veil { transform: scaleX(-1); }
 body[dir=rtl] .fx-veil { transform: scaleX(-1); }
 body[dir=rtl] .fx-copy {

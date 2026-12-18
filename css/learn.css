@@ -8,6 +8,12 @@
 .learn-brand-text b{display:block;font-size:12.5px;letter-spacing:.09em;white-space:nowrap}
 .learn-brand-text b i{color:#d64b5b;font-style:normal}
 .learn-brand-text small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;margin-top:4px}
+/* his monogram in the player header: no red tile, ivory on the dark panel and
+   ink on the pale one, the same rule the home bar follows. */
+.learn-brand .brand-mark{width:38px;height:38px;background:none;border-color:transparent;box-shadow:none}
+.learn-brand .brand-mark .mark-ink{display:none}
+body.light .learn-brand .brand-mark .mark-ink{display:block}
+body.light .learn-brand .brand-mark .mark-ivory{display:none}
 .learn-top-actions{display:flex;align-items:center;gap:8px}
 .learn-top .pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 /* The three controls in the lesson toolbar are one size: equal squares. */
