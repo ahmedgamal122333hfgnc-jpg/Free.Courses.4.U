@@ -58,19 +58,27 @@
 .course-card .account-button.primary:hover{box-shadow:0 10px 26px rgba(139,13,26,.34)}
 .course-card .account-button.primary.enrolled{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);box-shadow:none}
 /* The card's three actions sit on fixed grid tracks: two equal buttons, then
-   Save across the card. Save is the same size in the same place whatever its
-   label says, so tapping it cannot widen it, wrap it onto its own line or
-   push it past the card edge - only its colour moves, and it cross-fades. */
+   Save across the card. Save's box comes from this stylesheet only, never from
+   its label: full width, a fixed minimum height, and both labels ("Save" and
+   "Saved") present in the button from the start, stacked in one grid cell so
+   the wider one sets the size. Toggling a save fades one label out and the
+   other in and never removes text, so no frame - not the press, not the swap -
+   can render a smaller or clipped box. */
 .course-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .course-actions .account-button{min-width:0;justify-content:center;text-align:center;white-space:nowrap}
-.course-actions .account-favorite-btn{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:0;position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;line-height:1;background:transparent;color:var(--text);transition:color .34s ease,border-color .34s ease,box-shadow .34s ease}
-.course-actions .account-favorite-btn:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,#8B0D1A,#b32234);opacity:0;transition:opacity .34s ease;z-index:-1}
+.course-actions .account-favorite-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:37px;box-sizing:border-box;margin:0;padding:10px 13px;position:relative;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);font-size:12px;font-weight:700;line-height:1;text-align:center;transition:color .34s ease,border-color .34s ease,box-shadow .34s ease}
+.course-actions .account-favorite-btn:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,#8B0D1A,#b32234);opacity:0;transition:opacity .34s ease;z-index:0}
+.course-actions .account-favorite-btn>.fc-heart,.course-actions .account-favorite-btn>.fc-label{position:relative;z-index:1;display:inline-grid;place-items:center}
+.course-actions .account-favorite-btn>.fc-heart>*,.course-actions .account-favorite-btn>.fc-label>*{grid-area:1/1;transition:opacity .28s ease,visibility 0s linear .28s}
+.course-actions .account-favorite-btn>.fc-heart>.fc-on,.course-actions .account-favorite-btn>.fc-label>.fc-on{opacity:0;visibility:hidden}
+.course-actions .account-favorite-btn.saved>.fc-heart>.fc-off,.course-actions .account-favorite-btn.saved>.fc-label>.fc-off{opacity:0;visibility:hidden}
+.course-actions .account-favorite-btn.saved>.fc-heart>.fc-on,.course-actions .account-favorite-btn.saved>.fc-label>.fc-on{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
 .course-actions .account-favorite-btn:hover{border-color:rgba(200,60,77,.5)}
-.course-actions .account-favorite-btn .fc-heart{font-size:15px;line-height:1;display:inline-block;color:#c96a76;transition:color .34s ease}
+.course-actions .account-favorite-btn .fc-heart{font-size:15px;line-height:1;color:#c96a76;transition:color .34s ease}
 .course-actions .account-favorite-btn.saved{border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(139,13,26,.24)}
 .course-actions .account-favorite-btn.saved:before{opacity:1}
 .course-actions .account-favorite-btn.saved .fc-heart{color:#fff}
-.course-actions .account-favorite-btn.pulse .fc-heart{animation:heartPulse .52s cubic-bezier(.2,.7,.2,1)}
+.course-actions .account-favorite-btn.fc-heart-pop .fc-heart{animation:heartPulse .52s cubic-bezier(.2,.7,.2,1)}
 @keyframes heartPulse{0%{transform:scale(1)}32%{transform:scale(1.6)}62%{transform:scale(.9)}100%{transform:scale(1)}}
 
 /* cards and track tiles never wait for scroll */
@@ -93,9 +101,9 @@ body[dir=rtl] .ring-track,body[dir=rtl] .mt-card{text-align:right}
 /* ---------- reduced motion ---------- */
 @media(prefers-reduced-motion:reduce){
   .ring-orbit-a,.ring-orbit-b{animation:none!important}
-  .ring-track,.ring-track .arrow-circle,.mt-card,.course-actions .account-favorite-btn,.course-actions .account-favorite-btn:before,.course-actions .account-favorite-btn .fc-heart{transition:none!important}
+  .ring-track,.ring-track .arrow-circle,.mt-card,.course-actions .account-favorite-btn,.course-actions .account-favorite-btn:before,.course-actions .account-favorite-btn .fc-heart,.course-actions .account-favorite-btn>.fc-heart>*,.course-actions .account-favorite-btn>.fc-label>*{transition:none!important}
   .ring-track:hover,.ring-track:focus-visible{transform:none}
-  .course-actions .account-favorite-btn.pulse .fc-heart{animation:none!important}
+  .course-actions .account-favorite-btn.fc-heart-pop .fc-heart{animation:none!important}
 }
 
 /* ============================================================
