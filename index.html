@@ -7,8 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0B0B0B">
   <meta name="description" content="Discover free AI, English, programming, and cybersecurity courses from trusted learning institutions.">
-  <link rel="icon" type="image/svg+xml" href="assets/images/mark-red.svg">
-  <link rel="icon" type="image/png" sizes="512x512" href="assets/images/icon-512-new.png">
+  <link rel="icon" href="assets/images/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/app-icon-192.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lumaxeon">
   <meta property="og:title" content="Lumaxeon — Learn More. Pay Nothing.">
@@ -22,8 +23,8 @@
   <link rel="stylesheet" href="css/tracks.css?v=20261219i">
   <link rel="stylesheet" href="css/home11.css?v=20261219r">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fc-display.woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/images/hero-moon-960.webp" imagesrcset="assets/images/hero-moon-960.webp 960w, assets/images/hero-moon.webp 2160w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="css/home14.css?v=20261218j">
+  <link rel="preload" as="image" href="assets/images/monogram/monogram.svg" fetchpriority="high">
+  <link rel="stylesheet" href="css/home14.css?v=20261218k">
   <link rel="stylesheet" href="css/reveal.css?v=20261219i">
   <link rel="stylesheet" href="css/transitions.css?v=20261219i">
   <link rel="stylesheet" href="css/code-box.css?v=20261219i">
@@ -31,24 +32,22 @@
   <link rel="stylesheet" href="css/account-card.css?v=20261219i">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="application-name" content="Lumaxeon">
-  <link rel="apple-touch-icon" href="assets/images/apple-touch-180-v2.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon-180.png">
   <script src="js/boot.js?v=20261219i"></script>
 </head>
 <body>
-  <!-- the photograph, fixed behind the whole home page: content scrolls over it -->
+  <!-- the ground, fixed behind the whole home page: a blood-red field bleeding
+       into black (or into cream in daylight), with his own monogram standing
+       where the tree and the moon used to be -->
   <div class="fx-backdrop" id="fxBackdrop" aria-hidden="true">
-    <picture class="fx-photo fx-photo-night">
-      <img src="assets/images/hero-moon-960.webp" srcset="assets/images/hero-moon-960.webp 960w, assets/images/hero-moon.webp 2160w" sizes="100vw" width="2160" height="1080" alt="" decoding="async" fetchpriority="high">
-    </picture>
-    <picture class="fx-photo fx-photo-day">
-      <img src="assets/images/hero-dawn-960.webp" srcset="assets/images/hero-dawn-960.webp 960w, assets/images/hero-dawn.webp 1774w" sizes="100vw" width="1774" height="887" alt="" decoding="async" loading="lazy">
-    </picture>
+    <img class="fx-mark mark-ivory" src="assets/images/monogram/monogram.svg" width="1024" height="1024" alt="" decoding="async" fetchpriority="high">
+    <img class="fx-mark mark-ink" src="assets/images/monogram/monogram-ink.svg" width="1024" height="1024" alt="" decoding="async">
     <span class="fx-backdrop-veil"></span>
   </div>
   <section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
     <div class="welcome-panel">
       <div class="brand welcome-brand" aria-label="Lumaxeon">
-        <span class="brand-mark"><img class="brand-img" src="assets/images/mark-glossy.svg" alt="" width="38" height="38" decoding="async"></span>
+        <span class="brand-mark"><img class="brand-img mark-ivory" src="assets/images/monogram/monogram-bar.svg" alt="" width="38" height="38" decoding="async"></span>
         <span><b>Luma<i>xeon</i></b><small>LEARN MORE. PAY NOTHING.</small></span>
       </div>
       <div class="welcome-copy">
@@ -66,7 +65,7 @@
   <div class="app-shell" id="siteContent" inert>
     <aside class="sidebar glass" id="sidebar">
       <a class="brand" href="#" data-page="home">
-        <span class="brand-mark"><img class="brand-img" src="assets/images/mark-red.svg" alt="" width="38" height="38" decoding="async"></span>
+        <span class="brand-mark"><img class="brand-img mark-ivory" src="assets/images/monogram/monogram-bar.svg" alt="" width="38" height="38" decoding="async"><img class="brand-img mark-ink" src="assets/images/monogram/monogram-bar-ink.svg" alt="" width="38" height="38" decoding="async"></span>
         <span><b>Luma<i>xeon</i></b><small>LEARN MORE. PAY NOTHING.</small></span>
       </a>
       <div class="side-label" data-i18n="workspace">WORKSPACE</div>
