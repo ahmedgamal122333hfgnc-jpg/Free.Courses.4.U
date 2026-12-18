@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261219i">
   <link rel="stylesheet" href="css/tracks.css?v=20261219i">
   <link rel="stylesheet" href="css/home11.css?v=20261219r">
+  <link rel="preload" as="image" href="assets/images/hero-moon-960.webp" imagesrcset="assets/images/hero-moon-960.webp 960w, assets/images/hero-moon.webp 2160w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="css/home14.css?v=20261218f">
   <link rel="stylesheet" href="css/reveal.css?v=20261219i">
   <link rel="stylesheet" href="css/transitions.css?v=20261219i">
@@ -36,10 +37,10 @@
   <!-- the photograph, fixed behind the whole home page: content scrolls over it -->
   <div class="fx-backdrop" id="fxBackdrop" aria-hidden="true">
     <picture class="fx-photo fx-photo-night">
-      <img src="assets/images/hero-moon.webp" width="2160" height="1080" alt="" decoding="async" fetchpriority="high">
+      <img src="assets/images/hero-moon-960.webp" srcset="assets/images/hero-moon-960.webp 960w, assets/images/hero-moon.webp 2160w" sizes="100vw" width="2160" height="1080" alt="" decoding="async" fetchpriority="high">
     </picture>
     <picture class="fx-photo fx-photo-day">
-      <img src="assets/images/hero-dawn.webp" width="1774" height="887" alt="" decoding="async" loading="lazy">
+      <img src="assets/images/hero-dawn-960.webp" srcset="assets/images/hero-dawn-960.webp 960w, assets/images/hero-dawn.webp 1774w" sizes="100vw" width="1774" height="887" alt="" decoding="async" loading="lazy">
     </picture>
     <span class="fx-backdrop-veil"></span>
   </div>
@@ -192,7 +193,7 @@
   <script defer src="js/lessons-index.js?v=20261219i"></script>
   <script defer src="js/app.js?v=20261219c"></script>
   <script defer src="js/tracks.js"></script>
-  <script defer src="js/hero.js?v=20261219d"></script>
+  <script defer src="js/hero.js?v=20261218g"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/sdk.js?v=20261219i"></script>
   <script defer src="js/account-system.js?v=20261219i"></script>
