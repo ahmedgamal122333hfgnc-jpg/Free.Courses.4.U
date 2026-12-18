@@ -814,4 +814,10 @@ body.light .topbar .breadcrumb span { color: #4b3b3d; }
   /* Arabic keeps the same centred phone layout, over the mirrored copy rule */
   body[dir="rtl"] .fx-copy { text-align: center; margin-left: 0; padding-left: 20px; padding-right: 20px; }
   body[dir="rtl"] .fx-actions { justify-content: center; }
+  /* the mark is centred on the phone, so the right-to-left placement that
+     belongs to the wide layout would push it half off the screen */
+  body[dir="rtl"] .fx-mark,
+  body[dir="rtl"] .fx-mark-glow { right: auto; left: 50%; }
+  body[dir="rtl"] .fx-mark { transform: translate(-50%, -50%); }
+  body[dir="rtl"] .fx-mark-glow { transform: translate(-50%, -50%) scale(1.75); }
 }
