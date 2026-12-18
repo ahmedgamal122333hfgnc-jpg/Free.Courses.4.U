@@ -53,11 +53,14 @@ body.fx-home .footer { display: none; }
 }
 /* daylight: the same red, thinning into cream */
 body.light .fx-backdrop {
-  background-color: #eeeae5;
+  /* daylight used to be a cream field with a red bloom on it. He wants red to
+     lead, so the field itself is the red now and cream is only the highlight
+     the light makes on it. */
+  background-color: #8B0D1A;
   background-image:
-    radial-gradient(84% 64% at 74% 30%, rgba(163, 16, 34, .80) 0%, rgba(183, 44, 57, .64) 26%, rgba(205, 126, 122, .48) 56%, rgba(238, 234, 229, 0) 84%),
-    radial-gradient(94% 74% at 6% 92%, rgba(185, 52, 64, .30) 0%, rgba(238, 234, 229, 0) 62%),
-    linear-gradient(158deg, #f4ebe4 0%, #efe4dc 52%, #e6d4c8 100%);
+    radial-gradient(70% 56% at 76% 26%, rgba(235, 118, 130, .52) 0%, rgba(203, 66, 82, .40) 24%, rgba(150, 20, 36, .26) 54%, rgba(139, 13, 26, 0) 84%),
+    radial-gradient(92% 72% at 8% 94%, rgba(58, 3, 10, .50) 0%, rgba(139, 13, 26, 0) 64%),
+    linear-gradient(158deg, #a0142a 0%, #8B0D1A 48%, #6d0815 100%);
 }
 body.fx-home .fx-backdrop { opacity: 1; }
 /* the old red ambience would tint the photograph: it is the backdrop now */
@@ -78,8 +81,10 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
 }
 body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
 .fx-mark.mark-ink { display: none; }
-body.light .fx-mark.mark-ink { display: block; }
-body.light .fx-mark.mark-ivory { display: none; }
+/* daylight is a red field now, so the hero seal stays cream like the name on
+   it. The bar and the About page keep the ink mark: their ground is still pale. */
+body.light .fx-mark.mark-ink { display: none; }
+body.light .fx-mark.mark-ivory { display: block; }
 
 /* ---------- the light that crosses his monogram ----------
    A band of light clipped to the drawing itself, so it runs inside the strokes
@@ -165,30 +170,32 @@ body[dir="rtl"] .fx-mark-shine::after { animation-direction: reverse; }
     linear-gradient(180deg, rgba(11, 11, 11, .30) 0%, rgba(11, 11, 11, 0) 26%, rgba(11, 11, 11, .12) 62%, rgba(11, 11, 11, .38) 100%);
 }
 body.light .fx-backdrop-veil {
+  /* the daylight ground is red now, so the shade under the type is red-black
+     rather than the cream that used to sit under dark ink */
   background:
-    linear-gradient(96deg, rgba(238, 234, 229, .34) 0%, rgba(238, 234, 229, .14) 34%, rgba(238, 234, 229, 0) 64%),
-    linear-gradient(180deg, rgba(238, 234, 229, .14) 0%, rgba(238, 234, 229, 0) 34%, rgba(238, 234, 229, .24) 100%);
+    linear-gradient(96deg, rgba(46, 2, 8, .54) 0%, rgba(46, 2, 8, .32) 32%, rgba(46, 2, 8, .07) 60%, rgba(46, 2, 8, 0) 78%),
+    linear-gradient(180deg, rgba(46, 2, 8, .26) 0%, rgba(46, 2, 8, 0) 28%, rgba(46, 2, 8, .10) 62%, rgba(46, 2, 8, .34) 100%);
 }
 
 /* ---------- which theme wears what ----------
    The ground is a gradient now, so the light theme can go back to its own ink:
    dark type on cream, with the glass panels frosted white instead of smoked. */
 body.light .fx-title,
-body.light .fx-row-title { color: #141011; }
-body.light .fx-tag { color: #554b48; }
+body.light .fx-row-title { color: #FCF4ED; }
+body.light .fx-tag { color: #f1d7d6; }
 body.light .fx-hero .eyebrow { color: #b8303f; }
 body.light .fx-card {
-  color: #191516;
-  background: rgba(255, 255, 255, .52);
-  border-color: rgba(30, 20, 20, .14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+  color: #23191a;
+  background: rgba(252, 246, 242, .60);
+  border-color: rgba(255, 255, 255, .46);
+  box-shadow: 0 12px 26px rgba(60, 4, 12, .16), inset 0 1px 0 rgba(255, 255, 255, .8);
 }
-body.light .fx-card-num { color: #7c716d; }
-body.light .fx-card:hover { background: rgba(255, 255, 255, .78); border-color: rgba(139, 13, 26, .34); }
+body.light .fx-card-num { color: #9c3a45; }
+body.light .fx-card:hover { background: rgba(255, 251, 248, .74); border-color: rgba(255, 255, 255, .72); }
 body.light .fx-trust .trust-strip {
-  color: #5c5350;
-  background: rgba(255, 255, 255, .48);
-  border-color: rgba(30, 20, 20, .10);
+  color: #4d2a2d;
+  background: rgba(252, 246, 242, .52);
+  border-color: rgba(255, 255, 255, .38);
 }
 
 /* ---------- the home bar is glass over the ground ----------
@@ -262,7 +269,7 @@ body[dir="rtl"] .fx-mark { right: auto; left: clamp(18px, 5vw, 90px); }
 .fx-hero .eyebrow { color: #e8848f; }
 /* by day the pale red eyebrow washed out on the cream ground, so it keeps the
    same red family at a weight that reads */
-body.light .fx-hero .eyebrow { color: #b8253a; }
+body.light .fx-hero .eyebrow { color: #ffd3d8; }
 
 .fx-title {
   /* engraved Roman capitals, the same voice as the seal */
@@ -470,13 +477,9 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
                 rgba(11, 11, 11, .12) 66%,
                 rgba(11, 11, 11, 0) 84%);
   }
-  body.light .fx-copy::before {
-    background: radial-gradient(118% 96% at 10% 50%,
-                rgba(238, 234, 229, .72) 0%,
-                rgba(238, 234, 229, .50) 40%,
-                rgba(238, 234, 229, .16) 66%,
-                rgba(238, 234, 229, 0) 84%);
-  }
+  /* on the red ground a shaded halo showed as a band across the phone, so the
+     veil does the shading here and the halo is gone */
+  body.light .fx-copy::before { background: none; }
   .fx-trust .trust-strip { padding: 14px 3%; margin-bottom: 22px; font-size: 9px; }
 
   .fx-fold { padding: 4px 0 34px; }
@@ -536,11 +539,11 @@ body[dir=rtl] .fx-title { letter-spacing: .012em; font-family: 'Cinzel', 'FC Dis
     z-index: 2;
   }
   html.fx-js body.light .fx-fold.is-open .fx-card:hover {
-    background: rgba(255, 255, 255, .34);
-    border-color: rgba(139, 13, 26, .40);
-    box-shadow: 0 20px 40px rgba(70, 30, 30, .14),
-                0 0 0 1px rgba(139, 13, 26, .16),
-                inset 0 1px 0 rgba(255, 255, 255, .85);
+    background: rgba(255, 252, 249, .62);
+    border-color: rgba(255, 255, 255, .85);
+    box-shadow: 0 20px 40px rgba(60, 4, 12, .22),
+                0 0 0 1px rgba(255, 255, 255, .55),
+                inset 0 1px 0 rgba(255, 255, 255, .95);
   }
   html.fx-js body.light .fx-fold.is-open .fx-row:hover .fx-card:not(:hover) {
     filter: none;
@@ -626,23 +629,29 @@ body.light .topbar .icon-btn { color: #191516; background: rgba(255, 255, 255, .
    It used to be its own dark slab with a red glow. Same panel material as the
    cards now, so the interface is one material top to bottom. */
 .account-auth-card {
-  color: var(--text);
-  background: linear-gradient(150deg, rgba(34, 20, 24, .34), rgba(12, 10, 11, .28));
-  border-color: rgba(245, 242, 237, .16);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .13);
+  color: #FBF4EF;
+  /* thinner than before: the ground shows through the panel. Readability comes
+     from a heavier type weight and a stronger frost, not from opacity. */
+  background: linear-gradient(150deg, rgba(34, 20, 24, .20), rgba(12, 10, 11, .14));
+  border-color: rgba(245, 242, 237, .22);
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(36px) saturate(150%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
 }
+.account-auth-card h2 { color: #FFF7F1; font-weight: 800; }
+.account-auth-card p { color: #F3E6E1; font-weight: 500; }
+.account-auth-card .account-field label { color: #F6EBE6; font-weight: 600; }
+.account-auth-kicker { color: #ffb9c1; font-weight: 700; }
 body.light .account-auth-card {
-  color: #21191a;
-  background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(246, 240, 236, .34));
-  border-color: rgba(30, 20, 20, .14);
-  box-shadow: 0 30px 80px rgba(60, 30, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .85);
+  color: #1d1415;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(250, 243, 239, .16));
+  border-color: rgba(255, 255, 255, .58);
+  box-shadow: 0 30px 80px rgba(50, 3, 10, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-body.light .account-auth-card h2,
-body.light .account-auth-card p,
-body.light .account-auth-card .account-field label { color: #21191a; }
-body.light .account-auth-kicker { color: #a11d2e; }
+body.light .account-auth-card h2 { color: #17090b; font-weight: 800; }
+body.light .account-auth-card p { color: #2b1d1f; font-weight: 500; }
+body.light .account-auth-card .account-field label { color: #241718; font-weight: 600; }
+body.light .account-auth-kicker { color: #8B0D1A; font-weight: 700; }
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
   .account-auth-card { background: rgba(22, 17, 19, .94); }
   body.light .account-auth-card { background: rgba(250, 246, 243, .96); }
@@ -693,3 +702,27 @@ body.light .about-mark small { color: #8B0D1A; }
 .about-mark .mark-ink { display: none; }
 body.light .about-mark .mark-ink { display: block; }
 body.light .about-mark .mark-ivory { display: none; }
+
+/* ---------- daylight on the inner pages leans red too ----------
+   The home page is a red field now; the catalogue cannot stay bone cream or the
+   site reads as two different products. The ground and the panels take a red
+   cast, light enough that the ink type keeps its contrast. */
+body.light { --bg: #f0e2de; }
+body.light .glass:not(.sidebar),
+body.light .filter-bar,
+body.light .course-card,
+body.light .institution-card,
+body.light .cert-explain,
+body.light .about-card {
+  background-image: linear-gradient(180deg, rgba(255, 247, 245, .82), rgba(252, 233, 229, .56));
+  border-color: rgba(139, 13, 26, .16);
+}
+body.light .course-card:hover { border-color: rgba(139, 13, 26, .40); }
+body.light .results-row,
+body.light .section-heading p,
+body.light .page-intro p { color: #6d5a58; }
+
+/* the brand type is ink on every pale bar, phone included */
+body.light .brand b { color: #191516; }
+body.light .brand small { color: #6f6560; }
+body.light .brand b i { color: inherit; }
