@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261216f">
-  <link rel="stylesheet" href="css/learn.css?v=20261218b">
+  <link rel="stylesheet" href="css/learn.css?v=20261218c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon-180.png">
 </head>
@@ -28,6 +28,7 @@
       </a>
       <div class="learn-top-actions">
         <a class="pill-btn tool-sq" id="backLink" href="index.html" aria-label="Back to the site" title="Back to the site"><span class="arrow-ne" aria-hidden="true">↗</span></a>
+        <button class="pill-btn data-btn" id="dataBtn" type="button" aria-pressed="false" aria-label="Hold the video until you press play, to save data" title="Hold the video until you press play, to save data">Low data</button>
         <button class="pill-btn tool-sq" id="langBtn" type="button" aria-label="التبديل إلى العربية" title="التبديل إلى العربية">ع</button>
         <button class="pill-btn icon-btn theme-btn tool-sq" id="themeBtn" type="button" aria-label="Toggle theme" aria-pressed="false">
           <svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>
@@ -55,6 +56,11 @@
             <div class="player-card glass">
               <div class="frame-wrap">
                 <iframe id="player" title="Lesson video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <button class="player-poster" id="playerPoster" type="button" hidden>
+                  <img id="posterImg" alt="" loading="lazy">
+                  <span class="poster-play" aria-hidden="true">▶</span>
+                  <span class="poster-label" id="posterLabel"></span>
+                </button>
                 <div id="playerOverlay" class="player-overlay" hidden>
                   <span id="playerStatus" role="status"></span>
                   <a id="playerFallback" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
@@ -127,6 +133,6 @@
   <script defer src="js/quizzes-data.js?v=20261218a"></script>
   <script defer src="js/supabase-config.js?v=20261218a"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-  <script defer src="js/learn.js?v=20261218b"></script>
+  <script defer src="js/learn.js?v=20261218c"></script>
 </body>
 </html>
