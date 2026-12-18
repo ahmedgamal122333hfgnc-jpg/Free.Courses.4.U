@@ -6,7 +6,7 @@
   "use strict";
 
   var DATA = window.FC_LESSONS || {};
-  var KEY = "fc-learn-v1";
+  var KEY = "fc-learn-v2";
   var params = new URLSearchParams(location.search);
 
   var lang = params.get("lang");
@@ -25,8 +25,20 @@
       prev: "Previous",
       next: "Next",
       notes: "Your notes for this lesson",
-      notesSaved: "Saved on this device",
+      notesSaved: "Saved",
       notesHint: "Only you can see this. It stays on this browser.",
+      syncOn: "Saved to your account — progress and notes follow you to any device.",
+      syncOff: "Saved on this device. Sign in on the site to keep it in your account.",
+      syncPending: "Saved on this device. Your account is out of reach right now, so this will sync when the connection is back.",
+      quizTitle: "Quick check",
+      quizIntro: "Two questions on this lesson. It is practice only — it does not change whether the lesson counts as watched.",
+      quizCheck: "Check answers",
+      quizRetry: "Try again",
+      quizRight: "Right",
+      quizWrong: "Not quite",
+      quizScore: function (s, tot) { return s + " of " + tot + " right"; },
+      quizEmpty: "No quick check for this lesson yet.",
+      courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
       videoSlow: "The video is taking longer than expected.",
@@ -51,8 +63,20 @@
       prev: "اللي قبله",
       next: "اللي بعده",
       notes: "ملاحظاتك على الدرس",
-      notesSaved: "اتحفظت على جهازك",
+      notesSaved: "اتحفظت",
       notesHint: "محدش بيشوفها غيرك. محفوظة في المتصفح ده بس.",
+      syncOn: "محفوظ في حسابك — التقدم والملاحظات معاك على أي جهاز.",
+      syncOff: "محفوظ على الجهاز ده. سجّل دخولك على الموقع علشان يتحفظ في حسابك.",
+      syncPending: "محفوظ على الجهاز ده. الحساب مش متاح دلوقتي، وهيتزامن أول ما النت يرجع.",
+      quizTitle: "اختبار سريع",
+      quizIntro: "سؤالين على الدرس ده. ده تدريب بس — مش بيغيّر إن الدرس محسوب كمشاهد.",
+      quizCheck: "صحّح الإجابات",
+      quizRetry: "جرّب تاني",
+      quizRight: "صح",
+      quizWrong: "مش للدرجة",
+      quizScore: function (s, tot) { return s + " من " + tot + " صح"; },
+      quizEmpty: "مفيش اختبار للدرس ده لسه.",
+      courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
       videoSlow: "الفيديو بياخد وقت أطول من المتوقع.",
@@ -73,16 +97,27 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------- saved state (this browser only) ---------- */
+  /* ---------- saved state ----------
+     Every change is written to this device first, so the player works with no
+     connection and for a visitor who never signs in. When the visitor is signed
+     in to the site's own account, the same change is also written to Supabase,
+     so progress and notes follow them to another device. */
   function loadState() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(KEY) || "{}");
-      return {
-        done: raw.done || {},
-        notes: raw.notes || {},
-        last: raw.last || {}
-      };
-    } catch (e) { return { done: {}, notes: {}, last: {} }; }
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { raw = null; }
+    if (!raw) {
+      /* first run after the account update: keep what the older key already held */
+      try { raw = JSON.parse(localStorage.getItem("fc-learn-v1") || "null"); } catch (e) { raw = null; }
+    }
+    raw = raw || {};
+    return {
+      done: raw.done || {},
+      notes: raw.notes || {},
+      last: raw.last || {},
+      stamps: raw.stamps || {},
+      lastAt: raw.lastAt || {},
+      quiz: raw.quiz || {}
+    };
   }
   var state = loadState();
   function persist() {
@@ -96,6 +131,181 @@
   function noteMap(courseId) {
     if (!state.notes[courseId]) state.notes[courseId] = {};
     return state.notes[courseId];
+  }
+  function quizMap(courseId) {
+    if (!state.quiz[courseId]) state.quiz[courseId] = {};
+    return state.quiz[courseId];
+  }
+  function stampOf(courseId, lessonId) {
+    var m = state.stamps[courseId];
+    return m && m[lessonId] ? m[lessonId] : "";
+  }
+  function setStamp(courseId, lessonId, iso) {
+    if (!state.stamps[courseId]) state.stamps[courseId] = {};
+    if (iso) state.stamps[courseId][lessonId] = iso;
+    else delete state.stamps[courseId][lessonId];
+  }
+  function nowIso() { return new Date().toISOString(); }
+
+  /* ---------- the visitor's account ---------- */
+  var client = null;
+  var session = null;
+  var syncFailed = false;
+  var syncing = false;
+
+  function signedIn() { return !!(client && session && session.user); }
+
+  function accountReady() {
+    if (!window.supabase || !window.supabase.createClient) return Promise.resolve(null);
+    if (!window.FCU_SUPABASE_URL || !window.FCU_SUPABASE_ANON_KEY) return Promise.resolve(null);
+    try {
+      client = window.supabase.createClient(window.FCU_SUPABASE_URL, window.FCU_SUPABASE_ANON_KEY);
+    } catch (e) { return Promise.resolve(null); }
+    return client.auth.getSession().then(function (res) {
+      session = (res && res.data && res.data.session) || null;
+      return session;
+    }).catch(function () { return null; });
+  }
+
+  function markSyncFailed() { syncFailed = true; paintSyncStatus(); }
+
+  function pushLesson(courseId, lessonId) {
+    if (!signedIn()) return Promise.resolve(false);
+    var done = doneSet(courseId), notes = noteMap(courseId), quiz = quizMap(courseId);
+    var row = {
+      user_id: session.user.id,
+      course_id: String(courseId),
+      lesson_id: String(lessonId),
+      watched: !!done[lessonId],
+      note: notes[lessonId] || null,
+      quiz_score: quiz[lessonId] ? quiz[lessonId].score : null,
+      quiz_total: quiz[lessonId] ? quiz[lessonId].total : null,
+      updated_at: stampOf(courseId, lessonId) || nowIso()
+    };
+    return client.from("lesson_progress")
+      .upsert(row, { onConflict: "user_id,course_id,lesson_id" })
+      .then(function (res) {
+        if (res && res.error) { markSyncFailed(); return false; }
+        if (syncFailed) { syncFailed = false; paintSyncStatus(); }
+        return true;
+      })
+      .catch(function () { markSyncFailed(); return false; });
+  }
+
+  function pushCourse(courseId) {
+    if (!signedIn()) return Promise.resolve(false);
+    var row = {
+      user_id: session.user.id,
+      course_id: String(courseId),
+      last_lesson_id: state.last[courseId] || null,
+      updated_at: state.lastAt[courseId] || nowIso()
+    };
+    return client.from("course_state")
+      .upsert(row, { onConflict: "user_id,course_id" })
+      .then(function (res) {
+        if (res && res.error) { markSyncFailed(); return false; }
+        return true;
+      })
+      .catch(function () { markSyncFailed(); return false; });
+  }
+
+  function courseIsComplete(courseId) {
+    var entry = DATA[courseId];
+    if (!entry || !entry.lessons || !entry.lessons.length) return false;
+    var done = doneSet(courseId);
+    return entry.lessons.every(function (l) { return !!done[l.id]; });
+  }
+
+  /* A course counts as finished on the profile only when every one of its
+     lessons has actually been marked watched here. */
+  function pushCompletion(courseId) {
+    if (!signedIn() || !courseIsComplete(courseId)) return Promise.resolve(false);
+    var entry = DATA[courseId];
+    var meta = entry.meta || {};
+    var numericId = parseInt(courseId, 10);
+    if (!isFinite(numericId) || !/^https?:\/\//.test(meta.url || "")) return Promise.resolve(false);
+    var row = {
+      user_id: session.user.id,
+      course_id: numericId,
+      course_url: meta.url,
+      course_title: meta.title || String(courseId),
+      track: meta.track || null,
+      status: "completed",
+      completed_at: nowIso(),
+      updated_at: nowIso()
+    };
+    return client.from("enrollments")
+      .upsert(row, { onConflict: "user_id,course_id" })
+      .then(function (res) {
+        if (res && res.error) { markSyncFailed(); return false; }
+        return true;
+      })
+      .catch(function () { markSyncFailed(); return false; });
+  }
+
+  /* Two devices can both have worked offline. Each lesson carries the time of
+     its last change, so the newer side wins for that lesson only. */
+  function mergeLessonRows(rows) {
+    var push = [];
+    var seen = {};
+    (rows || []).forEach(function (r) {
+      if (!r || r.course_id == null || !r.lesson_id) return;
+      var cid = String(r.course_id), lid = String(r.lesson_id);
+      seen[cid + "/" + lid] = true;
+      var local = Date.parse(stampOf(cid, lid) || "") || 0;
+      var remote = Date.parse(r.updated_at || "") || 0;
+      if (remote > local) {
+        if (r.watched) doneSet(cid)[lid] = true; else delete doneSet(cid)[lid];
+        if (r.note) noteMap(cid)[lid] = r.note; else delete noteMap(cid)[lid];
+        if (r.quiz_total) quizMap(cid)[lid] = { score: r.quiz_score || 0, total: r.quiz_total };
+        setStamp(cid, lid, r.updated_at || "");
+      } else if (local > remote) {
+        push.push([cid, lid]);
+      }
+    });
+    /* work done on this device that the account has never seen */
+    var courses = {};
+    [state.done, state.notes, state.quiz].forEach(function (group) {
+      Object.keys(group).forEach(function (cid) {
+        Object.keys(group[cid] || {}).forEach(function (lid) {
+          if (!seen[cid + "/" + lid]) courses[cid + "/" + lid] = [cid, lid];
+        });
+      });
+    });
+    Object.keys(courses).forEach(function (key) { push.push(courses[key]); });
+    return push;
+  }
+
+  function syncNow() {
+    if (!signedIn() || syncing) return Promise.resolve();
+    syncing = true;
+    var uid = session.user.id;
+    return Promise.all([
+      client.from("lesson_progress").select("course_id,lesson_id,watched,note,quiz_score,quiz_total,updated_at").eq("user_id", uid),
+      client.from("course_state").select("course_id,last_lesson_id,updated_at").eq("user_id", uid)
+    ]).then(function (out) {
+      var lessons = out[0], courses = out[1];
+      if (lessons.error || courses.error) { markSyncFailed(); return; }
+      var toPush = mergeLessonRows(lessons.data || []);
+      (courses.data || []).forEach(function (r) {
+        if (!r || r.course_id == null) return;
+        var cid = String(r.course_id);
+        var local = Date.parse(state.lastAt[cid] || "") || 0;
+        var remote = Date.parse(r.updated_at || "") || 0;
+        if (remote > local) {
+          if (r.last_lesson_id) state.last[cid] = r.last_lesson_id;
+          state.lastAt[cid] = r.updated_at || "";
+        } else if (local > remote) {
+          pushCourse(cid);
+        }
+      });
+      persist();
+      syncFailed = false;
+      paintSyncStatus();
+      refreshAfterSync();
+      toPush.forEach(function (pair) { pushLesson(pair[0], pair[1]); });
+      Object.keys(DATA).forEach(function (cid) { if (courseIsComplete(cid)) pushCompletion(cid); });
+    }).catch(function () { markSyncFailed(); }).then(function () { syncing = false; });
   }
 
   /* ---------- page chrome ---------- */
@@ -122,6 +332,9 @@
     paintPlayerStatus();
     $("providerLabel").textContent = t.provider;
     $("notesLabel").textContent = t.notes;
+    $("quizHead").textContent = t.quizTitle;
+    $("quizIntro").textContent = t.quizIntro;
+    paintSyncStatus();
     $("chooserTitle").textContent = t.chooserTitle;
     $("chooserSub").textContent = t.chooserSub;
     $("chooserNote").textContent = t.chooserNote;
@@ -212,6 +425,28 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  /* ---------- where the progress is being kept ---------- */
+  function paintSyncStatus() {
+    var el = $("notesHint");
+    if (!el) return;
+    el.textContent = !signedIn() ? t.syncOff : syncFailed ? t.syncPending : t.syncOn;
+    el.classList.toggle("warn", signedIn() && syncFailed);
+  }
+
+  /* The account answered: show what it brought without touching the player or
+     the note the visitor may already be typing. */
+  function refreshAfterSync() {
+    if (!current) { renderChooser(); return; }
+    renderList();
+    setDoneButton(!!doneSet(current.id)[current.lessonId]);
+    var quiz = quizMap(current.id)[current.lessonId];
+    if (quiz) showQuizScore(quiz);
+    if (document.activeElement !== $("notes")) {
+      $("notes").value = noteMap(current.id)[current.lessonId] || "";
+    }
+    updateProgress();
   }
 
   /* ---------- one course ---------- */
@@ -309,7 +544,9 @@
 
     current.lessonId = lessonId;
     state.last[current.id] = lessonId;
+    state.lastAt[current.id] = nowIso();
     persist();
+    pushCourse(current.id);
 
     $("nowIndex").textContent = t.lessonOf(idx + 1, lessons.length);
     $("lessonTitle").textContent = lessonLabel(lesson);
@@ -328,6 +565,7 @@
     $("notes").value = notes[lessonId] || "";
     $("notesStatus").textContent = "";
     $("notesStatus").classList.remove("show");
+    renderQuiz();
 
     Array.prototype.forEach.call($("lessonList").querySelectorAll(".lesson-item"), function (btn) {
       var on = btn.dataset.lesson === lessonId;
@@ -362,6 +600,90 @@
     $("doneLabel").textContent = isDone ? t.watched : t.markWatched;
   }
 
+  /* ---------- quick check at the end of a lesson ---------- */
+  function currentQuiz() {
+    if (!current) return null;
+    var bank = window.FC_QUIZZES || {};
+    var list = (bank[current.id] || {})[current.lessonId];
+    return list && list.length ? list : null;
+  }
+
+  function showQuizScore(quiz) {
+    var el = $("quizScore");
+    el.textContent = quiz ? t.quizScore(quiz.score, quiz.total) : "";
+    el.classList.toggle("good", !!quiz && quiz.score === quiz.total);
+  }
+
+  function renderQuiz() {
+    var questions = currentQuiz();
+    var body = $("quizBody");
+    body.innerHTML = "";
+    $("quizSubmit").hidden = !questions;
+    $("quizRetry").hidden = true;
+    if (!questions) {
+      $("quizCard").hidden = true;
+      showQuizScore(null);
+      return;
+    }
+    $("quizCard").hidden = false;
+    questions.forEach(function (item, qi) {
+      var block = document.createElement("fieldset");
+      block.className = "quiz-q";
+      var legend = document.createElement("legend");
+      legend.textContent = (qi + 1) + ". " + item.q;
+      block.appendChild(legend);
+      item.a.forEach(function (answer, ai) {
+        var label = document.createElement("label");
+        label.className = "quiz-option";
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "quiz-" + qi;
+        input.value = String(ai);
+        label.appendChild(input);
+        var span = document.createElement("span");
+        span.textContent = answer;
+        label.appendChild(span);
+        block.appendChild(label);
+      });
+      var verdict = document.createElement("p");
+      verdict.className = "quiz-verdict";
+      block.appendChild(verdict);
+      body.appendChild(block);
+    });
+    var saved = quizMap(current.id)[current.lessonId];
+    showQuizScore(saved || null);
+    $("quizRetry").hidden = !saved;
+  }
+
+  function gradeQuiz() {
+    var questions = currentQuiz();
+    if (!questions) return;
+    var right = 0;
+    Array.prototype.forEach.call($("quizBody").querySelectorAll(".quiz-q"), function (block, qi) {
+      var picked = block.querySelector("input:checked");
+      var verdict = block.querySelector(".quiz-verdict");
+      Array.prototype.forEach.call(block.querySelectorAll(".quiz-option"), function (label, ai) {
+        label.classList.toggle("is-right", ai === questions[qi].c);
+        label.classList.toggle("is-wrong", !!picked && Number(picked.value) === ai && ai !== questions[qi].c);
+      });
+      var ok = !!picked && Number(picked.value) === questions[qi].c;
+      if (ok) right++;
+      verdict.textContent = ok ? t.quizRight : t.quizWrong;
+      verdict.className = "quiz-verdict " + (ok ? "right" : "wrong");
+    });
+    var quiz = { score: right, total: questions.length };
+    quizMap(current.id)[current.lessonId] = quiz;
+    setStamp(current.id, current.lessonId, nowIso());
+    persist();
+    showQuizScore(quiz);
+    $("quizSubmit").hidden = true;
+    $("quizRetry").hidden = false;
+    pushLesson(current.id, current.lessonId);
+  }
+
+  $("quizSubmit").addEventListener("click", gradeQuiz);
+  $("quizRetry").addEventListener("click", function () { renderQuiz(); });
+
   function updateProgress() {
     if (!current) return;
     var lessons = current.entry.lessons;
@@ -372,6 +694,8 @@
     $("progressText").textContent = t.progress(n, lessons.length);
     var track = document.querySelector(".progress-track");
     if (track) track.setAttribute("aria-valuenow", String(pct));
+    var note = $("courseDoneNote");
+    if (note) note.hidden = !courseIsComplete(current.id);
   }
 
   $("doneBtn").addEventListener("click", function () {
@@ -379,10 +703,13 @@
     var done = doneSet(current.id);
     if (done[current.lessonId]) delete done[current.lessonId];
     else done[current.lessonId] = true;
+    setStamp(current.id, current.lessonId, nowIso());
     persist();
     setDoneButton(!!done[current.lessonId]);
     renderList();
     selectLesson(current.lessonId, false);
+    pushLesson(current.id, current.lessonId);
+    pushCompletion(current.id);
   });
 
   $("prevBtn").addEventListener("click", function () { step(-1); });
@@ -409,7 +736,9 @@
       var notes = noteMap(courseId);
       if (value.trim()) notes[lessonId] = value;
       else delete notes[lessonId];
+      setStamp(courseId, lessonId, nowIso());
       persist();
+      pushLesson(courseId, lessonId);
       var status = $("notesStatus");
       status.textContent = t.notesSaved;
       status.classList.add("show");
@@ -424,4 +753,12 @@
   var startCourse = params.get("course");
   if (startCourse && DATA[startCourse]) renderCourse(startCourse, params.get("lesson"), false);
   else renderChooser();
+
+  /* The player is usable before this answers: local state is already painted.
+     When the visitor is signed in, the account's copy is merged in after. */
+  accountReady().then(function () {
+    paintSyncStatus();
+    if (signedIn()) syncNow();
+  });
+  window.addEventListener("online", function () { if (signedIn()) syncNow(); });
 })();
