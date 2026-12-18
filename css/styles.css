@@ -404,3 +404,6 @@ body.light .dash-skeleton:after{background:linear-gradient(110deg,transparent 20
 body.light{--muted:#6b615f}
 body .learn-brand-text b i{color:#e05f6f}
 body.light .nav-link{color:#655c5a}
+
+body.light .learn-brand-text b i{color:#a11d2e}
+body.light #chooserNote{color:#6b615f}
