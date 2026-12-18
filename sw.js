@@ -1,8 +1,8 @@
-/* FREE COURSES 4 U — offline app shell.
+/* Lumaxeon — offline app shell.
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-18f";
+const VERSION = "2026-12-19a";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -18,6 +18,8 @@ const CORE = [
   "css/fonts.css",
   "css/styles.css",
   "css/tracks.css",
+  "css/home11.css",
+  "css/home12.css",
   "css/code-box.css",
   "css/profile-photo.css",
   "css/account-card.css",
@@ -30,6 +32,7 @@ const CORE = [
   "js/boot.js",
   "js/app.js",
   "js/tracks.js",
+  "js/hero.js",
   "js/supabase-config.js",
   "js/sdk.js",
   "js/account-system.js",
@@ -38,6 +41,7 @@ const CORE = [
   "js/offline.js",
   "assets/images/default-avatar.svg",
   "assets/fonts/dm-sans-latin.woff2",
+  "assets/fonts/fc-display.woff2",
   "assets/fonts/cairo-latin.woff2",
   "assets/fonts/cairo-arabic.woff2",
   "manifest.webmanifest",
@@ -49,7 +53,7 @@ const CORE = [
 
 const FALLBACK = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B0B0B">
-<title>FREE COURSES 4 U</title><style>
+<title>Lumaxeon</title><style>
 html,body{margin:0;height:100%;background:#0B0B0B;color:#fff;font-family:"Cairo","DM Sans",system-ui,sans-serif}
 .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
 .mark{display:flex;gap:5px;align-items:flex-end;height:34px}
