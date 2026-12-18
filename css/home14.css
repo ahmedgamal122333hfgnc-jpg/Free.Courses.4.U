@@ -1167,3 +1167,25 @@ body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
   #page-home .fx-copy .eyebrow { display: none; }
   #page-home .fx-copy .fx-title { margin-top: 10px; }
 }
+
+/* the phone home page: the seal stands on the page itself, with no rings and no
+   ball behind it (his call, 1:21 AM). The sphere keeps its box, so the seal
+   stays exactly where it was, but the box paints nothing. */
+@media (max-width: 900px) {
+  #page-main .hero-art .ring-orbit { display: none; }
+  #page-main .hero-art .orb-core {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* the seal is a plain mark on the page now, so the stage shrinks to it */
+  #page-main .hero-art { height: auto; min-height: 0; margin: 12px 0 2px; }
+  #page-main .hero-art .orb-core {
+    position: relative;
+    left: auto; top: auto;
+    width: auto; height: auto;
+    margin: 0;
+  }
+}
