@@ -15,10 +15,10 @@
       observer.disconnect();
       clearTimeout(guard);
       if (reducedMotion()) return;
-      button.classList.remove("pulse");
+      button.classList.remove("fc-heart-pop");
       void button.offsetWidth;
-      button.classList.add("pulse");
-      setTimeout(function () { button.classList.remove("pulse"); }, 620);
+      button.classList.add("fc-heart-pop");
+      setTimeout(function () { button.classList.remove("fc-heart-pop"); }, 620);
     });
     observer.observe(button, { attributes: true, attributeFilter: ["class"] });
     var guard = setTimeout(function () { settled = true; observer.disconnect(); }, 6000);

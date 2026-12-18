@@ -839,9 +839,11 @@
     const saveButton = $("[data-save-course]", card);
     if (saveButton) {
       const saved = id !== null && favoriteIds.has(id);
+      /* Only the class and the pressed state change. Both labels live in the
+         button from the moment it is built, so nothing is torn out and put
+         back: the box is identical in every frame of the swap. */
       saveButton.classList.toggle("saved", saved);
       saveButton.setAttribute("aria-pressed", saved ? "true" : "false");
-      saveButton.innerHTML = saved ? '<span class="fc-heart">\u2665</span> Saved' : '<span class="fc-heart">\u2661</span> Save';
       saveButton.title = saved ? "Remove from your favorites" : "Save to your favorites";
     }
     const startButton = $("[data-start-course]", card);
@@ -1481,7 +1483,7 @@
         const actions = document.createElement("div");
         actions.className = "course-actions";
         const courseUrl = link.getAttribute("href") || "#";
-        actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">Open course</a><button type="button" class="account-button secondary" data-start-course>Add to My Courses</button><button type="button" class="account-favorite-btn" data-save-course>♡ Save</button>`;
+        actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">Open course</a><button type="button" class="account-button secondary" data-start-course>Add to My Courses</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="Save to your favorites"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">Save</span><span class="fc-on">Saved</span></span></button>`;
         link.insertAdjacentElement("afterend", actions);
         $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
         $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
