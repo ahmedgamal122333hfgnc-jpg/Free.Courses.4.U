@@ -38,6 +38,11 @@
       quizWrong: "Not quite",
       quizScore: function (s, tot) { return s + " of " + tot + " right"; },
       quizEmpty: "No quick check for this lesson yet.",
+      watchNow: "Play video",
+      dataOff: "Low data",
+      dataOn: "Low data: on",
+      dataOffHint: "Hold the video until you press play, to save data",
+      dataOnHint: "Low data is on: the video only loads when you press play",
       courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
@@ -46,7 +51,7 @@
       lessonOf: function (n, t) { return "Lesson " + n + " of " + t; },
       progress: function (d, t) { return d + " of " + t + " watched"; },
       source: function (ch, url) {
-        return "The videos are the official uploads from the " + ch + " channel on YouTube, played here with YouTube's own player. The site does not host or download any video, so views, captions and quality still come from YouTube. Progress and notes are saved on this device, and in your account when you are signed in.";
+        return "The videos are the official uploads from the " + ch + " channel on YouTube, played here with YouTube's own player. The site does not host or download any video, so views, captions and quality still come from YouTube. With the site in Arabic the player asks for Arabic captions first, when the upload has a track for them. Low data keeps the video from loading until you press play. Progress and notes are saved on this device, and in your account when you are signed in.";
       },
       chooserTitle: "Courses you can watch right here",
       chooserSub: "These are the courses on the site whose lectures are published by the provider on YouTube. Pick one and the lessons open inside the site instead of sending you away.",
@@ -76,6 +81,11 @@
       quizWrong: "مش للدرجة",
       quizScore: function (s, tot) { return s + " من " + tot + " صح"; },
       quizEmpty: "مفيش اختبار للدرس ده لسه.",
+      watchNow: "شغّل الفيديو",
+      dataOff: "بيانات أقل",
+      dataOn: "بيانات أقل: شغال",
+      dataOffHint: "الفيديو مش هيتحمّل غير لما تدوس تشغيل، علشان توفر بيانات",
+      dataOnHint: "وضع البيانات الأقل شغال: الفيديو بيتحمّل بس لما تدوس تشغيل",
       courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
@@ -84,7 +94,7 @@
       lessonOf: function (n, t) { return "الدرس " + n + " من " + t; },
       progress: function (d, t) { return "خلصت " + d + " من " + t; },
       source: function (ch) {
-        return "الفيديوهات دي منشورة رسميًا على قناة " + ch + " على يوتيوب، وبتشتغل هنا بمشغّل يوتيوب نفسه. الموقع مش بيستضيف ولا بينزّل أي فيديو، فالمشاهدات والترجمة والجودة كلها من يوتيوب. التقدم والملاحظات محفوظين على الجهاز ده، وفي حسابك كمان لما تكون مسجل دخول.";
+        return "الفيديوهات دي منشورة رسميًا على قناة " + ch + " على يوتيوب، وبتشتغل هنا بمشغّل يوتيوب نفسه. الموقع مش بيستضيف ولا بينزّل أي فيديو، فالمشاهدات والترجمة والجودة كلها من يوتيوب. ولما الموقع يكون بالعربي، المشغّل بيطلب الترجمة العربية الأول لو الفيديو ليه ترجمة عربية. ووضع البيانات الأقل بيمنع تحميل الفيديو لحد ما تدوس تشغيل. التقدم والملاحظات محفوظين على الجهاز ده، وفي حسابك كمان لما تكون مسجل دخول.";
       },
       chooserTitle: "كورسات تتفرج عليها هنا",
       chooserSub: "دي الكورسات اللي فيديوهاتها منشورة رسميًا على يوتيوب. اختار واحد، والدروس هتفتح جوه الموقع بدل ما تطلع برة.",
@@ -331,6 +341,7 @@
     $("playerFallback").textContent = t.openYt;
     paintPlayerStatus();
     $("providerLabel").textContent = t.provider;
+    paintDataButton();
     $("notesLabel").textContent = t.notes;
     $("quizHead").textContent = t.quizTitle;
     $("quizIntro").textContent = t.quizIntro;
@@ -359,6 +370,14 @@
     try { localStorage.setItem("fc-theme", light ? "light" : "dark"); } catch (e) { }
   });
 
+  $("playerPoster").addEventListener("click", function () {
+    if (!current) return;
+    $("playerPoster").hidden = true;
+    loadPlayer(embedUrl(current.lessonId), current, true);
+  });
+
+  $("dataBtn").addEventListener("click", function () { setLowData(!lowData); });
+
   $("langBtn").addEventListener("click", function () {
     lang = lang === "ar" ? "en" : "ar";
     t = T[lang];
@@ -384,8 +403,13 @@
     return String(i);
   }
   function embedUrl(id) {
-    return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
+    var url = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
       "?rel=0&modestbranding=1&playsinline=1&hl=" + lang;
+    /* In the Arabic interface ask YouTube for Arabic captions first. YouTube
+       shows the Arabic track when the upload has one (including its own
+       auto-translation); otherwise it falls back to whatever the upload has. */
+    if (lang === "ar") url += "&cc_load_policy=1&cc_lang_pref=ar";
+    return url;
   }
   function watchUrl(id, playlistId) {
     return "https://www.youtube.com/watch?v=" + encodeURIComponent(id) +
@@ -460,7 +484,47 @@
     $("playerFallback").hidden = playerState !== "slow";
   }
 
-  function loadPlayer(url) {
+  /* ---------- low data ----------
+     With low data on, nothing is fetched from YouTube until the visitor presses
+     play: the player shows a still frame from the video instead of the embed. */
+  var lowData = false;
+  try { lowData = localStorage.getItem("fc-lowdata") === "1"; } catch (e) { }
+
+  function showPoster(lesson) {
+    if (!lesson) return;
+    $("posterImg").src = "https://i.ytimg.com/vi/" + encodeURIComponent(lesson.id) + "/hqdefault.jpg";
+    $("posterLabel").textContent = t.watchNow;
+    $("playerPoster").hidden = false;
+    var frame = $("player");
+    if (frame && frame.getAttribute("src") !== "about:blank") {
+      var blank = frame.cloneNode(false);
+      blank.src = "about:blank";
+      frame.replaceWith(blank);
+    }
+    clearTimeout(playerTimeout);
+    playerState = "ready";
+    paintPlayerStatus();
+  }
+
+  function setLowData(on) {
+    lowData = !!on;
+    try { localStorage.setItem("fc-lowdata", lowData ? "1" : "0"); } catch (e) { }
+    paintDataButton();
+    if (current) selectLesson(current.lessonId, false);
+  }
+
+  function paintDataButton() {
+    var btn = $("dataBtn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(lowData));
+    btn.classList.toggle("is-on", lowData);
+    btn.textContent = lowData ? t.dataOn : t.dataOff;
+    btn.setAttribute("aria-label", lowData ? t.dataOnHint : t.dataOffHint);
+    btn.setAttribute("title", lowData ? t.dataOnHint : t.dataOffHint);
+  }
+
+  function loadPlayer(url, lesson, force) {
+    if (lowData && !force) { showPoster(lesson); return; }
     var previous = $("player");
     if (previous.src === url) return;
     clearTimeout(playerTimeout);
@@ -552,7 +616,7 @@
     $("lessonTitle").textContent = lessonLabel(lesson);
     $("ytLink").href = watchUrl(lesson.id, entry.playlistId);
     $("playerFallback").href = $("ytLink").href;
-    loadPlayer(embedUrl(lesson.id));
+    loadPlayer(embedUrl(lesson.id), lesson, false);
     $("providerLink").href = (entry.meta && entry.meta.url) || "index.html";
 
     $("prevBtn").disabled = idx === 0;
