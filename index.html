@@ -35,10 +35,11 @@
 <body>
   <!-- the photograph, fixed behind the whole home page: content scrolls over it -->
   <div class="fx-backdrop" id="fxBackdrop" aria-hidden="true">
-    <picture>
-      <source media="(max-width:900px)" srcset="assets/images/hero-night-portrait.webp">
-      <source media="(max-width:1100px)" srcset="assets/images/hero-night-1024.webp">
-      <img src="assets/images/hero-night-1440.webp" srcset="assets/images/hero-night-1440.webp 1440w, assets/images/hero-night-2560.webp 2560w" sizes="100vw" width="1440" height="720" alt="" decoding="async" fetchpriority="high">
+    <picture class="fx-photo fx-photo-night">
+      <img src="assets/images/hero-moon.webp" width="2160" height="1080" alt="" decoding="async" fetchpriority="high">
+    </picture>
+    <picture class="fx-photo fx-photo-day">
+      <img src="assets/images/hero-dawn.webp" width="1774" height="887" alt="" decoding="async" loading="lazy">
     </picture>
     <span class="fx-backdrop-veil"></span>
   </div>
