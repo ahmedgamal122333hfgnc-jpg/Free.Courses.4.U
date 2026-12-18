@@ -930,3 +930,29 @@
   if (grid && window.MutationObserver) new MutationObserver(promoteChooserHeadings).observe(grid, { childList: true });
   setTimeout(applyA11y, 1500);
 })();
+
+/* ===== accessibility pass 2026-12-18 (2): lesson buttons keep their visible
+   text in their accessible name, so voice control can say what it sees ===== */
+(function () {
+  function nameLessonButtons() {
+    var list = document.querySelectorAll(".lesson-item");
+    if (!list.length) return;
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var visible = (b.textContent || "").replace(/\s+/g, " ").trim();
+      if (!visible) continue;
+      var ar = /[\u0600-\u06FF]/.test(visible);
+      b.setAttribute("aria-label", visible + (ar
+        ? " \u2014 \u0627\u0644\u062f\u0631\u0633 " + (i + 1) + " \u0645\u0646 " + list.length
+        : " \u2014 lesson " + (i + 1) + " of " + list.length));
+    }
+  }
+  document.addEventListener("DOMContentLoaded", nameLessonButtons);
+  window.addEventListener("load", nameLessonButtons);
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".lesson-item")) setTimeout(nameLessonButtons, 300);
+  }, true);
+  setTimeout(nameLessonButtons, 1500);
+  var listEl = document.getElementById("lessonList");
+  if (listEl && window.MutationObserver) new MutationObserver(nameLessonButtons).observe(listEl, { childList: true, subtree: true });
+})();
