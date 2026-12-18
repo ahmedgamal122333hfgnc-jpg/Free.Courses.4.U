@@ -538,8 +538,26 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
      stay readable on that. The name, the line under it and the button sit on
      the centre of the screen, and the button drops into the air below so the
      phone reads top to bottom: seal, name, then the way in. */
-  .fx-copy { text-align: center; padding-left: 20px; padding-right: 20px; }
-  .fx-actions { margin-top: clamp(40px, 9vh, 78px); justify-content: center; }
+  /* the copy block starts just under the seal and the button hangs in the air
+     below it: the fixed top padding and the button's own margin make the drop
+     independent of how the flexible rows above and below share the slack */
+  .fx-hero { grid-template-rows: auto auto 1fr auto auto; }
+  .fx-copy { text-align: center; padding: clamp(140px, 23vh, 250px) 20px 0; }
+  /* the button hangs in the air below the name instead of pushing the block
+     down: it is placed against the hero itself, so the drop is the same on
+     every phone and the page still fits one screen */
+  .fx-actions {
+    position: absolute;
+    top: 56vh;
+    left: 50%;
+    width: max-content;
+    margin: 0;
+    transform: translateX(-50%);
+    justify-content: center;
+  }
+  .fx-cta { white-space: nowrap; }
+  /* with the tracks open the row starts under the button instead of behind it */
+  .fx-fold.is-open { padding-top: 24px; padding-bottom: 10px; }
 }
 
 @media (max-width: 760px) {
@@ -821,3 +839,12 @@ body.light .topbar .breadcrumb span { color: #4b3b3d; }
   body[dir="rtl"] .fx-mark { transform: translate(-50%, -50%); }
   body[dir="rtl"] .fx-mark-glow { transform: translate(-50%, -50%) scale(1.75); }
 }
+
+/* ---------- Latin sentences inside the Arabic page ----------
+   The institution blurbs are written in English and stay English in Arabic,
+   but they sit in a right-to-left paragraph, which moved their closing full
+   stop to the front of the line. Plaintext gives each line the direction of
+   its own first strong letter, so English keeps its punctuation and Arabic
+   sentences are untouched. */
+.institution-card p { unicode-bidi: plaintext; }
+body[dir="rtl"] .institution-card p { text-align: right; }
