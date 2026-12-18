@@ -377,3 +377,21 @@ body.light .course-detail{background:rgba(0,0,0,.03)}
 .related-card span{font-size:9px;letter-spacing:.08em;color:#c96a76;font-weight:700}
 .related-card b{font-size:11.5px;line-height:1.35;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .related-card small{font-size:9.5px;color:var(--muted)}
+
+/* ---------- catalog grid: the row that draws the next batch ----------
+   renderCourses builds twelve cards at a time and watches this line; when it
+   comes near the viewport the next twelve are added. It is one pixel tall and
+   spans the grid so it never affects the layout. */
+.grid-sentinel{grid-column:1/-1;height:1px;padding:0;margin:0;border:0;background:none}
+
+/* ---------- dashboard: the shape of the answer while it loads ----------
+   The account dashboard used to print "Loading…" in four places. These are the
+   same shimmering blocks the catalog uses, so a slow connection shows where the
+   content will appear instead of a blank panel. */
+.dash-skeleton{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;margin-bottom:9px;background:var(--panel)}
+.dash-skeleton:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.08) 48%,transparent 76%);transform:translateX(-100%);animation:skeleton-sweep 1.15s ease-in-out infinite}
+.dash-skeleton-profile{flex-direction:row;align-items:center;gap:14px}
+.skeleton-block.avatar{width:52px;height:52px;border-radius:50%;flex-shrink:0}
+.skeleton-lines{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+body.light .dash-skeleton:after{background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.65) 48%,transparent 76%)}
+@media(prefers-reduced-motion:reduce){.dash-skeleton:after{animation:none;transform:none;opacity:.35}}
