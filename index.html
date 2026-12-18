@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="css/home11.css?v=20261219r">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fc-display.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/images/monogram/monogram.svg" fetchpriority="high">
-  <link rel="stylesheet" href="css/home14.css?v=20261219g">
+  <link rel="stylesheet" href="css/home14.css?v=20261219h">
   <link rel="stylesheet" href="css/reveal.css?v=20261218r">
   <link rel="stylesheet" href="css/transitions.css?v=20261219i">
   <link rel="stylesheet" href="css/code-box.css?v=20261219i">
@@ -129,6 +129,56 @@
       </section>
 
 
+      <!-- the phone's home page: the old Free Courses 4 U layout, with his seal
+           where the 4U circle used to be. The phone reaches it from the welcome
+           screen; the desktop never shows it. -->
+      <section class="page" id="page-main">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="welcomeEyebrow">A NEW WAY TO LEARN</span></div>
+            <h1 data-i18n="welcomeTitle">Welcome to your next learning journey.</h1>
+            <p data-i18n="welcomeText">Explore free courses in AI, English, programming, and cybersecurity from trusted learning providers.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" data-go="ai"><span data-i18n="explore">Explore courses</span><b>↗</b></button>
+              <button class="text-btn" data-go="about"><span data-i18n="meet">About the project</span> <b>→</b></button>
+            </div>
+            <div class="hero-proof"><span class="proof-line"></span><span data-i18n="proof">A smarter way to learn, without the price tag.</span></div>
+          </div>
+          <div class="hero-art ring-stage" role="group" aria-label="Choose a learning track">
+            <div class="ring-orbit ring-orbit-a"></div><div class="ring-orbit ring-orbit-b"></div>
+            <div class="orb-core"><img class="orb-seal mark-ivory" src="assets/images/monogram/monogram.svg" width="1024" height="1024" alt="" decoding="async"><img class="orb-seal mark-ink" src="assets/images/monogram/monogram-ink.svg" width="1024" height="1024" alt="" decoding="async"><small>ARDISCE</small></div>
+            <button class="ring-track rt-ai" data-go="ai" type="button">
+              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span>
+              <span class="rt-name">AI <small>01</small></span>
+            </button>
+            <button class="ring-track rt-en" data-go="english" type="button">
+              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span>
+              <span class="rt-name">English <small>02</small></span>
+            </button>
+            <button class="ring-track rt-pr" data-go="programming" type="button">
+              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span>
+              <span class="rt-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span>
+            </button>
+            <button class="ring-track rt-cy" data-go="cybersecurity" type="button">
+              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="arrow-circle">↗</span></span>
+              <span class="rt-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="section-heading">
+          <div><div class="eyebrow muted" data-i18n="theLibrary">THE LIBRARY</div><h2 data-i18n="startExplore">Start exploring</h2><p data-i18n="chooseTrack">Choose a learning track and find your next course.</p></div>
+          <span class="section-index">01 / 04</span>
+        </div>
+        <div class="track-grid">
+          <button class="track-card ai-track" data-go="ai"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">AI <small>01</small></span><span class="track-desc" data-i18n="aiDesc">Understand the technology shaping tomorrow.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card en-track" data-go="english"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">English <small>02</small></span><span class="track-desc" data-i18n="enDesc">Build practical skills for study and work.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card programming-track" data-go="programming"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span><span class="track-desc" data-i18n="programmingDesc">Learn popular programming languages through free courses and certificates.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card cybersecurity-track" data-go="cybersecurity"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span><span class="track-desc" data-i18n="cybersecurityDesc">Learn digital safety and cybersecurity from trusted global providers.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+        </div>
+        <div class="trust-strip"><span>HARVARD</span><span>UNIVERSITY OF HELSINKI</span><span>C++ INSTITUTE</span><span>freeCodeCamp</span><span>CISCO</span><span>IBM</span><span>KAGGLE</span><span>NVIDIA</span></div>
+      </section>
+
+
       <section class="page" id="page-catalog">
         <div class="page-intro"><div class="eyebrow muted" data-i18n="learningLibrary">LEARNING LIBRARY</div><h1 id="catalogTitle">AI Courses</h1><p id="catalogSubtitle">Learn from trusted sources. Check every certificate detail before you enroll.</p></div>
         <div class="filter-bar glass">
@@ -204,6 +254,7 @@
   <script defer src="js/offline.js?v=20261219i"></script>
   <script defer src="js/password-eye.js?v=20261219i"></script>
   <script defer src="js/home2.js?v=20261219b"></script>
+  <script defer src="js/phone-home.js?v=20261220a"></script>
   <script defer src="js/reveal.js?v=20261219j"></script>
   <script defer src="js/pagefade.js?v=20261219i"></script>
   <script defer src="js/mark-shine.js?v=20261218a"></script>
