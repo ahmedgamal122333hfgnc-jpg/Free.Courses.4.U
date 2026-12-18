@@ -1,0 +1,734 @@
+/* ===== Home v4 — the photograph as the page, glass on top =====
+   Ahmed's night landscape is no longer a card at the top of the home page: it
+   is a fixed layer behind the whole page, so the content travels over it and
+   the image stays put. A fixed layer is used instead of background-attachment:
+   fixed, which iOS Safari refuses to hold still.
+   The four tracks open as a glass layer over the hero instead of scrolling the
+   page down to a section. Nothing outside the home page changes. */
+
+@font-face {
+  font-family: 'FC Display';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../assets/fonts/fc-display.woff2') format('woff2');
+}
+
+#page-home { padding: 0; }
+body.fx-home { overflow: hidden; }
+/* The same lock, decided in CSS at first paint. hero.js adds .fx-home only
+   after it runs, and that late class made the full-viewport layers grow by the
+   width of the scrollbar the page had at first paint - a 7px jump the browser
+   counted as a layout shift of 0.8. :has() applies it from the first frame. */
+html:has(#page-home.active),
+body:has(#page-home.active) { overflow: hidden; }
+/* the home page is one screen: the footer line belongs to the other pages */
+body.fx-home .footer { display: none; }
+
+/* the brand is one word: the red tail sits tight against the white head,
+   with no letter-space gap at the join */
+.brand b i { letter-spacing: 0; margin-left: 0; color: inherit; }
+
+/* the approved mark replaces the drawn placeholder: same box, same place,
+   the artwork simply fills it */
+.brand .brand-mark:has(.brand-img) { background: none; border-color: transparent; box-shadow: none; }
+.brand-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- the fixed backdrop ---------- */
+.fx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+  background-color: #0B0B0B;
+  /* blood red bleeding into black: the lit red sits where the moon used to,
+     and the field falls away to ink at the edges and along the foot */
+  background-image:
+    radial-gradient(64% 52% at 74% 30%, rgba(225, 91, 105, .34) 0%, rgba(187, 38, 56, .30) 18%, rgba(139, 13, 26, .30) 40%, rgba(28, 5, 8, .70) 64%, rgba(11, 11, 11, 0) 82%),
+    radial-gradient(86% 66% at 6% 92%, rgba(139, 13, 26, .20) 0%, rgba(11, 11, 11, 0) 60%),
+    linear-gradient(158deg, #120407 0%, #080808 52%, #0B0B0B 100%);
+}
+/* daylight: the same red, thinning into cream */
+body.light .fx-backdrop {
+  /* daylight used to be a cream field with a red bloom on it. He wants red to
+     lead, so the field itself is the red now and cream is only the highlight
+     the light makes on it. */
+  background-color: #8B0D1A;
+  background-image:
+    radial-gradient(70% 56% at 76% 26%, rgba(235, 118, 130, .52) 0%, rgba(203, 66, 82, .40) 24%, rgba(150, 20, 36, .26) 54%, rgba(139, 13, 26, 0) 84%),
+    radial-gradient(92% 72% at 8% 94%, rgba(58, 3, 10, .50) 0%, rgba(139, 13, 26, 0) 64%),
+    linear-gradient(158deg, #a0142a 0%, #8B0D1A 48%, #6d0815 100%);
+}
+body.fx-home .fx-backdrop { opacity: 1; }
+/* the old red ambience would tint the photograph: it is the backdrop now */
+body.fx-home .ambient { display: none; }
+html:not(.fx-js) .fx-backdrop { opacity: 1; }
+
+/* his monogram, standing where the tree and the moon were */
+.fx-mark {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  height: auto;
+  transform: translateY(-50%);
+  display: block;
+  opacity: .95;
+  filter: drop-shadow(0 26px 60px rgba(0, 0, 0, .55));
+}
+body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
+.fx-mark.mark-ink { display: none; }
+/* daylight is a red field now, so the hero seal stays cream like the name on
+   it. The bar and the About page keep the ink mark: their ground is still pale. */
+body.light .fx-mark.mark-ink { display: none; }
+body.light .fx-mark.mark-ivory { display: block; }
+
+/* ---------- the light that crosses his monogram ----------
+   A band of light clipped to the drawing itself, so it runs inside the strokes
+   and never becomes a box. It drifts across on its own, and it follows a
+   pointer or a finger when there is one. Transform and opacity only. */
+.fx-mark-shine {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity .3s ease;
+  -webkit-mask: url("../assets/images/monogram/monogram.svg") center / contain no-repeat;
+  mask: url("../assets/images/monogram/monogram.svg") center / contain no-repeat;
+}
+body.light .fx-mark-shine {
+  -webkit-mask-image: url("../assets/images/monogram/monogram-ink.svg");
+  mask-image: url("../assets/images/monogram/monogram-ink.svg");
+}
+.fx-mark-shine::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .55) 38%,
+    rgba(255, 255, 255, .95) 50%,
+    rgba(255, 233, 235, .75) 62%,
+    rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-130%);
+  animation: markShine 7s ease-in-out infinite;
+  will-change: transform;
+}
+/* at night the mark is already cream, so the light on it is the brand red */
+body:not(.light) .fx-mark-shine::after {
+  background: linear-gradient(100deg,
+    rgba(225, 91, 105, 0) 0%,
+    rgba(225, 91, 105, .30) 34%,
+    rgba(240, 120, 133, .95) 50%,
+    rgba(255, 236, 238, .85) 60%,
+    rgba(225, 91, 105, 0) 100%);
+}
+/* while a pointer or a finger is on the page the sweep is theirs */
+body.mark-live .fx-mark-shine { opacity: 1; }
+body.mark-live .fx-mark-shine::after {
+  animation: none;
+  transform: translateX(calc(var(--shine, 0) * 330% - 130%));
+  transition: transform .12s linear;
+}
+@keyframes markShine {
+  0%, 58% { transform: translateX(-130%); }
+  88%, 100% { transform: translateX(330%); }
+}
+@media (max-width: 900px) {
+  .fx-mark-shine {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    width: min(46vw, 205px);
+    transform: translate(-50%, -50%);
+  }
+}
+body[dir="rtl"] .fx-mark-shine { right: auto; left: clamp(18px, 5vw, 90px); }
+body[dir="rtl"] .fx-mark-shine::after { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-mark-shine { display: none; }
+}
+
+/* the shade the type needs: the sky is knocked back on the left, the bottom of
+   the page is darkened so the strip and any content below stay readable */
+.fx-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(96deg, rgba(11, 11, 11, .58) 0%, rgba(11, 11, 11, .40) 30%, rgba(11, 11, 11, .10) 58%, rgba(11, 11, 11, 0) 76%),
+    linear-gradient(180deg, rgba(11, 11, 11, .30) 0%, rgba(11, 11, 11, 0) 26%, rgba(11, 11, 11, .12) 62%, rgba(11, 11, 11, .38) 100%);
+}
+body.light .fx-backdrop-veil {
+  /* the daylight ground is red now, so the shade under the type is red-black
+     rather than the cream that used to sit under dark ink */
+  background:
+    linear-gradient(96deg, rgba(46, 2, 8, .54) 0%, rgba(46, 2, 8, .32) 32%, rgba(46, 2, 8, .07) 60%, rgba(46, 2, 8, 0) 78%),
+    linear-gradient(180deg, rgba(46, 2, 8, .26) 0%, rgba(46, 2, 8, 0) 28%, rgba(46, 2, 8, .10) 62%, rgba(46, 2, 8, .34) 100%);
+}
+
+/* ---------- which theme wears what ----------
+   The ground is a gradient now, so the light theme can go back to its own ink:
+   dark type on cream, with the glass panels frosted white instead of smoked. */
+body.light .fx-title,
+body.light .fx-row-title { color: #FCF4ED; }
+body.light .fx-tag { color: #f1d7d6; }
+body.light .fx-hero .eyebrow { color: #b8303f; }
+body.light .fx-card {
+  color: #23191a;
+  background: rgba(252, 246, 242, .60);
+  border-color: rgba(255, 255, 255, .46);
+  box-shadow: 0 12px 26px rgba(60, 4, 12, .16), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+body.light .fx-card-num { color: #9c3a45; }
+body.light .fx-card:hover { background: rgba(255, 251, 248, .74); border-color: rgba(255, 255, 255, .72); }
+body.light .fx-trust .trust-strip {
+  color: #4d2a2d;
+  background: rgba(252, 246, 242, .52);
+  border-color: rgba(255, 255, 255, .38);
+}
+
+/* ---------- the home bar is glass over the ground ----------
+   On the home page the bar is frosted glass in both themes: smoked over the
+   night field, white over the cream. His monogram takes the place of the old
+   mark, ivory on the dark bar and ink on the pale one. */
+body .sidebar,
+body .topbar {
+  background: rgba(14, 11, 13, .26);
+  border-color: rgba(245, 242, 237, .14);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+body.light .sidebar,
+body.light .topbar {
+  background: rgba(255, 255, 255, .28);
+  border-color: rgba(30, 20, 20, .12);
+}
+body.light.fx-home .sidebar .brand b { color: #191516; }
+body.light.fx-home .sidebar .brand b i { color: inherit; }
+body.light .brand b i { color: inherit; }
+/* the monogram follows the ground it actually sits on.
+   The home bar turns pale by day, so the ink cut belongs there and nowhere
+   else: every other page keeps its smoked bar in daylight, and an ink mark
+   on that bar disappears. */
+.brand-mark .mark-ink { display: none; }
+body.light.fx-home .brand-mark .mark-ink { display: block; }
+body.light.fx-home .brand-mark .mark-ivory { display: none; }
+/* the bar is pale in daylight on every page, so every page needs the ink mark */
+body.light .brand-mark .mark-ink { display: block; }
+body.light .brand-mark .mark-ivory { display: none; }
+body.light .brand-mark { background: none; border-color: transparent; box-shadow: none; }
+/* the welcome panel is its own ground: it turns white by day on any page, so
+   its mark flips with the theme, not with the page. */
+.welcome-brand .brand-mark .mark-ink { display: none; }
+body.light .welcome-brand .brand-mark .mark-ink { display: block; }
+body.light .welcome-brand .brand-mark .mark-ivory { display: none; }
+
+/* ---------- the hero: type on the photograph, the four tracks along its foot ---------- */
+.fx-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* empty air, the name, the four cards, the strip: the name sits centred and
+     the cards come to rest directly on top of the institutions strip */
+  grid-template-rows: 1fr auto auto auto;
+  align-items: center;
+  gap: clamp(12px, 2.4vh, 26px);
+  /* one screen: the name, the four tracks, the strip, and nothing to scroll to.
+     The 76px is the floating top bar, so the hero fills exactly the rest. */
+  min-height: calc(100svh - 76px);
+  padding: 4px 0 2px;
+}
+
+/* no scrim over the photograph: the type sits on the clean image */
+.fx-veil { display: none; }
+
+/* Arabic runs the other way: the copy moves to the right, so the mark takes
+   the left side there instead of sitting underneath the name. */
+body[dir="rtl"] .fx-mark { right: auto; left: clamp(18px, 5vw, 90px); }
+
+.fx-copy {
+  position: relative;
+  z-index: 1;
+  grid-row: 2;
+  max-width: 70%;
+  align-self: center;
+  padding: clamp(8px, 2.4vh, 30px) 0 0 clamp(28px, 4.4vw, 66px);
+}
+
+.fx-hero .eyebrow { color: #e8848f; }
+/* by day the pale red eyebrow washed out on the cream ground, so it keeps the
+   same red family at a weight that reads */
+body.light .fx-hero .eyebrow { color: #ffd3d8; }
+
+.fx-title {
+  /* engraved Roman capitals, the same voice as the seal */
+  font-family: 'Cinzel', 'FC Display', "DM Sans", serif;
+  text-transform: uppercase;
+  letter-spacing: .012em;
+  font-weight: 700;
+  font-size: clamp(50px, 9.6vw, 156px);
+  line-height: .92;
+  letter-spacing: .004em;
+  margin: 18px 0 0;
+  color: #F5F2ED;
+  text-wrap: balance;
+}
+.fx-name-alt { color: inherit; }
+
+.fx-tag {
+  margin: 18px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: #cbbfbd;
+}
+
+.fx-actions { margin-top: 26px; display: flex; align-items: center; gap: 16px; }
+
+.fx-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #14100f;
+  background: #F5F2ED;
+  padding: 9px 9px 9px 24px;
+  border-radius: 999px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  transition: transform .25s, box-shadow .25s, background .25s;
+}
+.fx-cta b {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #8B0D1A; color: #fff;
+  font-size: 15px; line-height: 1;
+  transition: transform .3s, background .3s;
+}
+.fx-cta:hover { transform: translateY(-2px); box-shadow: 0 24px 54px rgba(0, 0, 0, .55); background: #fff; }
+.fx-cta:hover b { transform: rotate(45deg); background: #bb2638; }
+.fx-cta:active { transform: scale(.97); }
+.fx-cta:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 4px; }
+
+
+/* the top bar floats on the photograph: a soft scrim under it keeps the trust
+   strip from showing through the gaps around the bar */
+body.fx-home .topbar { position: relative; }
+
+/* ---------- the four tracks: one row along the foot of the hero ---------- */
+.fx-fold { grid-row: 3; padding: 0 clamp(14px, 3vw, 44px); }
+.fx-row-title {
+  margin: 0 0 clamp(8px, 1.4vh, 14px);
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: #F5F2ED;
+}
+.fx-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 16px);
+}
+
+.fx-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: clamp(88px, 9vw, 112px);
+  padding: clamp(10px, 1.1vw, 16px);
+  border-radius: 16px;
+  border: 1px solid rgba(245, 242, 237, .18);
+  background: rgba(15, 13, 15, .58);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  color: #F5F2ED;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .25s, border-color .25s, background .25s;
+}
+.fx-card-icon { display: block; width: 22px; height: 22px; color: #e06b79; }
+.fx-card-icon svg { width: 100%; height: 100%; display: block; }
+.fx-card-name { font-size: clamp(11px, 1.05vw, 14px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.fx-card-num { font-size: 9.5px; letter-spacing: .14em; color: #a99e9b; }
+.fx-card:hover { border-color: rgba(225, 91, 105, .55); background: rgba(28, 18, 21, .72); }
+
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-card { background: rgba(15, 13, 15, .9); }
+}
+
+/* before the button: the row waits a little lower, unseen. Then it rises. */
+html.fx-js .fx-fold:not(.is-open) .fx-card {
+  opacity: 0 !important;
+  transform: translateY(30px) !important;
+}
+html.fx-js .fx-fold .fx-card {
+  transition: opacity .45s ease, transform .6s cubic-bezier(.2, .7, .2, 1), border-color .25s, background .25s;
+}
+html.fx-js .fx-fold.is-open .fx-card { opacity: 1 !important; transform: none !important; }
+html.fx-js .fx-fold.is-open .fx-card:hover { transform: translateY(-3px) !important; }
+html.fx-js .fx-fold.is-open .fx-card:nth-child(1) { transition-delay: .05s, .05s, 0s, 0s; }
+html.fx-js .fx-fold.is-open .fx-card:nth-child(2) { transition-delay: .11s, .11s, 0s, 0s; }
+html.fx-js .fx-fold.is-open .fx-card:nth-child(3) { transition-delay: .17s, .17s, 0s, 0s; }
+html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s, 0s, 0s; }
+
+/* "Start exploring" belongs to the four domains: it arrives with them, not
+   before them. Hidden without taking anything out of the layout, so opening
+   the row cannot move the name. */
+html.fx-js .fx-fold:not(.is-open) .fx-row-title {
+  opacity: 0;
+  transform: translateY(10px);
+}
+html.fx-js .fx-fold .fx-row-title {
+  transition: opacity .4s ease .06s, transform .5s cubic-bezier(.2, .7, .2, 1) .06s;
+}
+html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
+
+/* the strip of names, in a thin sheet of glass under the hero */
+.fx-trust { grid-row: 4; margin: 0; }
+.fx-trust .trust-strip {
+  padding: 14px 2%;
+  margin: 0 0 4px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 242, 237, .10);
+  background: rgba(10, 9, 11, .42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #b9aeab;
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-trust .trust-strip { background: rgba(10, 9, 11, .78); }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 900px) {
+  .fx-hero {
+    min-height: calc(100svh - 70px);
+    /* the phone has more air than the laptop: share it above and below the
+       name so the name lands on the middle of the screen */
+    grid-template-rows: 1fr auto .3fr auto auto;
+    gap: 10px;
+    padding: 4px 0 2px;
+  }
+  .fx-copy { grid-row: 2; }
+  .fx-fold { grid-row: 4; }
+  .fx-trust { grid-row: 5; }
+  .fx-copy { padding: 6px 0 0 18px; }
+  .fx-row-title { font-size: 14px; margin-bottom: 8px; }
+  .fx-fold { padding: 0 12px 2px; }
+  .fx-row { gap: 7px; }
+  .fx-card { min-height: 84px; padding: 9px 8px; border-radius: 13px; gap: 6px; }
+  .fx-card-icon { width: 17px; height: 17px; }
+  .fx-card-name { font-size: 10.5px; }
+  .fx-card-num { display: none; }
+  /* 320px class screens: the four tiles stay in one row like the 390px layout,
+     but the type has to shrink with them or the long labels run outside */
+  @media (max-width: 360px) {
+    .fx-card { padding: 8px 5px; }
+    .fx-card-name { font-size: 8.5px; letter-spacing: -.02em; overflow-wrap: break-word; }
+    .fx-card-icon { width: 15px; height: 15px; }
+  }
+  .fx-copy { max-width: 100%; padding: 0 22px; }
+  .fx-title { font-size: clamp(34px, 10.4vw, 56px); margin-top: 16px; }
+  .fx-tag { margin-top: 14px; font-size: 10px; letter-spacing: .28em; }
+  .fx-actions { margin-top: 22px; }
+  .fx-veil {
+    background: linear-gradient(0deg, rgba(7, 7, 10, .8) 0%, rgba(7, 7, 10, .42) 34%, rgba(7, 7, 10, .04) 62%, rgba(7, 7, 10, 0) 100%);
+  }
+  /* the monogram rides above the name on a tall screen */
+  .fx-mark {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    width: min(46vw, 205px);
+    opacity: .55;
+  }
+  body.light .fx-mark { opacity: .78; }
+  .fx-copy::before {
+    content: "";
+    position: absolute;
+    inset: -8% -16% -12% -12%;
+    z-index: -1;
+    border-radius: 46px;
+    pointer-events: none;
+    background: radial-gradient(118% 96% at 10% 50%,
+                rgba(11, 11, 11, .58) 0%,
+                rgba(11, 11, 11, .40) 40%,
+                rgba(11, 11, 11, .12) 66%,
+                rgba(11, 11, 11, 0) 84%);
+  }
+  /* on the red ground a shaded halo showed as a band across the phone, so the
+     veil does the shading here and the halo is gone */
+  body.light .fx-copy::before { background: none; }
+  .fx-trust .trust-strip { padding: 14px 3%; margin-bottom: 22px; font-size: 9px; }
+
+  .fx-fold { padding: 4px 0 34px; }
+  #page-home .fx-panel .section-heading { display: flex; margin: 2px 2% 14px; }
+  .fx-panel .section-heading h2 { font-size: 21px; }
+  .fx-panel .section-heading p { display: none; }
+}
+
+@media (max-width: 760px) {
+  .fx-panel .track-grid { display: none; }
+  .fx-panel .mobile-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; }
+}
+
+/* ---------- right-to-left: mirror the photograph and the type together ---------- */
+/* mirroring was for the photograph; the monogram keeps its own placement */
+body[dir=rtl] .fx-backdrop img:not(.fx-mark) { transform: scaleX(-1); }
+body[dir=rtl] .fx-backdrop-veil { transform: scaleX(-1); }
+body[dir=rtl] .fx-veil { transform: scaleX(-1); }
+body[dir=rtl] .fx-copy {
+  margin-left: auto;
+  padding-left: 0;
+  padding-right: clamp(28px, 4.4vw, 66px);
+  text-align: right;
+}
+body[dir=rtl] .fx-tag { letter-spacing: .2em; }
+body[dir=rtl] .fx-title { letter-spacing: .012em; font-family: 'Cinzel', 'FC Display', sans-serif; }
+
+/* ---------- the row answers the pointer: one card lights, the rest recede ----------
+   Only where a real pointer can hover: on a touch screen the cards keep exactly
+   the resting state they have now, and nothing is left lit after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  html.fx-js .fx-fold.is-open .fx-card {
+    transition: transform .16s cubic-bezier(.32, .72, .28, 1),
+                opacity .16s ease,
+                filter .16s ease,
+                border-color .16s ease,
+                background .16s ease,
+                box-shadow .16s ease;
+  }
+  html.fx-js .fx-fold.is-open .fx-row:hover .fx-card:not(:hover) {
+    transform: scale(.955) !important;
+    opacity: .55 !important;
+    filter: brightness(.66) saturate(.8);
+  }
+  html.fx-js .fx-fold.is-open .fx-card:hover {
+    transform: scale(1.045) !important;
+    opacity: 1 !important;
+    filter: none;
+    border-color: rgba(225, 91, 105, .78);
+    /* glass on glass: a thin lit pane, not a dark slab over the ground */
+    background: rgba(30, 20, 24, .26);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .30),
+                0 0 0 1px rgba(225, 91, 105, .30),
+                inset 0 1px 0 rgba(255, 255, 255, .18);
+    z-index: 2;
+  }
+  html.fx-js body.light .fx-fold.is-open .fx-card:hover {
+    background: rgba(255, 252, 249, .62);
+    border-color: rgba(255, 255, 255, .85);
+    box-shadow: 0 20px 40px rgba(60, 4, 12, .22),
+                0 0 0 1px rgba(255, 255, 255, .55),
+                inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  html.fx-js body.light .fx-fold.is-open .fx-row:hover .fx-card:not(:hover) {
+    filter: none;
+    opacity: .5 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.fx-js .fx-fold .section-heading,
+  html.fx-js .fx-fold .track-card,
+  html.fx-js .fx-fold .mt-card { transition: none; transform: none; }
+  .fx-cta, .fx-cta b { transition: none; }
+}
+
+/* ---------- premium glass, across the whole interface ----------
+   Every surface on the site is the same material: a frosted pane with a lit top
+   edge, a hairline border and a soft shadow under it. Surfaces only - no layout
+   is touched, so the catalogue, the player and the account pages keep their
+   arrangement. */
+.glass:not(.sidebar),
+.filter-bar,
+.course-card,
+.institution-card,
+.cert-explain,
+.about-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015));
+  border: 1px solid rgba(245, 242, 237, .13);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  backdrop-filter: blur(26px) saturate(145%);
+}
+body.light .glass:not(.sidebar),
+body.light .filter-bar,
+body.light .course-card,
+body.light .institution-card,
+body.light .cert-explain,
+body.light .about-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42));
+  border-color: rgba(30, 20, 20, .10);
+  box-shadow: 0 22px 50px rgba(60, 25, 30, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .glass:not(.sidebar), .filter-bar, .course-card, .institution-card, .cert-explain, .about-card { background-color: rgba(22, 17, 19, .92); }
+  body.light .glass:not(.sidebar), body.light .filter-bar, body.light .course-card,
+  body.light .institution-card, body.light .cert-explain, body.light .about-card { background-color: rgba(255, 255, 255, .92); }
+}
+
+/* the bar is glass over a pale ground in daylight: the nav has to be ink again.
+   home11 left it near-white for the old photograph bar. */
+body.light.fx-home .nav-link:not(.account-nav-link) { color: #6b615f; }
+body.light.fx-home .nav-link:not(.account-nav-link):hover { color: #281b1d; }
+body.light.fx-home .nav-link.active:not(.account-nav-link),
+body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
+
+
+/* ---------- daylight on a pale bar: ink, everywhere ----------
+   The bar is now the same glass on every page, so the type it carries cannot
+   stay the ivory that was built for a dark slab. These rules come last and are
+   scoped to .sidebar/.topbar so they win over the older per-page colours. */
+body.light .sidebar .brand b { color: #191516; }
+body.light .sidebar .brand small { color: #6f6560; }
+body.light .sidebar .nav-link:not(.account-nav-link) { color: rgba(25, 21, 22, .74); }
+body.light .sidebar .nav-link:hover,
+body.light .sidebar .nav-link:focus-visible { color: #8B0D1A; }
+body.light .sidebar .nav-link.active { color: #191516; }
+body.light .sidebar .nav-icon { color: #a11d2e; }
+body.light .sidebar .nav-count { color: #8B0D1A; border-color: rgba(139, 13, 26, .28); }
+body.light .sidebar .side-label { color: #7c716d; }
+body.light .sidebar .pill-btn,
+body.light .sidebar .icon-btn {
+  color: #191516;
+  background: rgba(255, 255, 255, .52);
+  border-color: rgba(30, 20, 20, .14);
+}
+body.light .sidebar .pill-btn:hover,
+body.light .sidebar .icon-btn:hover { background: rgba(255, 255, 255, .78); }
+body.light .topbar .breadcrumb,
+body.light .topbar .breadcrumb b { color: #6f6560; }
+body.light .topbar .breadcrumb strong { color: #191516; }
+body.light .topbar .icon-btn { color: #191516; background: rgba(255, 255, 255, .52); border-color: rgba(30, 20, 20, .14); }
+
+/* ---------- the sign-in card is glass like the rest of the interface ----------
+   It used to be its own dark slab with a red glow. Same panel material as the
+   cards now, so the interface is one material top to bottom. */
+.account-auth-card {
+  color: #FBF4EF;
+  /* thinner than before: the ground shows through the panel. Readability comes
+     from a heavier type weight and a stronger frost, not from opacity. */
+  background: linear-gradient(150deg, rgba(34, 20, 24, .20), rgba(12, 10, 11, .14));
+  border-color: rgba(245, 242, 237, .22);
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(36px) saturate(150%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.account-auth-card h2 { color: #FFF7F1; font-weight: 800; }
+.account-auth-card p { color: #F3E6E1; font-weight: 500; }
+.account-auth-card .account-field label { color: #F6EBE6; font-weight: 600; }
+.account-auth-kicker { color: #ffb9c1; font-weight: 700; }
+body.light .account-auth-card {
+  color: #1d1415;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(250, 243, 239, .16));
+  border-color: rgba(255, 255, 255, .58);
+  box-shadow: 0 30px 80px rgba(50, 3, 10, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+body.light .account-auth-card h2 { color: #17090b; font-weight: 800; }
+body.light .account-auth-card p { color: #2b1d1f; font-weight: 500; }
+body.light .account-auth-card .account-field label { color: #241718; font-weight: 600; }
+body.light .account-auth-kicker { color: #8B0D1A; font-weight: 700; }
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .account-auth-card { background: rgba(22, 17, 19, .94); }
+  body.light .account-auth-card { background: rgba(250, 246, 243, .96); }
+}
+
+/* ---------- the seal is the way to About ----------
+   He looked for an About page and could not find one: on a phone the sidebar
+   link to it is hidden, and on the desktop it sits at the bottom of the bar.
+   The mark in the hero is the obvious door, so it is one. Invisible hit area,
+   exactly over the drawing, with a focus ring for the keyboard. */
+.fx-mark-link {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.fx-mark-link:focus-visible {
+  outline: 2px solid rgba(225, 91, 105, .85);
+  outline-offset: 6px;
+}
+body[dir="rtl"] .fx-mark-link { right: auto; left: clamp(18px, 5vw, 90px); }
+@media (max-width: 900px) {
+  .fx-mark-link {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    width: min(46vw, 205px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* the About page carried the old 4U tile; his seal takes its place */
+.about-mark { border: 0; background: none; box-shadow: none; }
+.about-mark .about-seal { width: min(100%, 168px); height: auto; display: block; }
+.about-mark small { color: #d76a77; }
+body.light .about-mark { background: none; border: 0; box-shadow: none; }
+body.light .about-mark small { color: #8B0D1A; }
+.about-mark .mark-ink { display: none; }
+body.light .about-mark .mark-ink { display: block; }
+body.light .about-mark .mark-ivory { display: none; }
+
+/* ---------- daylight on the inner pages leans red too ----------
+   The home page is a red field now; the catalogue cannot stay bone cream or the
+   site reads as two different products. The ground and the panels take a red
+   cast, light enough that the ink type keeps its contrast. */
+body.light { --bg: #f0e2de; }
+body.light .glass:not(.sidebar),
+body.light .filter-bar,
+body.light .course-card,
+body.light .institution-card,
+body.light .cert-explain,
+body.light .about-card {
+  background-image: linear-gradient(180deg, rgba(255, 247, 245, .82), rgba(252, 233, 229, .56));
+  border-color: rgba(139, 13, 26, .16);
+}
+body.light .course-card:hover { border-color: rgba(139, 13, 26, .40); }
+body.light .results-row,
+body.light .section-heading p,
+body.light .page-intro p { color: #6d5a58; }
+
+/* the brand type is ink on every pale bar, phone included */
+body.light .brand b { color: #191516; }
+body.light .brand small { color: #6f6560; }
+body.light .brand b i { color: inherit; }
+
+/* the phone bar carries the trail, and on the pale bar its first word washed
+   out: it gets the same ink weight as the page name beside it */
+body.light .topbar .breadcrumb { opacity: 1; }
+body.light .topbar .breadcrumb b,
+body.light .topbar .breadcrumb span { color: #4b3b3d; }
