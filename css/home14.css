@@ -81,10 +81,17 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
 }
 body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
 .fx-mark.mark-ink { display: none; }
-/* daylight is a red field now, so the hero seal stays cream like the name on
-   it. The bar and the About page keep the ink mark: their ground is still pale. */
-body.light .fx-mark.mark-ink { display: none; }
-body.light .fx-mark.mark-ivory { display: block; }
+/* he wants the seal black in daylight, not cream, so it gets a plain cream
+   plate behind it: the black reads exactly as it does on the About page and the
+   red field still leads everything around it. */
+body.light .fx-mark.mark-ink { display: block; }
+body.light .fx-mark.mark-ivory { display: none; }
+body.light .fx-mark {
+  background: radial-gradient(circle closest-side, #F8F1E9 0 91%, rgba(248, 241, 233, .88) 96%, rgba(248, 241, 233, 0) 100%);
+  border-radius: 50%;
+  opacity: 1;
+  filter: drop-shadow(0 20px 40px rgba(48, 3, 10, .34));
+}
 
 /* ---------- the light that crosses his monogram ----------
    A band of light clipped to the drawing itself, so it runs inside the strokes
@@ -732,3 +739,9 @@ body.light .brand b i { color: inherit; }
 body.light .topbar .breadcrumb { opacity: 1; }
 body.light .topbar .breadcrumb b,
 body.light .topbar .breadcrumb span { color: #4b3b3d; }
+
+/* the cream plate has to stay solid on the phone too, where the hero mark
+   otherwise fades into the field */
+@media (max-width: 900px) {
+  body.light .fx-mark { opacity: 1; }
+}
