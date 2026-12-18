@@ -910,14 +910,10 @@
     }
   }
   function nameDataButton() {
+    /* the button's own words are its accessible name; the explanation stays in
+       the title tooltip, so the name never goes stale when the language changes */
     var b = document.getElementById("dataBtn");
-    if (!b) return;
-    var visible = (b.textContent || "").replace(/\s+/g, " ").trim();
-    if (!visible) return;
-    var arabic = /[\u0600-\u06FF]/.test(visible);
-    b.setAttribute("aria-label", visible + (arabic
-      ? " - hold the video until you press play, to save data"
-      : " - hold the video until you press play, to save data"));
+    if (b && b.getAttribute("aria-label")) b.removeAttribute("aria-label");
   }
   function applyA11y() { promoteChooserHeadings(); nameDataButton(); }
   document.addEventListener("DOMContentLoaded", applyA11y);
