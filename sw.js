@@ -2,18 +2,20 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-18c";
+const VERSION = "2026-12-18d";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
 
-/* The only other origins worth keeping offline: fonts and the Supabase client
-   library. Every other cross-origin request goes straight to the network. */
-const ASSET_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
+/* The fonts are part of the site now (css/fonts.css and assets/fonts), so the
+   only other origin worth keeping offline is the Supabase client library.
+   Every other cross-origin request goes straight to the network. */
+const ASSET_HOSTS = /^(cdn\.jsdelivr\.net|unpkg\.com)$/;
 
 const CORE = [
   "./",
   "index.html",
+  "css/fonts.css",
   "css/styles.css",
   "css/tracks.css",
   "css/code-box.css",
@@ -22,17 +24,22 @@ const CORE = [
   "learn.html",
   "css/learn.css",
   "js/lessons-data.js",
+  "js/lessons-index.js",
   "js/quizzes-data.js",
   "js/learn.js",
   "js/boot.js",
   "js/app.js",
   "js/tracks.js",
   "js/supabase-config.js",
+  "js/sdk.js",
   "js/account-system.js",
   "js/password-eye.js",
   "js/code-box.js",
   "js/offline.js",
   "assets/images/default-avatar.svg",
+  "assets/fonts/dm-sans-latin.woff2",
+  "assets/fonts/cairo-latin.woff2",
+  "assets/fonts/cairo-arabic.woff2",
   "manifest.webmanifest",
   "assets/images/icon-192.png",
   "assets/images/icon-512.png",
