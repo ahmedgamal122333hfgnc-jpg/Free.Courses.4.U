@@ -1,8 +1,8 @@
-/* Lumaxeon — offline app shell.
+/* Ardisce — offline app shell.
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-19a";
+const VERSION = "2026-12-19b";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -53,7 +53,7 @@ const CORE = [
 
 const FALLBACK = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B0B0B">
-<title>Lumaxeon</title><style>
+<title>Ardisce</title><style>
 html,body{margin:0;height:100%;background:#0B0B0B;color:#fff;font-family:"Cairo","DM Sans",system-ui,sans-serif}
 .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
 .mark{display:flex;gap:5px;align-items:flex-end;height:34px}
