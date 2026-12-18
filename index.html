@@ -16,7 +16,9 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css?v=20261218a">
   <link rel="stylesheet" href="css/styles.css?v=20261218d">
-  <link rel="stylesheet" href="css/tracks.css?v=20261218f">
+  <link rel="stylesheet" href="css/tracks.css?v=20261218e">
+  <link rel="stylesheet" href="css/home.css?v=20261219b">
+  <link rel="stylesheet" href="css/transitions.css?v=20261219a">
   <link rel="stylesheet" href="css/code-box.css">
   <link rel="stylesheet" href="css/profile-photo.css?v=20261216b">
   <link rel="stylesheet" href="css/account-card.css?v=20261217a">
@@ -83,42 +85,29 @@
       </header>
 
       <section class="page active" id="page-home">
-        <div class="hero">
-          <div class="hero-copy">
+        <div class="hx-hero">
+          <div class="hx-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span></div>
             <h1 data-i18n="heroTitle">Knowledge is free.<br><em>Your future is priceless.</em></h1>
-          <p data-i18n="heroText">Explore carefully selected AI, English, programming, and cybersecurity courses from trusted institutions — without paying for access.</p>
-            <div class="mobile-tracks" role="group" aria-label="Choose a learning track">
-              <button class="mt-card" data-go="ai" type="button"><span class="mt-arrow" aria-hidden="true">↗</span><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="mt-name">AI <small>01</small></span></button>
-              <button class="mt-card en-track" data-go="english" type="button"><span class="mt-arrow" aria-hidden="true">↗</span><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="mt-name">English <small>02</small></span></button>
-              <button class="mt-card programming-track" data-go="programming" type="button"><span class="mt-arrow" aria-hidden="true">↗</span><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="mt-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span></button>
-              <button class="mt-card cybersecurity-track" data-go="cybersecurity" type="button"><span class="mt-arrow" aria-hidden="true">↗</span><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="mt-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span></button>
-            </div>
+            <p class="hx-ar" lang="ar" dir="rtl">المعرفة مجانية. مستقبلك لا يقدّر بثمن.</p>
+            <p data-i18n="heroText">Explore carefully selected AI, English, programming, and cybersecurity courses from trusted institutions — without paying for access.</p>
             <div class="hero-actions">
               <button class="primary-btn" data-go="ai"><span data-i18n="explore">Explore courses</span><b>↗</b></button>
               <button class="text-btn" data-go="about"><span data-i18n="meet">About the project</span> <b>→</b></button>
             </div>
             <div class="hero-proof"><span class="proof-line"></span><span data-i18n="proof">A smarter way to learn, without the price tag.</span></div>
           </div>
-          <div class="hero-art ring-stage" role="group" aria-label="Choose a learning track">
-            <div class="ring-orbit ring-orbit-a"></div><div class="ring-orbit ring-orbit-b"></div>
-            <div class="orb-core"><span>4U</span><small>LEARN</small></div>
-            <button class="ring-track rt-ai" data-go="ai" type="button">
-              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span>
-              <span class="rt-name">AI <small>01</small></span>
-            </button>
-            <button class="ring-track rt-en en-track" data-go="english" type="button">
-              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span>
-              <span class="rt-name">English <small>02</small></span>
-            </button>
-            <button class="ring-track rt-prog programming-track" data-go="programming" type="button">
-              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span>
-              <span class="rt-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span>
-            </button>
-            <button class="ring-track rt-cyber cybersecurity-track" data-go="cybersecurity" type="button">
-              <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="arrow-circle">↗</span></span>
-              <span class="rt-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span>
-            </button>
+          <div class="hx-art" aria-hidden="true">
+            <div class="hx-glow"></div>
+            <div class="hx-ring"></div><div class="hx-ring b"></div>
+            <video class="hx-video" muted loop playsinline preload="none" width="400" height="400"
+                   poster="assets/images/hero-loop-poster.webp" aria-hidden="true"></video>
+            <picture class="hx-still">
+              <source srcset="assets/images/hero-object.avif" type="image/avif">
+              <img src="assets/images/hero-object.webp" alt="" width="436" height="436" decoding="async" fetchpriority="high">
+            </picture>
+            <div class="hx-pill p1"><span class="sym">✓</span><span class="p1-text">Certificate checked<small>Free, or the terms stated</small></span></div>
+            <div class="hx-pill p2"><span class="sym">↗</span><span class="p2-text">Links straight to the provider<small>No paywall in between</small></span></div>
           </div>
         </div>
         <div class="section-heading">
@@ -200,12 +189,14 @@
   <div class="toast" id="toast" role="status"></div>
   <script defer src="js/lessons-index.js?v=20261218a"></script>
   <script defer src="js/app.js?v=20261218f"></script>
-  <script defer src="js/tracks.js?v=20261218f"></script>
+  <script defer src="js/tracks.js"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/sdk.js?v=20261218c"></script>
-  <script defer src="js/account-system.js?v=20261218f"></script>
+  <script defer src="js/account-system.js?v=20261218e"></script>
   <script defer src="js/code-box.js?v=20261216c"></script>
   <script defer src="js/offline.js?v=20261216d"></script>
   <script defer src="js/password-eye.js?v=20261218a"></script>
+  <script defer src="js/home.js?v=20261219b"></script>
+  <script defer src="js/transitions.js?v=20261219a"></script>
 </body>
 </html>
