@@ -367,8 +367,13 @@ body.light .fx-hero .eyebrow { color: #ffd3d8; }
   font-size: 15px; line-height: 1;
   transition: transform .3s, background .3s;
 }
-.fx-cta:hover { transform: translateY(-2px); box-shadow: 0 24px 54px rgba(0, 0, 0, .55); background: #fff; }
-.fx-cta:hover b { transform: rotate(45deg); background: #bb2638; }
+/* the lit hover is for a real pointer only: on a touch screen the browser can
+   leave hover styling stuck on the button after a tap, which rotates the arrow
+   into a plain right arrow and reads as a different icon */
+@media (hover: hover) {
+  .fx-cta:hover { transform: translateY(-2px); box-shadow: 0 24px 54px rgba(0, 0, 0, .55); background: #fff; }
+  .fx-cta:hover b { transform: rotate(45deg); background: #bb2638; }
+}
 .fx-cta:active { transform: scale(.97); }
 .fx-cta:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 4px; }
 
