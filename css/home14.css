@@ -27,7 +27,7 @@ body.fx-home .footer { display: none; }
 
 /* the brand is one word: the red tail sits tight against the white head,
    with no letter-space gap at the join */
-.brand b i { letter-spacing: 0; margin-left: 0; }
+.brand b i { letter-spacing: 0; margin-left: 0; color: inherit; }
 
 /* the approved mark replaces the drawn placeholder: same box, same place,
    the artwork simply fills it */
@@ -47,17 +47,17 @@ body.fx-home .footer { display: none; }
   /* blood red bleeding into black: the lit red sits where the moon used to,
      and the field falls away to ink at the edges and along the foot */
   background-image:
-    radial-gradient(76% 60% at 74% 30%, rgba(225, 91, 105, .50) 0%, rgba(187, 38, 56, .44) 20%, rgba(139, 13, 26, .42) 42%, rgba(58, 7, 13, .58) 64%, rgba(11, 11, 11, 0) 84%),
-    radial-gradient(90% 70% at 6% 92%, rgba(139, 13, 26, .38) 0%, rgba(11, 11, 11, 0) 62%),
-    linear-gradient(158deg, #1b0509 0%, #0B0B0B 58%, #12060a 100%);
+    radial-gradient(64% 52% at 74% 30%, rgba(225, 91, 105, .34) 0%, rgba(187, 38, 56, .30) 18%, rgba(139, 13, 26, .30) 40%, rgba(28, 5, 8, .70) 64%, rgba(11, 11, 11, 0) 82%),
+    radial-gradient(86% 66% at 6% 92%, rgba(139, 13, 26, .20) 0%, rgba(11, 11, 11, 0) 60%),
+    linear-gradient(158deg, #120407 0%, #080808 52%, #0B0B0B 100%);
 }
 /* daylight: the same red, thinning into cream */
 body.light .fx-backdrop {
   background-color: #eeeae5;
   background-image:
-    radial-gradient(74% 58% at 74% 30%, rgba(170, 20, 38, .64) 0%, rgba(186, 50, 62, .50) 26%, rgba(208, 140, 136, .40) 54%, rgba(238, 234, 229, 0) 80%),
-    radial-gradient(90% 70% at 6% 92%, rgba(190, 60, 70, .22) 0%, rgba(238, 234, 229, 0) 58%),
-    linear-gradient(158deg, #f6efe8 0%, #eeeae5 55%, #e6d9cf 100%);
+    radial-gradient(84% 64% at 74% 30%, rgba(163, 16, 34, .80) 0%, rgba(183, 44, 57, .64) 26%, rgba(205, 126, 122, .48) 56%, rgba(238, 234, 229, 0) 84%),
+    radial-gradient(94% 74% at 6% 92%, rgba(185, 52, 64, .30) 0%, rgba(238, 234, 229, 0) 62%),
+    linear-gradient(158deg, #f4ebe4 0%, #efe4dc 52%, #e6d4c8 100%);
 }
 body.fx-home .fx-backdrop { opacity: 1; }
 /* the old red ambience would tint the photograph: it is the backdrop now */
@@ -81,6 +81,80 @@ body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
 body.light .fx-mark.mark-ink { display: block; }
 body.light .fx-mark.mark-ivory { display: none; }
 
+/* ---------- the light that crosses his monogram ----------
+   A band of light clipped to the drawing itself, so it runs inside the strokes
+   and never becomes a box. It drifts across on its own, and it follows a
+   pointer or a finger when there is one. Transform and opacity only. */
+.fx-mark-shine {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity .3s ease;
+  -webkit-mask: url("../assets/images/monogram/monogram.svg") center / contain no-repeat;
+  mask: url("../assets/images/monogram/monogram.svg") center / contain no-repeat;
+}
+body.light .fx-mark-shine {
+  -webkit-mask-image: url("../assets/images/monogram/monogram-ink.svg");
+  mask-image: url("../assets/images/monogram/monogram-ink.svg");
+}
+.fx-mark-shine::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .55) 38%,
+    rgba(255, 255, 255, .95) 50%,
+    rgba(255, 233, 235, .75) 62%,
+    rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-130%);
+  animation: markShine 7s ease-in-out infinite;
+  will-change: transform;
+}
+/* at night the mark is already cream, so the light on it is the brand red */
+body:not(.light) .fx-mark-shine::after {
+  background: linear-gradient(100deg,
+    rgba(225, 91, 105, 0) 0%,
+    rgba(225, 91, 105, .30) 34%,
+    rgba(240, 120, 133, .95) 50%,
+    rgba(255, 236, 238, .85) 60%,
+    rgba(225, 91, 105, 0) 100%);
+}
+/* while a pointer or a finger is on the page the sweep is theirs */
+body.mark-live .fx-mark-shine { opacity: 1; }
+body.mark-live .fx-mark-shine::after {
+  animation: none;
+  transform: translateX(calc(var(--shine, 0) * 330% - 130%));
+  transition: transform .12s linear;
+}
+@keyframes markShine {
+  0%, 58% { transform: translateX(-130%); }
+  88%, 100% { transform: translateX(330%); }
+}
+@media (max-width: 900px) {
+  .fx-mark-shine {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    width: min(46vw, 205px);
+    transform: translate(-50%, -50%);
+  }
+}
+body[dir="rtl"] .fx-mark-shine { right: auto; left: clamp(18px, 5vw, 90px); }
+body[dir="rtl"] .fx-mark-shine::after { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-mark-shine { display: none; }
+}
+
 /* the shade the type needs: the sky is knocked back on the left, the bottom of
    the page is darkened so the strip and any content below stay readable */
 .fx-backdrop-veil {
@@ -92,8 +166,8 @@ body.light .fx-mark.mark-ivory { display: none; }
 }
 body.light .fx-backdrop-veil {
   background:
-    linear-gradient(96deg, rgba(238, 234, 229, .46) 0%, rgba(238, 234, 229, .22) 34%, rgba(238, 234, 229, 0) 64%),
-    linear-gradient(180deg, rgba(238, 234, 229, .18) 0%, rgba(238, 234, 229, 0) 34%, rgba(238, 234, 229, .28) 100%);
+    linear-gradient(96deg, rgba(238, 234, 229, .34) 0%, rgba(238, 234, 229, .14) 34%, rgba(238, 234, 229, 0) 64%),
+    linear-gradient(180deg, rgba(238, 234, 229, .14) 0%, rgba(238, 234, 229, 0) 34%, rgba(238, 234, 229, .24) 100%);
 }
 
 /* ---------- which theme wears what ----------
@@ -134,7 +208,8 @@ body.light.fx-home .topbar {
   border-color: rgba(30, 20, 20, .12);
 }
 body.light.fx-home .sidebar .brand b { color: #191516; }
-body.light.fx-home .sidebar .brand b i { color: #a11d2e; }
+body.light.fx-home .sidebar .brand b i { color: inherit; }
+body.light .brand b i { color: inherit; }
 /* the monogram follows the ground it actually sits on.
    The home bar turns pale by day, so the ink cut belongs there and nowhere
    else: every other page keeps its smoked bar in daylight, and an ink mark
@@ -195,7 +270,7 @@ body.light .fx-hero .eyebrow { color: #b8253a; }
   color: #F5F2ED;
   text-wrap: balance;
 }
-.fx-name-alt { color: #e15b69; }
+.fx-name-alt { color: inherit; }
 
 .fx-tag {
   margin: 18px 0 0;

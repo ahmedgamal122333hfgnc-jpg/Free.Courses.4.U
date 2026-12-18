@@ -6,7 +6,7 @@
 .learn-top{position:sticky;top:14px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:18px;padding:12px 16px}
 .learn-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text)}
 .learn-brand-text b{display:block;font-size:12.5px;letter-spacing:.09em;white-space:nowrap}
-.learn-brand-text b i{color:#d64b5b;font-style:normal}
+.learn-brand-text b i{color:inherit;font-style:normal}
 .learn-brand-text small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;margin-top:4px}
 /* his monogram in the player header: no red tile, ivory on the dark panel and
    ink on the pale one, the same rule the home bar follows. */
