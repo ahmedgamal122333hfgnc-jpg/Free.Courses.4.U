@@ -16,6 +16,12 @@
 
 #page-home { padding: 0; }
 body.fx-home { overflow: hidden; }
+/* The same lock, decided in CSS at first paint. hero.js adds .fx-home only
+   after it runs, and that late class made the full-viewport layers grow by the
+   width of the scrollbar the page had at first paint - a 7px jump the browser
+   counted as a layout shift of 0.8. :has() applies it from the first frame. */
+html:has(#page-home.active),
+body:has(#page-home.active) { overflow: hidden; }
 /* the home page is one screen: the footer line belongs to the other pages */
 body.fx-home .footer { display: none; }
 
