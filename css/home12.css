@@ -15,6 +15,7 @@
 }
 
 #page-home { padding: 0; }
+body.fx-home { overflow: hidden; }
 
 /* the brand is one word: the red tail sits tight against the white head,
    with no letter-space gap at the join */
@@ -71,28 +72,23 @@ html:not(.fx-js) .fx-backdrop { opacity: 1; }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: end;
-  gap: clamp(18px, 3.4vh, 36px);
-  min-height: clamp(500px, 84svh, 820px);
-  padding: 26px 0 10px;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: clamp(12px, 2.4vh, 26px);
+  /* one screen: the name, the four tracks, the strip, and nothing to scroll to */
+  min-height: calc(100svh - 118px);
+  padding: 4px 0 2px;
 }
 
-/* a quiet local scrim under the type so the copy holds at any scroll position */
-.fx-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(96deg, rgba(7, 7, 10, .58) 0%, rgba(7, 7, 10, .34) 38%, rgba(7, 7, 10, 0) 66%),
-              linear-gradient(0deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, 0) 42%);
-}
+/* no scrim over the photograph: the type sits on the clean image */
+.fx-veil { display: none; }
 
 .fx-copy {
   position: relative;
   z-index: 1;
   max-width: 70%;
-  padding-left: clamp(28px, 4.4vw, 66px);
+  align-self: start;
+  padding: clamp(8px, 2.4vh, 30px) 0 0 clamp(28px, 4.4vw, 66px);
 }
 
 .fx-hero .eyebrow { color: #e8848f; }
@@ -168,13 +164,13 @@ body.fx-home .topbar::before {
 }
 
 /* ---------- the four tracks: one row along the foot of the hero ---------- */
-.fx-fold { padding: 0 clamp(14px, 3vw, 44px) 4px; }
+.fx-fold { padding: 0 clamp(14px, 3vw, 44px); }
 .fx-row-title {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0 0 clamp(8px, 1.4vh, 14px);
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: #F5F2ED;
 }
 .fx-row {
   display: grid;
@@ -229,8 +225,8 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
 /* the strip of names, in a thin sheet of glass under the hero */
 .fx-trust { margin: 0; }
 .fx-trust .trust-strip {
-  padding: 16px 2%;
-  margin: 0 0 26px;
+  padding: 14px 2%;
+  margin: 0 0 4px;
   border-radius: 16px;
   border: 1px solid rgba(245, 242, 237, .10);
   background: rgba(10, 9, 11, .42);
@@ -245,10 +241,12 @@ html.fx-js .fx-fold.is-open .fx-card:nth-child(4) { transition-delay: .23s, .23s
 /* ---------- phone ---------- */
 @media (max-width: 900px) {
   .fx-hero {
-    min-height: clamp(520px, 88svh, 780px);
-    gap: 16px;
-    padding: 20px 0 8px;
+    min-height: calc(100svh - 78px);
+    gap: 10px;
+    padding: 4px 0 2px;
   }
+  .fx-copy { padding: 6px 0 0 18px; }
+  .fx-row-title { font-size: 14px; margin-bottom: 8px; }
   .fx-fold { padding: 0 12px 2px; }
   .fx-row { gap: 7px; }
   .fx-card { min-height: 84px; padding: 9px 8px; border-radius: 13px; gap: 6px; }
