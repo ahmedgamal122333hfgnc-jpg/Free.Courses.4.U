@@ -80,7 +80,7 @@
         <h1 id="dashGreeting">Your learning journey.</h1>
         <div class="owner-flag" id="dashOwnerFlag" hidden>
           <span id="dashOwnerBadge"></span>
-          <span class="owner-flag-text">Official owner of FREE COURSES 4 U</span>
+          <span class="owner-flag-text">Official owner of Ardisce</span>
         </div>
         <p>Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
       </div>
@@ -202,7 +202,7 @@
      string comes from here, so the two versions can never drift apart. */
   const AUTH_COPY = {
     en: {
-      kicker: "FREE COURSES 4 U · MEMBER ACCESS",
+      kicker: "Ardisce · MEMBER ACCESS",
       close: "Close",
       titleSignin: "Welcome back.",
       titleSignup: "Create your account.",
@@ -1092,7 +1092,7 @@
         <div class="profile-identity">
           <div class="profile-name-row"><strong>${escapeHTML(profile?.display_name || "Learner")}</strong>${ownerRecord ? OWNER_BADGE(ownerRecord.title) : ""}</div>
           <div class="account-muted profile-email">${escapeHTML(session.user.email)}</div>
-          ${ownerRecord ? `<small class="owner-note">Official owner &amp; founder of FREE COURSES 4 U</small>` : ""}
+          ${ownerRecord ? `<small class="owner-note">Official owner &amp; founder of Ardisce</small>` : ""}
         </div>
       </div>
       <div class="profile-edit" id="profileEditPanel" hidden>
@@ -1120,7 +1120,7 @@
       </div>
       <div class="profile-settings" id="profileSettingsPanel" hidden>
         <div class="profile-settings-row">
-          <div class="profile-settings-copy"><strong>Password</strong><small class="account-muted">Change the password you use to sign in to FREE COURSES 4 U.</small></div>
+          <div class="profile-settings-copy"><strong>Password</strong><small class="account-muted">Change the password you use to sign in to Ardisce.</small></div>
           <button class="account-button" id="changePasswordBtn" type="button">Change password</button>
         </div>
         <div class="profile-settings-row">
@@ -1128,7 +1128,7 @@
           <button class="account-button" id="interestsBtn" type="button">Manage interests</button>
         </div>
         <div class="profile-settings-row">
-          <div class="profile-settings-copy"><strong>Session</strong><small class="account-muted">Sign out of FREE COURSES 4 U on this device.</small></div>
+          <div class="profile-settings-copy"><strong>Session</strong><small class="account-muted">Sign out of Ardisce on this device.</small></div>
           <button class="account-button danger" id="signOutBtn" type="button">Sign out</button>
         </div>
       </div>`;
