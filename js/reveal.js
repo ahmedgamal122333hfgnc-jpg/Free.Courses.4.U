@@ -1,17 +1,12 @@
-/* hero CTA -> reveal the track cards in place */
-(function(){
+/* The Explore courses button is handled by js/hero.js, which brings the four
+   cards up into view without moving the page. This file only keeps the legacy
+   .reveal-tracks class on the home page so any CSS that keys off it still
+   matches; it must not scroll or move focus. */
+(function () {
   var btn = document.getElementById('revealTracks');
   var page = document.getElementById('page-home');
-  var grid = document.getElementById('homeTracks');
-  if (!btn || !page || !grid) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  btn.addEventListener('click', function(){
-    page.classList.add('reveal-tracks');
-    btn.setAttribute('aria-expanded', 'true');
-    var target = grid.offsetParent ? grid : (document.querySelector('.mobile-tracks') || grid);
-    var first = target.querySelector('.track-card, .mt-card');
-    if (first) { first.focus({ preventScroll: true }); }
-    var top = target.getBoundingClientRect().top + window.pageYOffset - 92;
-    window.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+  if (!btn || !page) return;
+  btn.addEventListener('click', function () {
+    page.classList.toggle('reveal-tracks');
   });
 })();
