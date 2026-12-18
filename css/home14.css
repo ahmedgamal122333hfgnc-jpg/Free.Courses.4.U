@@ -195,16 +195,16 @@ body.light .fx-trust .trust-strip {
    On the home page the bar is frosted glass in both themes: smoked over the
    night field, white over the cream. His monogram takes the place of the old
    mark, ivory on the dark bar and ink on the pale one. */
-body.fx-home .sidebar,
-body.fx-home .topbar {
-  background: rgba(16, 12, 14, .42);
+body .sidebar,
+body .topbar {
+  background: rgba(14, 11, 13, .26);
   border-color: rgba(245, 242, 237, .14);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
   backdrop-filter: blur(20px) saturate(1.2);
 }
-body.light.fx-home .sidebar,
-body.light.fx-home .topbar {
-  background: rgba(255, 255, 255, .42);
+body.light .sidebar,
+body.light .topbar {
+  background: rgba(255, 255, 255, .28);
   border-color: rgba(30, 20, 20, .12);
 }
 body.light.fx-home .sidebar .brand b { color: #191516; }
@@ -217,6 +217,10 @@ body.light .brand b i { color: inherit; }
 .brand-mark .mark-ink { display: none; }
 body.light.fx-home .brand-mark .mark-ink { display: block; }
 body.light.fx-home .brand-mark .mark-ivory { display: none; }
+/* the bar is pale in daylight on every page, so every page needs the ink mark */
+body.light .brand-mark .mark-ink { display: block; }
+body.light .brand-mark .mark-ivory { display: none; }
+body.light .brand-mark { background: none; border-color: transparent; box-shadow: none; }
 /* the welcome panel is its own ground: it turns white by day on any page, so
    its mark flips with the theme, not with the page. */
 .welcome-brand .brand-mark .mark-ink { display: none; }
@@ -513,13 +517,27 @@ body[dir=rtl] .fx-title { letter-spacing: .012em; font-family: 'Cinzel', 'FC Dis
   html.fx-js .fx-fold.is-open .fx-card:hover {
     transform: scale(1.045) !important;
     opacity: 1 !important;
-    filter: brightness(1.16) saturate(1.08);
+    filter: none;
     border-color: rgba(225, 91, 105, .78);
-    background: rgba(34, 20, 24, .82);
-    box-shadow: 0 22px 48px rgba(0, 0, 0, .55),
+    /* glass on glass: a thin lit pane, not a dark slab over the ground */
+    background: rgba(30, 20, 24, .26);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .30),
                 0 0 0 1px rgba(225, 91, 105, .30),
-                inset 0 1px 0 rgba(255, 255, 255, .10);
+                inset 0 1px 0 rgba(255, 255, 255, .18);
     z-index: 2;
+  }
+  html.fx-js body.light .fx-fold.is-open .fx-card:hover {
+    background: rgba(255, 255, 255, .34);
+    border-color: rgba(139, 13, 26, .40);
+    box-shadow: 0 20px 40px rgba(70, 30, 30, .14),
+                0 0 0 1px rgba(139, 13, 26, .16),
+                inset 0 1px 0 rgba(255, 255, 255, .85);
+  }
+  html.fx-js body.light .fx-fold.is-open .fx-row:hover .fx-card:not(:hover) {
+    filter: none;
+    opacity: .5 !important;
   }
 }
 
@@ -570,12 +588,39 @@ body.light.fx-home .nav-link:not(.account-nav-link):hover { color: #281b1d; }
 body.light.fx-home .nav-link.active:not(.account-nav-link),
 body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
 
+
+/* ---------- daylight on a pale bar: ink, everywhere ----------
+   The bar is now the same glass on every page, so the type it carries cannot
+   stay the ivory that was built for a dark slab. These rules come last and are
+   scoped to .sidebar/.topbar so they win over the older per-page colours. */
+body.light .sidebar .brand b { color: #191516; }
+body.light .sidebar .brand small { color: #6f6560; }
+body.light .sidebar .nav-link:not(.account-nav-link) { color: rgba(25, 21, 22, .74); }
+body.light .sidebar .nav-link:hover,
+body.light .sidebar .nav-link:focus-visible { color: #8B0D1A; }
+body.light .sidebar .nav-link.active { color: #191516; }
+body.light .sidebar .nav-icon { color: #a11d2e; }
+body.light .sidebar .nav-count { color: #8B0D1A; border-color: rgba(139, 13, 26, .28); }
+body.light .sidebar .side-label { color: #7c716d; }
+body.light .sidebar .pill-btn,
+body.light .sidebar .icon-btn {
+  color: #191516;
+  background: rgba(255, 255, 255, .52);
+  border-color: rgba(30, 20, 20, .14);
+}
+body.light .sidebar .pill-btn:hover,
+body.light .sidebar .icon-btn:hover { background: rgba(255, 255, 255, .78); }
+body.light .topbar .breadcrumb,
+body.light .topbar .breadcrumb b { color: #6f6560; }
+body.light .topbar .breadcrumb strong { color: #191516; }
+body.light .topbar .icon-btn { color: #191516; background: rgba(255, 255, 255, .52); border-color: rgba(30, 20, 20, .14); }
+
 /* ---------- the sign-in card is glass like the rest of the interface ----------
    It used to be its own dark slab with a red glow. Same panel material as the
    cards now, so the interface is one material top to bottom. */
 .account-auth-card {
   color: var(--text);
-  background: linear-gradient(150deg, rgba(34, 20, 24, .60), rgba(12, 10, 11, .56));
+  background: linear-gradient(150deg, rgba(34, 20, 24, .34), rgba(12, 10, 11, .28));
   border-color: rgba(245, 242, 237, .16);
   -webkit-backdrop-filter: blur(26px) saturate(140%);
   backdrop-filter: blur(26px) saturate(140%);
@@ -583,7 +628,7 @@ body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101
 }
 body.light .account-auth-card {
   color: #21191a;
-  background: linear-gradient(150deg, rgba(255, 255, 255, .76), rgba(246, 240, 236, .66));
+  background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(246, 240, 236, .34));
   border-color: rgba(30, 20, 20, .14);
   box-shadow: 0 30px 80px rgba(60, 30, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .85);
 }
@@ -595,3 +640,49 @@ body.light .account-auth-kicker { color: #a11d2e; }
   .account-auth-card { background: rgba(22, 17, 19, .94); }
   body.light .account-auth-card { background: rgba(250, 246, 243, .96); }
 }
+
+/* ---------- the seal is the way to About ----------
+   He looked for an About page and could not find one: on a phone the sidebar
+   link to it is hidden, and on the desktop it sits at the bottom of the bar.
+   The mark in the hero is the obvious door, so it is one. Invisible hit area,
+   exactly over the drawing, with a focus ring for the keyboard. */
+.fx-mark-link {
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.fx-mark-link:focus-visible {
+  outline: 2px solid rgba(225, 91, 105, .85);
+  outline-offset: 6px;
+}
+body[dir="rtl"] .fx-mark-link { right: auto; left: clamp(18px, 5vw, 90px); }
+@media (max-width: 900px) {
+  .fx-mark-link {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    width: min(46vw, 205px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* the About page carried the old 4U tile; his seal takes its place */
+.about-mark { border: 0; background: none; box-shadow: none; }
+.about-mark .about-seal { width: min(100%, 168px); height: auto; display: block; }
+.about-mark small { color: #d76a77; }
+body.light .about-mark { background: none; border: 0; box-shadow: none; }
+body.light .about-mark small { color: #8B0D1A; }
+.about-mark .mark-ink { display: none; }
+body.light .about-mark .mark-ink { display: block; }
+body.light .about-mark .mark-ivory { display: none; }
