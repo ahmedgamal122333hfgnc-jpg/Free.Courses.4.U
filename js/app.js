@@ -224,10 +224,11 @@ function setTheme(light,btn){
     that button's own box at the moment of the click, so it starts on the
     button whether the bar is in the middle or on the right in Arabic */
  const backdrop=document.getElementById("fxBackdrop");
+ const homeGround=!!backdrop&&getComputedStyle(backdrop).opacity!=="0";
  let wipe=null,reach=0;
- if(backdrop&&getComputedStyle(backdrop).opacity!=="0"){
-  /* a copy of the ground he is leaving, frozen in the old theme, so the part
-     the circle has not reached yet still looks exactly right */
+ if(homeGround){
+  /* the home ground is the lit backdrop: a copy of it, frozen in the old
+     theme, so the part the circle has not reached yet still looks right */
   wipe=backdrop.cloneNode(true);
   wipe.className="fx-theme-wipe";
   wipe.setAttribute("aria-hidden","true");
@@ -239,22 +240,30 @@ function setTheme(light,btn){
    const cs=getComputedStyle(from[i]);
    for(let k=0;k<props.length;k++)to[i].style[props[k]]=cs[props[k]];
   }
-  let cx=window.innerWidth/2,cy=window.innerHeight/2;
-  if(btn){const r=btn.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
-  reach=Math.ceil(Math.max(Math.hypot(cx,cy),Math.hypot(window.innerWidth-cx,cy),Math.hypot(cx,window.innerHeight-cy),Math.hypot(window.innerWidth-cx,window.innerHeight-cy)))+4;
-  wipe.style.setProperty("--wx",cx+"px");
-  wipe.style.setProperty("--wy",cy+"px");
-  wipe.style.setProperty("--wr","0px");
-  backdrop.appendChild(wipe);
+ }else{
+  /* every other page, the profile included, sits on a flat ground: the layer
+     is that ground itself, so the circle still opens out of the switch */
+  wipe=document.createElement("div");
+  wipe.className="fx-theme-wipe";
+  wipe.setAttribute("aria-hidden","true");
+  const bs=getComputedStyle(document.body);
+  wipe.style.backgroundColor=bs.backgroundColor;
+  wipe.style.backgroundImage=bs.backgroundImage;
+  wipe.style.zIndex="-1";
  }
+ let cx=window.innerWidth/2,cy=window.innerHeight/2;
+ if(btn){const r=btn.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
+ reach=Math.ceil(Math.max(Math.hypot(cx,cy),Math.hypot(window.innerWidth-cx,cy),Math.hypot(cx,window.innerHeight-cy),Math.hypot(window.innerWidth-cx,window.innerHeight-cy)))+4;
+ wipe.style.setProperty("--wx",cx+"px");
+ wipe.style.setProperty("--wy",cy+"px");
+ wipe.style.setProperty("--wr","0px");
+ if(homeGround) backdrop.appendChild(wipe); else document.body.insertBefore(wipe,document.body.firstChild);
  document.body.classList.add("theme-anim");
  apply();
- if(wipe){
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   wipe.style.setProperty("--wr",reach+"px");
-   setTimeout(()=>wipe.remove(),720);
-  }));
- }
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  wipe.style.setProperty("--wr",reach+"px");
+  setTimeout(()=>wipe.remove(),720);
+ }));
  setTimeout(()=>document.body.classList.remove("theme-anim"),620);
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
