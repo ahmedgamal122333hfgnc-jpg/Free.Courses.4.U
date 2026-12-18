@@ -431,6 +431,12 @@
 
   $("themeBtn").addEventListener("click", function () {
     var light = !document.body.classList.contains("light");
+    /* the same cross-over the home page uses: only the colours move */
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      document.body.classList.add("theme-anim");
+      setTimeout(function () { document.body.classList.remove("theme-anim"); }, 620);
+    }
     document.body.classList.toggle("light", light);
     $("themeBtn").setAttribute("aria-pressed", String(light));
     var meta = document.querySelector('meta[name="theme-color"]');

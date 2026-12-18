@@ -219,8 +219,38 @@ function setTheme(light,btn){
     blinked out and came back in the new theme. Nothing is snapshotted now: the
     page stays exactly where it is and only the colours cross over. */
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
+ /* the ground he is leaving goes on a layer under the seal, and that layer
+    drains into the switch: real motion, no snapshot, so nothing blinks out */
+ const backdrop=document.getElementById("fxBackdrop");
+ let wipe=null;
+ if(backdrop&&getComputedStyle(backdrop).opacity!=="0"){
+  /* a copy of the ground he is leaving, frozen in the old theme, so the part
+     the circle has not reached yet still looks exactly right */
+  wipe=backdrop.cloneNode(true);
+  wipe.className="fx-theme-wipe";
+  wipe.setAttribute("aria-hidden","true");
+  wipe.removeAttribute("id");
+  const from=[backdrop].concat([].slice.call(backdrop.querySelectorAll("*")));
+  const to=[wipe].concat([].slice.call(wipe.querySelectorAll("*")));
+  const props=["background","backgroundColor","backgroundImage","opacity","display","boxShadow","filter","color","borderColor","transform"];
+  for(let i=0;i<from.length&&i<to.length;i++){
+   const cs=getComputedStyle(from[i]);
+   for(let k=0;k<props.length;k++)to[i].style[props[k]]=cs[props[k]];
+  }
+  let wx="88%",wy="6%";
+  if(btn){const r=btn.getBoundingClientRect();wx=(r.left+r.width/2)+"px";wy=(r.top+r.height/2)+"px"}
+  wipe.style.setProperty("--tx",wx);
+  wipe.style.setProperty("--ty",wy);
+  backdrop.appendChild(wipe);
+ }
  document.body.classList.add("theme-anim");
  apply();
+ if(wipe){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   wipe.style.clipPath="circle(0px at var(--tx) var(--ty))";
+   setTimeout(()=>wipe.remove(),720);
+  }));
+ }
  setTimeout(()=>document.body.classList.remove("theme-anim"),620);
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
