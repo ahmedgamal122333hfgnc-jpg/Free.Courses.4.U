@@ -894,3 +894,39 @@
   });
   window.addEventListener("online", function () { if (signedIn()) syncNow(); });
 })();
+
+/* ===== accessibility pass 2026-12-18: course titles are h2; the Low data
+   button keeps its visible words in its accessible name ===== */
+(function () {
+  function promoteChooserHeadings() {
+    var grid = document.getElementById("chooserGrid");
+    if (!grid) return;
+    var list = grid.querySelectorAll("h3");
+    for (var i = 0; i < list.length; i++) {
+      var old = list[i];
+      var h2 = document.createElement("h2");
+      while (old.firstChild) h2.appendChild(old.firstChild);
+      old.parentNode.replaceChild(h2, old);
+    }
+  }
+  function nameDataButton() {
+    var b = document.getElementById("dataBtn");
+    if (!b) return;
+    var visible = (b.textContent || "").replace(/\s+/g, " ").trim();
+    if (!visible) return;
+    var arabic = /[\u0600-\u06FF]/.test(visible);
+    b.setAttribute("aria-label", visible + (arabic
+      ? " - hold the video until you press play, to save data"
+      : " - hold the video until you press play, to save data"));
+  }
+  function applyA11y() { promoteChooserHeadings(); nameDataButton(); }
+  document.addEventListener("DOMContentLoaded", applyA11y);
+  window.addEventListener("load", applyA11y);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("#langBtn")) setTimeout(applyA11y, 400);
+  }, true);
+  var grid = document.getElementById("chooserGrid");
+  if (grid && window.MutationObserver) new MutationObserver(promoteChooserHeadings).observe(grid, { childList: true });
+  setTimeout(applyA11y, 1500);
+})();

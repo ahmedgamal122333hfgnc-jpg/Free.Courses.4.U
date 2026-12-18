@@ -1604,3 +1604,21 @@
 
   document.addEventListener("DOMContentLoaded", init);
 })();
+
+/* ===== accessibility pass 2026-12-18: name the sign-in dialog ===== */
+(function () {
+  function nameAccountDialog() {
+    var m = document.getElementById("accountModal");
+    if (!m || m.getAttribute("aria-labelledby")) return;
+    var h = m.querySelector("h1, h2, h3");
+    if (!h) return;
+    if (!h.id) h.id = "accountModalTitle";
+    m.setAttribute("aria-labelledby", h.id);
+  }
+  document.addEventListener("DOMContentLoaded", nameAccountDialog);
+  window.addEventListener("load", nameAccountDialog);
+  setTimeout(nameAccountDialog, 800);
+  setTimeout(nameAccountDialog, 3000);
+  var m = document.getElementById("accountModal");
+  if (m && window.MutationObserver) new MutationObserver(nameAccountDialog).observe(m, { childList: true, subtree: true });
+})();
