@@ -86,12 +86,46 @@ body.light .fx-mark { filter: drop-shadow(0 22px 44px rgba(70, 20, 26, .22)); }
    red field still leads everything around it. */
 body.light .fx-mark.mark-ink { display: block; }
 body.light .fx-mark.mark-ivory { display: none; }
+/* no plate and no circle: a wide, feathered cream light sits behind the seal
+   and melts into the red field, so the black artwork reads while the ground
+   still leads. The light is its own layer, far larger than the seal, so it has
+   no edge of its own. */
 body.light .fx-mark {
-  background: radial-gradient(circle closest-side, #F8F1E9 0 91%, rgba(248, 241, 233, .88) 96%, rgba(248, 241, 233, 0) 100%);
-  border-radius: 50%;
+  background: none;
+  border-radius: 0;
   opacity: 1;
-  filter: drop-shadow(0 20px 40px rgba(48, 3, 10, .34));
+  filter: drop-shadow(0 18px 34px rgba(48, 3, 10, .28));
 }
+.fx-mark-glow { display: none; }
+body.light .fx-mark-glow {
+  display: block;
+  position: absolute;
+  top: 46%;
+  right: clamp(18px, 5vw, 90px);
+  width: min(29vw, 360px);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%) scale(1.95);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle,
+    rgba(250, 243, 235, .96) 0%,
+    rgba(250, 243, 235, .84) 24%,
+    rgba(250, 243, 235, .44) 44%,
+    rgba(250, 243, 235, .12) 66%,
+    rgba(250, 243, 235, 0) 82%);
+  filter: blur(16px);
+}
+@media (max-width: 900px) {
+  body.light .fx-mark-glow {
+    top: 20%;
+    left: 50%;
+    right: auto;
+    width: min(46vw, 205px);
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+}
+body[dir="rtl"] .fx-mark-glow { right: auto; left: clamp(18px, 5vw, 90px); }
+@media (prefers-reduced-motion: reduce) { .fx-mark-glow { display: block; } }
 
 /* ---------- the light that crosses his monogram ----------
    A band of light clipped to the drawing itself, so it runs inside the strokes
