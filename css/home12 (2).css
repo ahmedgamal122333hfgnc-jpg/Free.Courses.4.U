@@ -1,0 +1,321 @@
+/* ===== Home v4 — the photograph as the page, glass on top =====
+   Ahmed's night landscape is no longer a card at the top of the home page: it
+   is a fixed layer behind the whole page, so the content travels over it and
+   the image stays put. A fixed layer is used instead of background-attachment:
+   fixed, which iOS Safari refuses to hold still.
+   The four tracks open as a glass layer over the hero instead of scrolling the
+   page down to a section. Nothing outside the home page changes. */
+
+@font-face {
+  font-family: 'FC Display';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../assets/fonts/fc-display.woff2') format('woff2');
+}
+
+#page-home { padding: 0; }
+
+/* the brand is one word: the red tail sits tight against the white head,
+   with no letter-space gap at the join */
+.brand b i { letter-spacing: 0; margin-left: -.19em; }
+
+/* the approved mark replaces the drawn placeholder: same box, same place,
+   the artwork simply fills it */
+.brand .brand-mark:has(.brand-img) { background: none; border-color: transparent; box-shadow: none; }
+.brand-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- the fixed backdrop ---------- */
+.fx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+  background-color: #07070a;
+  /* the blurred placeholder: a 40px copy of the photo, painted before the file
+     arrives, so the page is never a flat black box. No filter: it is scaled up
+     from a tiny file, which is already soft, and costs nothing on a phone. */
+  background-image: url("data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABQBgCdASooABQAPulcqE4pJKOiMBVdUSAdCWUAzJQum/waz+eeJko5G0fDdKCTvX2YqRn2VgFHb+rrlAD+9q5b6ZtzwDe01FBKyOzSput/h5mH59ts7r3XDMXKzQ0b9+KsXaEy/CGuAsVqy6uhSyi9exi0pVl2s7pa3nkfnRJ/LxmIAYp58rMeBz9+RojjQrTetdjcHyAAAA==");
+  background-size: cover;
+  background-position: center;
+}
+body.fx-home .fx-backdrop { opacity: 1; }
+/* the old red ambience would tint the photograph: it is the backdrop now */
+body.fx-home .ambient { display: none; }
+html:not(.fx-js) .fx-backdrop { opacity: 1; }
+
+.fx-backdrop picture { position: absolute; inset: 0; display: block; }
+.fx-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+/* the shade the type needs: the sky is knocked back on the left, the bottom of
+   the page is darkened so the strip and any content below stay readable */
+.fx-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(96deg, rgba(7, 7, 10, .93) 0%, rgba(7, 7, 10, .86) 24%, rgba(7, 7, 10, .58) 45%, rgba(7, 7, 10, .16) 62%, rgba(7, 7, 10, 0) 74%),
+    linear-gradient(180deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, .10) 24%, rgba(7, 7, 10, .26) 58%, rgba(7, 7, 10, .88) 100%);
+}
+
+/* ---------- the hero: type on the photograph, no card of its own ---------- */
+.fx-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(520px, 78svh, 780px);
+  padding: 40px 0 60px;
+}
+
+/* a quiet local scrim under the type so the copy holds at any scroll position */
+.fx-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(96deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, .34) 38%, rgba(7, 7, 10, 0) 66%);
+}
+
+.fx-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 70%;
+  padding-left: clamp(28px, 4.4vw, 66px);
+}
+
+.fx-hero .eyebrow { color: #e8848f; }
+body.light .fx-hero .eyebrow { color: #e8848f; }
+
+.fx-title {
+  font-family: 'FC Display', "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(50px, 10.5vw, 168px);
+  line-height: .92;
+  letter-spacing: .004em;
+  margin: 20px 0 0;
+  color: #F5F2ED;
+  text-wrap: balance;
+}
+.fx-name-alt { color: #e15b69; }
+
+.fx-tag {
+  margin: 20px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: #cbbfbd;
+}
+
+.fx-actions { margin-top: 30px; display: flex; align-items: center; gap: 16px; }
+
+.fx-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #14100f;
+  background: #F5F2ED;
+  padding: 9px 9px 9px 24px;
+  border-radius: 999px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  transition: transform .25s, box-shadow .25s, background .25s;
+}
+.fx-cta b {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #8B0D1A; color: #fff;
+  font-size: 15px; line-height: 1;
+  transition: transform .3s, background .3s;
+}
+.fx-cta:hover { transform: translateY(-2px); box-shadow: 0 24px 54px rgba(0, 0, 0, .55); background: #fff; }
+.fx-cta:hover b { transform: rotate(45deg); background: #bb2638; }
+.fx-cta:active { transform: scale(.97); }
+.fx-cta:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 4px; }
+
+/* the strip of names sits on the photograph too, in a thin sheet of glass */
+.fx-trust { margin: 0; }
+.fx-trust .trust-strip {
+  padding: 18px 2%;
+  margin: 0 0 30px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 242, 237, .10);
+  background: rgba(10, 9, 11, .42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #b9aeab;
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-trust .trust-strip { background: rgba(10, 9, 11, .78); }
+}
+
+/* ---------- the four tracks: a glass layer over the page, not a section below ---------- */
+.fx-fold { padding: 0; }
+
+html.fx-js .fx-fold {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 34px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(6, 6, 9, .55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+html.fx-js .fx-fold.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* the page behind the layer does not scroll while it is open */
+html.fx-lock, html.fx-lock body { overflow: hidden; }
+
+.fx-panel {
+  position: relative;
+  width: min(1180px, 100%);
+  border-radius: 26px;
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid rgba(245, 242, 237, .14);
+  background: rgba(13, 11, 13, .52);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  backdrop-filter: blur(26px) saturate(135%);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .55);
+  transform: translateY(16px) scale(.985);
+  transition: transform .36s cubic-bezier(.2, .7, .2, 1);
+}
+html.fx-js .fx-fold.is-open .fx-panel { transform: none; }
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-panel { background: rgba(13, 11, 13, .94); }
+}
+
+.fx-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 242, 237, .2);
+  background: rgba(20, 17, 19, .5);
+  color: #F5F2ED;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+.fx-close:hover { background: rgba(139, 13, 26, .55); transform: rotate(90deg); }
+.fx-close:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 3px; }
+body[dir=rtl] .fx-close { right: auto; left: 14px; }
+
+.fx-panel .section-heading { margin: 6px 1% 20px; }
+.fx-panel .section-heading p { color: #bdb2af; }
+
+/* glass cards: the photograph reads through them */
+.fx-panel .track-grid { margin: 0 1%; }
+.fx-panel .track-card {
+  border: 1px solid rgba(245, 242, 237, .16);
+  background: rgba(20, 17, 19, .38);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.fx-panel .en-track { background: rgba(34, 50, 66, .34); }
+.fx-panel .programming-track { background: rgba(26, 62, 54, .34); }
+.fx-panel .cybersecurity-track { background: rgba(52, 22, 30, .36); }
+.fx-panel .track-card:hover {
+  border-color: rgba(225, 91, 105, .55);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.fx-panel .track-desc { color: #c2b7b4; }
+.fx-panel .mobile-tracks { display: none; }
+.fx-panel .mt-card {
+  border: 1px solid rgba(245, 242, 237, .16);
+  background: rgba(20, 17, 19, .38);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-panel .mt-card { background: rgba(20, 17, 19, .92); }
+}
+
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .fx-panel .track-card { background: rgba(20, 17, 19, .92); }
+  .fx-panel .en-track { background: rgba(26, 38, 50, .94); }
+  .fx-panel .programming-track { background: rgba(18, 44, 38, .94); }
+  .fx-panel .cybersecurity-track { background: rgba(40, 16, 22, .94); }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 900px) {
+  .fx-hero {
+    min-height: clamp(440px, 72svh, 600px);
+    align-items: flex-end;
+    padding: 24px 0 34px;
+  }
+  .fx-copy { max-width: 100%; padding: 0 22px; }
+  .fx-title { font-size: clamp(34px, 10.4vw, 56px); margin-top: 16px; }
+  .fx-tag { margin-top: 14px; font-size: 10px; letter-spacing: .28em; }
+  .fx-actions { margin-top: 22px; }
+  .fx-veil {
+    background: linear-gradient(0deg, rgba(7, 7, 10, .8) 0%, rgba(7, 7, 10, .42) 34%, rgba(7, 7, 10, .04) 62%, rgba(7, 7, 10, 0) 100%);
+  }
+  /* the portrait render, with its own tiny placeholder for a tall screen */
+  .fx-backdrop {
+    background-image: url("data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABQBwCdASokAEAAPsVQnUunrKMhsrtsyZAYiWcA1MhK1GHvbbEExV9ey6okumcuZXYQfEHynbcFRQKSf/oL9TkKL4YAAP72ITlg6BQwdzTM9UbHTmLvbl00jxq35EwFEYESKtOLCmnCJJZJslAldTLsanchH6DLXdoyMg2T1qYqyeUqtUCkS9c05Ski/wpa/cXGxsrh1atPSTZonTcbaVgB0YAMhyU8uoNqUqnrJ9ugDf5b3Su4hZyjuE12LUbCFrcWZ/AA");
+    background-position: center;
+  }
+  .fx-backdrop img { object-position: 50% 50%; }
+  .fx-trust .trust-strip { padding: 14px 3%; margin-bottom: 22px; font-size: 9px; }
+
+  /* the layer fills the screen on a phone and scrolls inside itself */
+  html.fx-js .fx-fold { padding: 10px; align-items: flex-start; }
+  .fx-panel { border-radius: 20px; padding: 16px 14px 18px; }
+  .fx-panel .section-heading { display: flex; margin: 2px 2% 14px; }
+  .fx-panel .section-heading h2 { font-size: 21px; }
+  .fx-panel .section-heading p { display: none; }
+}
+
+@media (max-width: 760px) {
+  .fx-panel .track-grid { display: none; }
+  .fx-panel .mobile-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; }
+}
+
+/* ---------- right-to-left: mirror the photograph and the type together ---------- */
+body[dir=rtl] .fx-backdrop img { transform: scaleX(-1); }
+body[dir=rtl] .fx-backdrop-veil { transform: scaleX(-1); }
+body[dir=rtl] .fx-veil { transform: scaleX(-1); }
+body[dir=rtl] .fx-copy {
+  margin-left: auto;
+  padding-left: 0;
+  padding-right: clamp(28px, 4.4vw, 66px);
+  text-align: right;
+}
+body[dir=rtl] .fx-tag { letter-spacing: .2em; }
+body[dir=rtl] .fx-title { letter-spacing: 0; font-family: "DM Sans", "FC Display", sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.fx-js .fx-fold, .fx-panel { transition: none; }
+  .fx-cta, .fx-cta b { transition: none; }
+}
