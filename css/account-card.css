@@ -275,16 +275,13 @@ body.light .account-pw-hint{color:#8a7d7b}
   .account-nav-link { padding: 8px 15px !important; }
   .account-nav-link span[data-account-label] { display: inline !important; white-space: nowrap; }
 }
-@media (min-width: 901px) {
-  .sidebar-bottom { display: flex; align-items: center; order: 2; margin-left: auto; }
-  .sidebar-bottom .nav-link { display: inline-flex; width: auto; padding: 7px 10px; border: 0; background: none; color: rgba(245, 242, 237, .74); font-size: 12px; white-space: nowrap; }
-  .sidebar-bottom .nav-link:hover, .sidebar-bottom .nav-link:focus-visible { color: #ff8a95; }
-  body.light .sidebar-bottom .nav-link { color: rgba(245, 242, 237, .74); }
-  body.light .sidebar-bottom .nav-link:hover { color: #ff8a95; }
-  .sidebar .top-actions { margin-left: 10px; }
+/* the About link rides in the centred group; on a phone the drawer already
+   carries it, so the extra item stays out of the drawer list */
+@media (max-width: 900px) {
+  .nav-link-about { display: none !important; }
 }
-@media (min-width: 901px) and (max-width: 1180px) {
-  .sidebar-bottom { display: none; }
+@media (min-width: 901px) and (max-width: 1400px) {
+  .side-nav .nav-link-about { font-size: 11px; }
 }
 @media (max-width: 900px) {
   .topbar { gap: 8px; }
