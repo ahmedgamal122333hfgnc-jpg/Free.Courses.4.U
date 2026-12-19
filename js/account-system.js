@@ -178,6 +178,8 @@
     if (crop) crop.src = photo;
     const name = $("#profileName");
     if (name) name.value = profile?.display_name || "";
+    const mail = $("#phEmail");
+    if (mail) mail.textContent = session?.user?.email || "";
     const remove = $("#profilePhotoRemove");
     if (remove) remove.hidden = !profile?.avatar_url;
     setAvatarNote(AVATAR_HINT);
@@ -282,36 +284,37 @@
       </div>
       <div class="ph-modal" id="phModal" hidden>
         <div class="ph-modal-card" role="dialog" aria-modal="true" aria-label="Edit profile">
-          <div class="ph-modal-head">
-            <h2>Edit profile</h2>
-            <button class="ph-modal-x" id="phModalClose" type="button" aria-label="Close">&#10005;</button>
-          </div>
-          <div class="ph-crop" id="profilePhotoRow">
-            <div class="ph-crop-stage" id="phCropStage">
-              <img class="ph-crop-img" id="phCropImg" src="${AVATAR_FALLBACK}" alt="Your profile photo">
+          <form id="profileForm" class="ph-form">
+            <div class="ph-modal-head">
+              <button class="ph-modal-x" id="phModalClose" type="button" aria-label="Close">&#10005;</button>
+              <h2>Edit profile</h2>
+              <button class="ph-save" id="profileSaveBtn" type="submit">Save</button>
             </div>
-            <div class="ph-crop-side">
-              <label class="ph-range"><span>Zoom</span><input type="range" id="phZoom" min="1" max="2.6" step="0.01" value="1"></label>
-              <div class="ph-crop-actions">
-                <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-                <button class="account-button" id="profilePhotoPick" type="button">Change photo</button>
-                <button class="account-button" id="profilePhotoRemove" type="button" hidden>Remove</button>
+            <div class="ph-body">
+              <div class="ph-photo-block" id="profilePhotoRow">
+                <div class="ph-crop-stage" id="phCropStage">
+                  <img class="ph-crop-img" id="phCropImg" src="${AVATAR_FALLBACK}" alt="Your profile photo">
+                </div>
+                <div class="ph-photo-actions">
+                  <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+                  <button class="ph-textbtn" id="profilePhotoPick" type="button">Change photo</button>
+                  <span class="ph-sep" aria-hidden="true">&#183;</span>
+                  <button class="ph-textbtn" id="profilePhotoRemove" type="button" hidden>Remove</button>
+                </div>
+                <label class="ph-range"><span>Framing</span><input type="range" id="phZoom" min="1" max="2.6" step="0.01" value="1"></label>
+                <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
               </div>
-              <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
-            </div>
-          </div>
-          <form id="profileForm" class="ph-name-form">
-            <label class="profile-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name"></label>
-            <div class="ph-modal-actions">
-              <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
-              <button class="account-button" id="profileCancelBtn" type="button">Cancel</button>
+              <div class="ph-fields">
+                <label class="ph-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name"></label>
+                <div class="ph-field is-static"><span>Email</span><p id="phEmail"></p></div>
+              </div>
+              <div class="ph-rows">
+                <button class="ph-row" id="changePasswordBtn" type="button"><span>Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row" id="interestsBtn" type="button"><span>Interests</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row danger" id="signOutBtn" type="button"><span>Sign out</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+              </div>
             </div>
           </form>
-          <div class="ph-account-row">
-            <button class="ph-link" id="changePasswordBtn" type="button">Password</button>
-            <button class="ph-link" id="interestsBtn" type="button">Interests</button>
-            <button class="ph-link danger" id="signOutBtn" type="button">Sign out</button>
-          </div>
         </div>
       </div>
       <div class="ph-lightbox" id="phLightbox" hidden><img id="phLightImg" alt="Your profile photo"></div>`;
@@ -1377,7 +1380,7 @@
           toast("Photo upload failed. Your profile was not changed.");
           return;
         } finally {
-          if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Save profile"; }
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Save"; }
         }
       }
     }
