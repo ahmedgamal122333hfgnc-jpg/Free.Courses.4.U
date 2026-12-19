@@ -1481,3 +1481,29 @@ body.light .owner-note{color:#a4142a}
   .owner-flag-text{font-size:10.5px}
   .profile-name-row{gap:7px}
 }
+
+/* ---------- the phone: the same glass, without the per-frame blur ----------
+   Every card in the catalogue is a frosted pane. On a phone each pane makes
+   the browser re-blur the page behind it on every frame the pane moves, and a
+   catalogue screen carries several at once. Measured on a 390x844 viewport
+   with a 4x CPU slowdown: scrolling the catalogue ran at 25 fps and a single
+   tap on a filter chip blocked the main thread for 1.6 s. The ground behind
+   these panes is a smooth red-to-black gradient, so the blur was buying
+   almost nothing visible. The pane keeps its gradient, its hairline and its
+   shadow; only the backdrop blur is off, and only at phone width. The panels
+   that open once and then sit still (the sign-in card, the filter menu, the
+   drawer) keep their frost. */
+@media (max-width: 900px) {
+  .glass:not(.sidebar),
+  .filter-bar,
+  .course-card,
+  .institution-card,
+  .cert-explain,
+  .track-card,
+  .about-card,
+  body:not(.phone-home) .topbar .pill-btn,
+  body:not(.phone-home) .topbar .icon-btn {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
