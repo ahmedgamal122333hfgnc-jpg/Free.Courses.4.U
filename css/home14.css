@@ -1514,7 +1514,7 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
   .ph-stat b { font-size: 14px; }
   .ph-stat span { font-size: 8px; letter-spacing: .12em; }
   .profile-head { flex-wrap: wrap; }
-  .ph-actions { display: flex; flex-basis: 100%; margin-left: 146px; margin-top: 2px; }
+  .ph-actions { display: flex; flex-basis: 100%; padding-left: 146px; margin-top: 2px; box-sizing: border-box; }
   .ph-edit { padding: 7px 13px; font-size: 10.5px; }
   .profile-tabs { gap: 18px; margin: 18px 0 14px; }
   .ph-modal { padding: 0; align-items: stretch; }
@@ -1523,3 +1523,10 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
   .ph-body { padding: 18px 18px 26px; gap: 20px; }
   .ph-crop-stage { width: 190px; height: 170px; }
 }
+
+/* ---------- nothing may push the page sideways ----------
+   A phone must never be able to scroll the page left or right: a single wide
+   element turns the whole app into a shifted, cut-off page. Clip it at the
+   root, and cap the seal so it can never grow past its box. */
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+.fx-mark { max-width: 100%; }
