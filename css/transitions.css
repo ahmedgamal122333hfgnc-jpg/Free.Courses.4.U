@@ -22,3 +22,22 @@
   ::view-transition-new(*) { animation: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
+
+/* ---------- the theme switch: the circle carries the new palette ----------
+   The wipe is not decoration. Everything the circle has not reached has to
+   stay in the theme being left, and each card has to turn exactly as the edge
+   passes over it. The view transition gives that for free: the browser keeps
+   the page as it was painted, paints the new one over it, and this reveals the
+   new one through a growing circle. The default cross-fade is switched off, or
+   the old page would fade out underneath instead of staying until the circle
+   arrives. */
+html.theme-wipe-vt::view-transition-old(root),
+html.theme-wipe-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-wipe-vt::view-transition-old(root) { opacity: 1; }
+html.theme-wipe-vt::view-transition-new(root) {
+  animation: theme-wipe .62s cubic-bezier(.25, .1, .25, 1) both;
+}
+@keyframes theme-wipe {
+  from { clip-path: circle(0px at var(--tw-x, 50%) var(--tw-y, 50%)); }
+  to   { clip-path: circle(var(--tw-r, 150vmax) at var(--tw-x, 50%) var(--tw-y, 50%)); }
+}
