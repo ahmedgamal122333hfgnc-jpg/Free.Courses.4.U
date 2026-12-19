@@ -250,3 +250,46 @@ body.light .account-pw-hint{color:#8a7d7b}
 
 /* Interest labels and read errors can be wider than a numeric stat. */
 .account-stat #statInterest,.account-stat .stat-unavailable{font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
+
+/* ===== review fixes (19 Dec 2026) =====
+   1. The account control in the desktop bar had lost both its icon and its
+      label: home11.css hid the label above 1181px and below it relied on an
+      ::after that home14.css later switched off, so the button rendered as an
+      empty white pill. It now carries a visible label above 1180px and the
+      person icon with an accessible name below that.
+   4. "About" only existed inside .sidebar-bottom, which the top-bar layout
+      hid, so a desktop visitor had no visible way in. The link is back in the
+      bar (left of the language switch) from 1181px up.
+   5. On a phone the page breadcrumb ran underneath the language pill; it now
+      shrinks with an ellipsis instead. */
+@media (min-width: 901px) {
+  .account-nav-link::before, .account-nav-link::after { content: none !important; display: none !important; }
+  .account-nav-link { align-items: center; gap: 7px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .account-nav-link { padding: 8px 11px !important; }
+  .account-nav-link .nav-icon { display: grid !important; place-items: center; width: 20px; height: 20px; }
+  .account-nav-link span[data-account-label] { display: none !important; }
+}
+@media (min-width: 1181px) {
+  .account-nav-link { padding: 8px 15px !important; }
+  .account-nav-link span[data-account-label] { display: inline !important; white-space: nowrap; }
+}
+@media (min-width: 901px) {
+  .sidebar-bottom { display: flex; align-items: center; order: 2; margin-left: auto; }
+  .sidebar-bottom .nav-link { display: inline-flex; width: auto; padding: 7px 10px; border: 0; background: none; color: rgba(245, 242, 237, .74); font-size: 12px; white-space: nowrap; }
+  .sidebar-bottom .nav-link:hover, .sidebar-bottom .nav-link:focus-visible { color: #ff8a95; }
+  body.light .sidebar-bottom .nav-link { color: rgba(245, 242, 237, .74); }
+  body.light .sidebar-bottom .nav-link:hover { color: #ff8a95; }
+  .sidebar .top-actions { margin-left: 10px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .sidebar-bottom { display: none; }
+}
+@media (max-width: 900px) {
+  .topbar { gap: 8px; }
+  .breadcrumb { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .breadcrumb > span { flex: 0 0 auto; }
+  .breadcrumb > strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-actions { flex: 0 0 auto; }
+}
