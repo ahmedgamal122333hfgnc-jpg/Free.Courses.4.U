@@ -224,7 +224,9 @@ function setTheme(light,btn){
     that button's own box at the moment of the click, so it starts on the
     button whether the bar is in the middle or on the right in Arabic */
  const backdrop=document.getElementById("fxBackdrop");
- const homeGround=!!backdrop&&getComputedStyle(backdrop).opacity!=="0";
+ /* the home ground is the lit backdrop, and fx-home is exactly what lights it:
+    testing that class is one cheap read instead of forcing a style pass here */
+ const homeGround=!!backdrop&&document.body.classList.contains("fx-home");
  let wipe=null,reach=0;
  if(homeGround){
   /* the home ground is the lit backdrop: a copy of it, frozen in the old
@@ -236,9 +238,17 @@ function setTheme(light,btn){
   const from=[backdrop].concat([].slice.call(backdrop.querySelectorAll("*")));
   const to=[wipe].concat([].slice.call(wipe.querySelectorAll("*")));
   const props=["background","backgroundColor","backgroundImage","opacity","display","boxShadow","filter","color","borderColor","transform"];
-  for(let i=0;i<from.length&&i<to.length;i++){
-   const cs=getComputedStyle(from[i]);
-   for(let k=0;k<props.length;k++)to[i].style[props[k]]=cs[props[k]];
+  /* every value is read first and only then written. Reading and writing in one
+     loop made the browser lay the page out again once per element; this is one
+     pass instead of six. */
+  const snap=[];
+  for(let i=0;i<from.length;i++){
+   const cs=getComputedStyle(from[i]),row={};
+   for(let k=0;k<props.length;k++)row[props[k]]=cs[props[k]];
+   snap.push(row);
+  }
+  for(let i=0;i<snap.length&&i<to.length;i++){
+   for(let k=0;k<props.length;k++)to[i].style[props[k]]=snap[i][props[k]];
   }
  }else{
   /* every other page, the profile included, sits on a flat ground: the layer
