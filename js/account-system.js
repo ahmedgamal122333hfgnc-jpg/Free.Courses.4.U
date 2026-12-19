@@ -83,6 +83,140 @@
     });
   }
 
+  /* ---------- The photo: its framing, its editor, and opening it ----------
+     The photo is not a framed picture on the card, it is a window onto one. The
+     window keeps the soft feathered edge; inside it the photo can be moved and
+     zoomed, and the framing he picks is kept on this device with the profile. */
+  const CROP_DEFAULT = { x: 50, y: 50, z: 1 };
+  let avatarCrop = { ...CROP_DEFAULT };
+  const clampCrop = (value, low, high) => Math.min(high, Math.max(low, value));
+
+  function cropStorageKey() {
+    return session?.user?.id ? `fc-avatar-crop:${session.user.id}` : null;
+  }
+
+  function loadAvatarCrop() {
+    avatarCrop = { ...CROP_DEFAULT };
+    const key = cropStorageKey();
+    if (!key) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        avatarCrop = {
+          x: clampCrop(saved.x, 0, 100),
+          y: clampCrop(saved.y, 0, 100),
+          z: clampCrop(Number(saved.z) || 1, 1, 2.6)
+        };
+      }
+    } catch (error) {
+      /* a broken record just means the photo opens on its centre */
+    }
+  }
+
+  function storeAvatarCrop() {
+    const key = cropStorageKey();
+    if (!key) return;
+    try { localStorage.setItem(key, JSON.stringify(avatarCrop)); } catch (error) { /* private mode */ }
+  }
+
+  function applyAvatarCrop() {
+    const { x, y, z } = avatarCrop;
+    $$(".ph-img, .ph-bloom").forEach(image => {
+      image.style.objectPosition = `${x}% ${y}%`;
+      image.style.transform = `scale(${z})`;
+    });
+    const crop = $("#phCropImg");
+    if (crop) {
+      crop.style.objectPosition = `${x}% ${y}%`;
+      crop.style.transform = `scale(${z})`;
+    }
+    const zoom = $("#phZoom");
+    if (zoom && Math.abs(Number(zoom.value) - z) > 0.001) zoom.value = String(z);
+  }
+
+  function openProfilePhoto() {
+    const lightbox = $("#phLightbox"), image = $("#phLightImg");
+    if (!lightbox || !image) return;
+    image.src = profile?.avatar_url || AVATAR_FALLBACK;
+    lightbox.hidden = false;
+    lightbox.classList.add("is-open");
+  }
+
+  function closeProfilePhoto() {
+    const lightbox = $("#phLightbox");
+    if (!lightbox) return;
+    lightbox.classList.remove("is-open");
+    lightbox.hidden = true;
+  }
+
+  function openProfileEditor() {
+    const sheet = $("#phModal");
+    if (!sheet) return;
+    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
+    pendingAvatar = null;
+    loadAvatarCrop();
+    const photo = profile?.avatar_url || AVATAR_FALLBACK;
+    $$("[data-avatar-preview]").forEach(preview => { preview.src = photo; preview.classList.remove("is-pending"); });
+    const crop = $("#phCropImg");
+    if (crop) crop.src = photo;
+    const name = $("#profileName");
+    if (name) name.value = profile?.display_name || "";
+    const remove = $("#profilePhotoRemove");
+    if (remove) remove.hidden = !profile?.avatar_url;
+    setAvatarNote(AVATAR_HINT);
+    applyAvatarCrop();
+    sheet.hidden = false;
+    sheet.classList.add("is-open");
+    if (name) name.focus({ preventScroll: true });
+  }
+
+  function closeProfileEditor() {
+    const sheet = $("#phModal");
+    if (!sheet) return;
+    sheet.classList.remove("is-open");
+    sheet.hidden = true;
+  }
+
+  /* Drag the photo inside its window, or pull the zoom. Nothing is saved until
+     he presses Save, so Cancel puts the framing he had back. */
+  function wireCropDrag() {
+    const stage = $("#phCropStage");
+    if (!stage) return;
+    let dragging = false, startX = 0, startY = 0, fromX = 0, fromY = 0;
+    stage.addEventListener("pointerdown", event => {
+      dragging = true;
+      startX = event.clientX;
+      startY = event.clientY;
+      fromX = avatarCrop.x;
+      fromY = avatarCrop.y;
+      if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
+      stage.classList.add("is-dragging");
+      event.preventDefault();
+    });
+    stage.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      const box = stage.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      avatarCrop.x = clampCrop(fromX - ((event.clientX - startX) / box.width) * 100, 0, 100);
+      avatarCrop.y = clampCrop(fromY - ((event.clientY - startY) / box.height) * 100, 0, 100);
+      applyAvatarCrop();
+      event.preventDefault();
+    });
+    const stop = () => { dragging = false; stage.classList.remove("is-dragging"); };
+    stage.addEventListener("pointerup", stop);
+    stage.addEventListener("pointercancel", stop);
+    stage.addEventListener("pointerleave", stop);
+    $("#phZoom")?.addEventListener("input", event => {
+      avatarCrop.z = clampCrop(Number(event.target.value) || 1, 1, 2.6);
+      applyAvatarCrop();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      closeProfilePhoto();
+      if ($("#phModal") && !$("#phModal").hidden) cancelProfileEdit();
+    });
+  }
+
   function ensureDashboard() {
     const main = $(".main-content");
     if (!main || $("#page-dashboard")) return;
@@ -91,10 +225,10 @@
     dashboardPage.className = "page account-page";
     dashboardPage.innerHTML = `
       <div class="profile-head">
-        <div class="ph-photo">
+        <button class="ph-photo" id="phPhotoBtn" type="button" aria-label="Open your profile photo">
           <img class="ph-bloom" data-avatar-preview src="${AVATAR_FALLBACK}" alt="" aria-hidden="true">
-          <img class="ph-img" data-avatar-preview src="${AVATAR_FALLBACK}" alt="Your profile photo">
-        </div>
+          <span class="ph-frame"><img class="ph-img" data-avatar-preview src="${AVATAR_FALLBACK}" alt="Your profile photo"></span>
+        </button>
         <div class="ph-who">
           <div class="ph-nameline">
             <h1 id="dashGreeting">Your learning journey.</h1>
@@ -103,7 +237,6 @@
               <span class="owner-flag-text">Official owner of Ardisce</span>
             </span>
           </div>
-          <div class="ph-handle" id="phHandle">@learner</div>
           <p class="ph-bio">Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
           <div class="ph-stats">
             <div class="ph-stat"><b id="statStarted">—</b><span>Courses</span></div>
@@ -123,37 +256,65 @@
       <div class="ptab-panel" id="ptab-courses">
       <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="myCoursesList"></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
+      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
       </div>
       <div class="ptab-panel" id="ptab-saved" hidden>
       <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
       <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"></div></div>
-      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
-      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
-      <div class="account-profile-section">
-        <div class="account-section-title profile-title-row">
-          <div><div class="account-auth-kicker">YOUR PROFILE</div><h2>Account details</h2></div>
-          <div class="profile-tools">
-            <button class="profile-icon-btn" id="profileEditBtn" type="button" aria-label="Edit profile" aria-expanded="false" aria-controls="profileEditPanel" title="Edit profile">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4.2L20 8.2a2.4 2.4 0 0 0-3.4-3.4L4.8 16.6V20z"/><path d="m14.6 6.6 3.4 3.4"/></svg>
-            </button>
-            <button class="profile-icon-btn" id="profileSettingsBtn" type="button" aria-label="Account settings" aria-expanded="false" aria-controls="profileSettingsPanel" title="Account settings">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-            </button>
+      </div>
+      <div class="ph-modal" id="phModal" hidden>
+        <div class="ph-modal-card" role="dialog" aria-modal="true" aria-label="Edit profile">
+          <div class="ph-modal-head">
+            <h2>Edit profile</h2>
+            <button class="ph-modal-x" id="phModalClose" type="button" aria-label="Close">&#10005;</button>
+          </div>
+          <div class="ph-crop" id="profilePhotoRow">
+            <div class="ph-crop-stage" id="phCropStage">
+              <img class="ph-crop-img" id="phCropImg" src="${AVATAR_FALLBACK}" alt="Your profile photo">
+            </div>
+            <div class="ph-crop-side">
+              <label class="ph-range"><span>Zoom</span><input type="range" id="phZoom" min="1" max="2.6" step="0.01" value="1"></label>
+              <div class="ph-crop-actions">
+                <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+                <button class="account-button" id="profilePhotoPick" type="button">Change photo</button>
+                <button class="account-button" id="profilePhotoRemove" type="button" hidden>Remove</button>
+              </div>
+              <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
+            </div>
+          </div>
+          <form id="profileForm" class="ph-name-form">
+            <label class="profile-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name"></label>
+            <div class="ph-modal-actions">
+              <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
+              <button class="account-button" id="profileCancelBtn" type="button">Cancel</button>
+            </div>
+          </form>
+          <div class="ph-account-row">
+            <button class="ph-link" id="changePasswordBtn" type="button">Password</button>
+            <button class="ph-link" id="interestsBtn" type="button">Interests</button>
+            <button class="ph-link danger" id="signOutBtn" type="button">Sign out</button>
           </div>
         </div>
-        <div class="account-panel profile-card" id="profilePanel"></div>
       </div>
-      </div>`;
+      <div class="ph-lightbox" id="phLightbox" hidden><img id="phLightImg" alt="Your profile photo"></div>`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
-    const phEdit = $("#phEditBtn");
-    if (phEdit) phEdit.addEventListener("click", () => { switchProfileTab("saved"); toggleProfilePanel("edit"); });
+    $("#phEditBtn")?.addEventListener("click", openProfileEditor);
+    $("#phPhotoBtn")?.addEventListener("click", openProfilePhoto);
+    $("#phModalClose")?.addEventListener("click", cancelProfileEdit);
+    $("#profileCancelBtn")?.addEventListener("click", cancelProfileEdit);
+    $("#phLightbox")?.addEventListener("click", closeProfilePhoto);
+    $("#profileForm")?.addEventListener("submit", saveProfile);
+    $("#changePasswordBtn")?.addEventListener("click", () => { closeProfileEditor(); openModal("reset"); });
+    $("#interestsBtn")?.addEventListener("click", () => { closeProfileEditor(); openInterests(); });
+    $("#signOutBtn")?.addEventListener("click", () => { closeProfileEditor(); signOut(); });
     document.querySelectorAll("[data-ptab]").forEach(btn => {
       btn.addEventListener("click", () => switchProfileTab(btn.dataset.ptab));
     });
-    $("#profileEditBtn").addEventListener("click", () => toggleProfilePanel("edit"));
-    $("#profileSettingsBtn").addEventListener("click", () => toggleProfilePanel("settings"));
-    $("#savedTile").addEventListener("click", openSavedList);
+    $("#savedTile")?.addEventListener("click", openSavedList);
+    wireProfilePhoto();
+    wireCropDrag();
   }
 
   /* ---------- Password strength ----------
@@ -1008,6 +1169,7 @@
   /* The saved-courses list is a first-class part of the dashboard: the tile
      above it is a button, and every row can be opened or removed from here. */
   function openSavedList() {
+    switchProfileTab("saved");
     const tile = $("#savedTile"), title = $("#savedSectionTitle"), panel = $("#savedCoursesPanel");
     if (tile) tile.setAttribute("aria-expanded", "true");
     const target = title || panel;
@@ -1075,14 +1237,9 @@
     $("#dashGreeting").textContent = "Loading your dashboard…";
     $("#dashOwnerFlag").hidden = true;
     for (const id of ["statStarted", "statCompleted", "statSaved", "statInterest"]) setStat(id, "—");
-    $("#profilePanel").innerHTML = '<div class="dash-skeleton dash-skeleton-profile" aria-hidden="true"><span class="skeleton-block avatar"></span><span class="skeleton-lines"><span class="skeleton-block text medium"></span><span class="skeleton-block text short"></span></span></div>';
     for (const id of ["myCoursesList", "savedCoursesList", "recommendationsList"]) $(`#${id}`).innerHTML = loading;
-    for (const id of ["profileEditBtn", "profileSettingsBtn"]) {
-      const button = $(`#${id}`);
-      button.disabled = true;
-      button.setAttribute("aria-expanded", "false");
-      button.classList.remove("is-active");
-    }
+    const editButton = $("#phEditBtn");
+    if (editButton) { editButton.disabled = true; editButton.setAttribute("aria-expanded", "false"); }
     const [enrollments, favorites, interests, activity] = await Promise.all([
       readList("Enrollments", () => client.from("enrollments").select("course_id, course_url, course_title, track, status, updated_at").eq("user_id", userId).order("updated_at", { ascending: false })),
       readList("Favorites", () => client.from("favorites").select("course_id, course_url, course_title, track, created_at").eq("user_id", userId).order("created_at", { ascending: false })),
@@ -1125,98 +1282,18 @@
     $("#recommendationsList").innerHTML = [enrollments, favorites, interests, activity].some(result => result.failed)
       ? unavailable("Couldn't load your recommendations.")
       : buildRecommendations(enrolled, saved, manual, logs);
-    $("#profilePanel").innerHTML = `
-      <div class="profile-summary">
-        <img class="account-avatar profile-avatar" data-avatar-preview src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
-        <div class="profile-identity">
-          <div class="profile-name-row"><strong>${escapeHTML(profile?.display_name || "Learner")}</strong>${ownerRecord ? OWNER_BADGE(ownerRecord.title) : ""}</div>
-          <div class="account-muted profile-email">${escapeHTML(session.user.email)}</div>
-          ${ownerRecord ? `<small class="owner-note">Official owner &amp; founder of Ardisce</small>` : ""}
-        </div>
-      </div>
-      <div class="profile-edit" id="profileEditPanel" hidden>
-        <div class="profile-photo-row" id="profilePhotoRow">
-          <button class="profile-photo-btn" id="profilePhotoBtn" type="button" aria-label="Change profile photo">
-            <img class="account-avatar" data-avatar-preview src="${escapeHTML(profile?.avatar_url || AVATAR_FALLBACK)}" alt="Your profile photo">
-            <span class="profile-photo-badge" aria-hidden="true">+</span>
-          </button>
-          <div class="profile-photo-copy">
-            <div class="profile-photo-actions">
-              <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-              <button class="account-button" id="profilePhotoPick" type="button">Upload photo</button>
-              <button class="account-button" id="profilePhotoRemove" type="button"${profile?.avatar_url ? "" : " hidden"}>Remove</button>
-            </div>
-            <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
-          </div>
-        </div>
-        <form id="profileForm" class="profile-edit-form">
-          <label class="profile-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" value="${escapeHTML(profile?.display_name || "")}" placeholder="Your name"></label>
-          <div class="account-form-actions">
-            <button class="account-button primary" id="profileSaveBtn" type="submit">Save profile</button>
-            <button class="account-button" id="profileCancelBtn" type="button">Cancel</button>
-          </div>
-        </form>
-      </div>
-      <div class="profile-settings" id="profileSettingsPanel" hidden>
-        <div class="profile-settings-row">
-          <div class="profile-settings-copy"><strong>Password</strong><small class="account-muted">Change the password you use to sign in to Ardisce.</small></div>
-          <button class="account-button" id="changePasswordBtn" type="button">Change password</button>
-        </div>
-        <div class="profile-settings-row">
-          <div class="profile-settings-copy"><strong>Interests</strong><small class="account-muted">Choose the topics that shape your recommendations.</small></div>
-          <button class="account-button" id="interestsBtn" type="button">Manage interests</button>
-        </div>
-        <div class="profile-settings-row">
-          <div class="profile-settings-copy"><strong>Session</strong><small class="account-muted">Sign out of Ardisce on this device.</small></div>
-          <button class="account-button danger" id="signOutBtn" type="button">Sign out</button>
-        </div>
-      </div>`;
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete, button)));
-    $("#profileForm").addEventListener("submit", saveProfile);
-    $("#profileCancelBtn").addEventListener("click", cancelProfileEdit);
-    $("#changePasswordBtn").addEventListener("click", () => openModal("reset"));
-    $("#interestsBtn").addEventListener("click", openInterests);
-    $("#signOutBtn").addEventListener("click", signOut);
-    /* The panel is rebuilt from scratch, so the pencil and the gear go back to
-       their closed state with it (a language switch re-renders the dashboard). */
-    for (const id of ["profileEditBtn", "profileSettingsBtn"]) $(`#${id}`).disabled = false;
+    const photo = profile?.avatar_url || AVATAR_FALLBACK;
+    $$(".ph-img, .ph-bloom").forEach(image => { image.src = photo; });
+    loadAvatarCrop();
+    applyAvatarCrop();
+    if (editButton) { editButton.disabled = false; editButton.setAttribute("aria-expanded", "false"); }
     dashboardPage.removeAttribute("aria-busy");
-    setProfilePanel(null);
-    wireProfilePhoto();
     /* A rebuild means something changed: a save, a new interest, a language
        switch, a completed course. The dashboard moves in again so the change is
        visible instead of silently repainting. */
     replayMotion(dashboardPage, "is-refreshed");
-    if (savedFlash) { savedFlash = false; replayMotion($("#profilePanel"), "is-saved"); }
-  }
-
-  /* The profile panel is read-only until the pencil is pressed. The gear beside
-     it opens the account settings, which is where the password change lives. */
-  function setProfilePanel(which) {
-    const edit = $("#profileEditPanel");
-    const settings = $("#profileSettingsPanel");
-    if (!edit || !settings) return;
-    const showEdit = which === "edit";
-    const showSettings = which === "settings";
-    edit.hidden = !showEdit;
-    settings.hidden = !showSettings;
-    if (showEdit) replayMotion(edit, "panel-in");
-    if (showSettings) replayMotion(settings, "panel-in");
-    const editButton = $("#profileEditBtn");
-    const settingsButton = $("#profileSettingsBtn");
-    if (editButton) { editButton.setAttribute("aria-expanded", String(showEdit)); editButton.classList.toggle("is-active", showEdit); }
-    if (settingsButton) { settingsButton.setAttribute("aria-expanded", String(showSettings)); settingsButton.classList.toggle("is-active", showSettings); }
-    if (showEdit) $("#profileName")?.focus({ preventScroll: true });
-  }
-
-  function toggleProfilePanel(which) {
-    const panel = which === "edit" ? $("#profileEditPanel") : $("#profileSettingsPanel");
-    if (!panel) return;
-    if (!panel.hidden) {
-      if (which === "edit") cancelProfileEdit(); else setProfilePanel(null);
-      return;
-    }
-    setProfilePanel(which);
+    if (savedFlash) { savedFlash = false; replayMotion($("#phPhotoBtn"), "is-saved"); }
   }
 
   /* Closing the editor drops an unsaved photo and puts the saved details back. */
@@ -1230,7 +1307,9 @@
     const nameInput = $("#profileName");
     if (nameInput) nameInput.value = profile?.display_name || "";
     setAvatarNote(AVATAR_HINT);
-    setProfilePanel(null);
+    loadAvatarCrop();
+    applyAvatarCrop();
+    closeProfileEditor();
   }
 
   function buildRecommendations(enrolled, saved, manual, logs) {
@@ -1296,6 +1375,9 @@
     if (pendingAvatar?.url) URL.revokeObjectURL(pendingAvatar.url);
     profile = data;
     pendingAvatar = null;
+    if (!avatar_url) avatarCrop = { ...CROP_DEFAULT };
+    storeAvatarCrop();
+    closeProfileEditor();
     updateAccountButton();
     savedFlash = true;
     await renderDashboard();
