@@ -1,2 +1,14 @@
+# Ardisce — https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/
+# Everything on the site is meant to be found, except the old copies of the
+# pages that are still reachable after the rebuild.
+
 User-agent: *
 Allow: /
+
+# stale copies: superseded by the current index.html and learn.html
+Disallow: /Free.Courses.4.U/index-v10.html
+Disallow: /Free.Courses.4.U/index-v11.html
+Disallow: /Free.Courses.4.U/learn%20(2).html
+Disallow: /Free.Courses.4.U/learn (2).html
+
+Sitemap: https://ahmedgamal122333hfgnc-jpg.github.io/Free.Courses.4.U/sitemap.xml
