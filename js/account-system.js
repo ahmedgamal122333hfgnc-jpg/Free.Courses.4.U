@@ -339,7 +339,7 @@
       setupMissing: "Supabase setup is not complete yet. Follow SETUP.md first."
     },
     ar: {
-      kicker: "فري كورسز ٤ يو · دخول الأعضاء",
+      kicker: "Ardisce · دخول الأعضاء",
       close: "إغلاق",
       titleSignin: "أهلًا بعودتك.",
       titleSignup: "اعمل حسابك.",
@@ -358,7 +358,7 @@
       labelCode: "الكود اللي في الرسالة",
       phName: "اسمك",
       phEmail: "you@example.com",
-      phPassword: "الباسورد بتاعك",
+      phPassword: "كلمة المرور",
       phNewPassword: "10 حروف على الأقل",
       phConfirm: "اكتبه تاني",
       phCode: "الكود اللي في الإيميل",
@@ -921,7 +921,8 @@
     /* Before the library has arrived there is nothing to check yet, so the
        button keeps its ordinary label instead of saying "Checking…" while it
        waits. */
-    if (label) label.textContent = checkingSession && client ? "Checking your account…" : session ? (profile?.display_name || "My dashboard") : "Sign in / Create account";
+    const ar = authLang() === "ar";
+    if (label) label.textContent = checkingSession && client ? (ar ? "جارٍ التحقق من حسابك…" : "Checking your account…") : session ? (profile?.display_name || (ar ? "لوحة حسابي" : "My dashboard")) : (ar ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account");
     const nav = $('[data-account-action="open"]');
     if (nav) nav.classList.toggle("active", !!session && $("#page-dashboard")?.classList.contains("active"));
   }
