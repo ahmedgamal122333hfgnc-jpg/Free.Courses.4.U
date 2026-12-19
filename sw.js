@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-19d";
+const VERSION = "2026-12-19e";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -21,6 +21,9 @@ const CORE = [
   "css/tracks.css",
   "css/home11.css",
   "css/home12.css",
+  "css/home14.css",
+  "css/reveal.css",
+  "css/transitions.css",
   "css/code-box.css",
   "css/profile-photo.css",
   "css/account-card.css",
@@ -47,10 +50,17 @@ const CORE = [
   "assets/fonts/cairo-latin.woff2",
   "assets/fonts/cairo-arabic.woff2",
   "manifest.webmanifest",
-  "assets/images/icon-192.png",
-  "assets/images/icon-512.png",
-  "assets/images/icon-maskable-512.png",
-  "assets/images/apple-touch-icon-180.png"
+  "assets/images/ardisce-icon-192.png",
+  "assets/images/ardisce-icon-512.png",
+  "assets/images/ardisce-icon-maskable-512.png",
+  "assets/images/ardisce-icon-180.png",
+  "assets/images/ardisce-icon-167.png",
+  "assets/images/ardisce-splash-1170x2532.png",
+  "assets/images/ardisce-splash-1179x2556.png",
+  "assets/images/ardisce-splash-1290x2796.png",
+  "assets/images/ardisce-splash-828x1792.png",
+  "assets/images/monogram/monogram.svg",
+  "assets/images/monogram/monogram-ink.svg"
 ].map(path => new URL(path, SCOPE).href);
 
 const FALLBACK = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
