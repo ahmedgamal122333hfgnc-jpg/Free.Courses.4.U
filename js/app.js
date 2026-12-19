@@ -212,7 +212,11 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 function watch(root){(root||document).querySelectorAll(REVEAL).forEach(el=>{el.classList.add("reveal");el.classList.remove("in");el.style.setProperty("--i",Math.min([...el.parentElement.children].indexOf(el),8));io.observe(el)})}
 document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const c=e.target.closest&&e.target.closest(".course-card,.institution-card,.cert-explain,.track-card");if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}});
 const metaTheme=document.querySelector("meta[name=theme-color]");
+/* how long the theme circle takes. Change this one number and the CSS follows:
+   it is handed to the stylesheet as --theme-wipe-dur before the wipe starts. */
+const WIPE_MS=1000;
 function setTheme(light,btn){
+ document.documentElement.style.setProperty("--theme-wipe-dur",WIPE_MS+"ms");
  const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=light?"#8B0D1A":"#0B0B0B";btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
  const backdrop=document.getElementById("fxBackdrop");
@@ -234,7 +238,7 @@ function setTheme(light,btn){
   try{
    const vt=document.startViewTransition(apply);
    if(vt&&vt.finished&&vt.finished.catch)vt.finished.catch(function(){});
-   setTimeout(()=>root.classList.remove("theme-wipe-vt"),760);
+   setTimeout(()=>root.classList.remove("theme-wipe-vt"),WIPE_MS+160);
    return;
   }catch(e){root.classList.remove("theme-wipe-vt")}
  }
@@ -284,9 +288,9 @@ function setTheme(light,btn){
  apply();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   wipe.style.setProperty("--wr",reach+"px");
-  setTimeout(()=>wipe.remove(),720);
+  setTimeout(()=>wipe.remove(),WIPE_MS+120);
  }));
- setTimeout(()=>document.body.classList.remove("theme-anim"),620);
+ setTimeout(()=>document.body.classList.remove("theme-anim"),WIPE_MS);
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
 try{if(localStorage.getItem("fc-theme")==="light"){document.body.classList.add("light");metaTheme.content="#eeeae5";$("#themeBtn").setAttribute("aria-pressed","true")}}catch(e){}
