@@ -68,6 +68,21 @@
     ? Promise.resolve()
     : new Promise(resolve => setTimeout(resolve, MOTION_MS));
 
+  /* the profile is two pages in one: the courses he is on, and what he saved.
+     Instagram's shape, so the tabs are the only navigation on the page. */
+  function switchProfileTab(name) {
+    const courses = $("#ptab-courses"), saved = $("#ptab-saved");
+    if (!courses || !saved) return;
+    const isSaved = name === "saved";
+    courses.hidden = isSaved;
+    saved.hidden = !isSaved;
+    document.querySelectorAll("[data-ptab]").forEach(btn => {
+      const on = btn.dataset.ptab === (isSaved ? "saved" : "courses");
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
   function ensureDashboard() {
     const main = $(".main-content");
     if (!main || $("#page-dashboard")) return;
@@ -75,15 +90,45 @@
     dashboardPage.id = "page-dashboard";
     dashboardPage.className = "page account-page";
     dashboardPage.innerHTML = `
-      <div class="account-hero">
-        <div class="account-auth-kicker">YOUR PERSONAL LEARNING SPACE</div>
-        <h1 id="dashGreeting">Your learning journey.</h1>
-        <div class="owner-flag" id="dashOwnerFlag" hidden>
-          <span id="dashOwnerBadge"></span>
-          <span class="owner-flag-text">Official owner of Ardisce</span>
+      <div class="profile-head">
+        <div class="ph-photo">
+          <img class="ph-bloom" data-avatar-preview src="${AVATAR_FALLBACK}" alt="" aria-hidden="true">
+          <img class="ph-img" data-avatar-preview src="${AVATAR_FALLBACK}" alt="Your profile photo">
         </div>
-        <p>Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
+        <div class="ph-who">
+          <div class="ph-nameline">
+            <h1 id="dashGreeting">Your learning journey.</h1>
+            <span class="owner-flag" id="dashOwnerFlag" hidden>
+              <span id="dashOwnerBadge"></span>
+              <span class="owner-flag-text">Official owner of Ardisce</span>
+            </span>
+          </div>
+          <div class="ph-handle" id="phHandle">@learner</div>
+          <p class="ph-bio">Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
+          <div class="ph-stats">
+            <div class="ph-stat"><b id="statStarted">—</b><span>Courses</span></div>
+            <button class="ph-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><b id="statSaved">—</b><span>Saved</span></button>
+            <div class="ph-stat"><b id="statCompleted">—</b><span>Completed</span></div>
+            <div class="ph-stat"><b id="statInterest">—</b><span>Top interest</span></div>
+          </div>
+        </div>
+        <div class="ph-actions">
+          <button class="account-button ph-edit" id="phEditBtn" type="button">Edit profile</button>
+        </div>
       </div>
+      <div class="profile-tabs" role="tablist">
+        <button class="profile-tab is-on" type="button" data-ptab="courses" role="tab" aria-selected="true">Courses</button>
+        <button class="profile-tab" type="button" data-ptab="saved" role="tab" aria-selected="false">Saved</button>
+      </div>
+      <div class="ptab-panel" id="ptab-courses">
+      <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
+      <div class="account-panel"><div class="account-list" id="myCoursesList"></div></div>
+      </div>
+      <div class="ptab-panel" id="ptab-saved" hidden>
+      <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
+      <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
+      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
       <div class="account-profile-section">
         <div class="account-section-title profile-title-row">
           <div><div class="account-auth-kicker">YOUR PROFILE</div><h2>Account details</h2></div>
@@ -98,20 +143,14 @@
         </div>
         <div class="account-panel profile-card" id="profilePanel"></div>
       </div>
-      <div class="account-grid">
-        <div class="account-stat"><small>Courses started</small><strong id="statStarted">—</strong></div>
-        <div class="account-stat"><small>Completed</small><strong id="statCompleted">—</strong></div>
-        <button class="account-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><small>Saved courses</small><strong id="statSaved">—</strong><span class="account-stat-link">View saved list ↓</span></button>
-        <div class="account-stat"><small>Top interest</small><strong id="statInterest">—</strong></div>
-      </div>
-      <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
-      <div class="account-panel"><div class="account-list" id="myCoursesList"></div></div>
-      <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
-      <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"></div></div>
-      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
-      <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>`;
+      </div>`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
+    const phEdit = $("#phEditBtn");
+    if (phEdit) phEdit.addEventListener("click", () => { switchProfileTab("saved"); toggleProfilePanel("edit"); });
+    document.querySelectorAll("[data-ptab]").forEach(btn => {
+      btn.addEventListener("click", () => switchProfileTab(btn.dataset.ptab));
+    });
     $("#profileEditBtn").addEventListener("click", () => toggleProfilePanel("edit"));
     $("#profileSettingsBtn").addEventListener("click", () => toggleProfilePanel("settings"));
     $("#savedTile").addEventListener("click", openSavedList);
@@ -1055,7 +1094,7 @@
     const { rows: enrolled } = enrollments, { rows: saved } = favorites;
     const { rows: manual } = interests, { rows: logs } = activity;
     const completed = enrolled.filter(x => x.status === "completed").length;
-    $("#dashGreeting").textContent = `Welcome, ${profile?.display_name || "Learner"}.`;
+    $("#dashGreeting").textContent = profile?.display_name || "Learner";
     const ownerFlag = $("#dashOwnerFlag");
     if (ownerFlag) {
       ownerFlag.hidden = !ownerRecord;
