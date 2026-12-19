@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-20a";
+const VERSION = "2026-12-19z";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -17,17 +17,10 @@ const CORE = [
   "index.html",
   "css/fonts.css",
   "assets/fonts/cinzel-latin.woff2",
+  "css/app.css",
   "css/styles.css",
-  "css/tracks.css",
-  "css/home11.css",
-  "css/home12.css",
-  "css/home14.css",
-  "css/reveal.css",
-  "css/transitions.css",
-  "css/code-box.css",
-  "css/account-card.css",
-  "learn.html",
   "css/learn.css",
+  "learn.html",
   "js/lessons-data.js",
   "js/lessons-index.js",
   "js/quizzes-data.js",
@@ -54,7 +47,6 @@ const CORE = [
   "assets/images/ardisce-icon-512.png",
   "assets/images/ardisce-icon-maskable-512.png",
   "assets/images/ardisce-icon-180.png",
-  "assets/images/ardisce-icon-167.png",
   "assets/images/ardisce-splash-1170x2532.png",
   "assets/images/ardisce-splash-1179x2556.png",
   "assets/images/ardisce-splash-1290x2796.png",
