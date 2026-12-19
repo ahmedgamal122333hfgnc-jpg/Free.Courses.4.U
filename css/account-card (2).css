@@ -1,0 +1,292 @@
+/* Account details card — FREE COURSES 4 U
+   The profile panel sits under the dashboard greeting and stays read-only
+   until the pencil is pressed. The gear beside it opens the account settings,
+   which is where the password change lives. */
+
+.profile-title-row{align-items:center}
+.profile-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+.profile-icon-btn{
+  width:38px;height:38px;display:grid;place-items:center;padding:0;
+  border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  background:rgba(255,255,255,.06);color:var(--text);
+  transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease;
+}
+.profile-icon-btn svg{
+  width:17px;height:17px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.profile-icon-btn:hover{
+  background:rgba(227,59,80,.16);border-color:rgba(227,59,80,.45);
+  color:#ffd7dc;transform:translateY(-1px);
+}
+.profile-icon-btn[aria-expanded="true"]{
+  background:linear-gradient(100deg,#8b0d1a,#d51f38);border-color:transparent;color:#fff;
+  box-shadow:0 8px 24px rgba(180,15,38,.3);
+}
+
+.profile-card{margin-top:0}
+.profile-summary{display:flex;align-items:center;gap:16px}
+.profile-summary .profile-avatar{width:72px;height:72px;flex:0 0 auto}
+.profile-identity{display:grid;gap:4px;min-width:0}
+.profile-identity strong{font-size:17px;line-height:1.3}
+.profile-email{font-size:12.5px;overflow-wrap:anywhere;word-break:break-word}
+
+.profile-edit,.profile-settings{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.profile-edit[hidden],.profile-settings[hidden]{display:none}
+.profile-edit .profile-photo-row{margin-bottom:0}
+.profile-edit-form{display:grid;gap:12px;margin-top:14px}
+.profile-field{display:grid;gap:7px}
+.profile-field>span{font-size:12px;color:var(--muted)}
+.profile-field input{
+  width:100%;border:1px solid rgba(255,255,255,.14);border-radius:11px;
+  padding:12px 14px;background:rgba(0,0,0,.35);color:#fff;outline:none;
+}
+.profile-field input:focus{border-color:#e33b50;box-shadow:0 0 0 3px rgba(227,59,80,.12)}
+.profile-edit-form .account-form-actions{margin-top:2px}
+
+.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.profile-settings-copy{display:grid;gap:4px;min-width:0}
+.profile-settings-copy small{font-size:12px;line-height:1.6}
+
+body.light .profile-icon-btn{background:#fff;border-color:var(--line);color:#332426}
+body.light .profile-icon-btn:hover{background:rgba(139,13,26,.08);border-color:rgba(139,13,26,.3);color:#8B0D1A}
+body.light .profile-icon-btn[aria-expanded="true"]{background:linear-gradient(100deg,#790D1A,#A51D30);color:#fff}
+body.light .profile-field input{background:#fff;color:#21191A;border-color:rgba(48,31,32,.16)}
+body.light .profile-field input:focus{border-color:#9B2030;box-shadow:0 0 0 3px rgba(139,13,26,.09)}
+
+@media(max-width:560px){
+  .profile-summary{gap:12px;align-items:flex-start}
+  .profile-summary .profile-avatar{width:60px;height:60px}
+  .profile-identity strong{font-size:15px}
+  .profile-icon-btn{width:36px;height:36px;border-radius:11px}
+  .profile-tools{gap:6px}
+  .profile-settings-row{align-items:stretch;flex-direction:column}
+  .profile-settings-row .account-button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-icon-btn:hover{transform:none}
+}
+
+/* The dashboard writes its own copy in English, so in Arabic mode the browser
+   would otherwise drop a full stop at the wrong end of a sentence. "plaintext"
+   lets each of these paragraphs keep its own direction, and the text stays
+   aligned with the rest of the card. */
+body[dir=rtl] .profile-card .profile-photo-hint,
+body[dir=rtl] .profile-card .owner-note,
+body[dir=rtl] .profile-card .profile-settings-copy small,
+body[dir=rtl] .profile-card .profile-field > span{unicode-bidi:plaintext;text-align:right}
+
+/* The dashboard hides the owner flag for accounts that are not the owner.
+   The flex rule on .owner-flag in profile-photo.css overrides the hidden
+   attribute, so without this every signed-in visitor sees the owner line. */
+.owner-flag[hidden]{display:none}
+
+/* ---------- Motion ----------
+   Every action on the dashboard is answered with a small movement: the pencil
+   and the gear pop and their panel drops in, a save flashes green, a data
+   change or a language switch replays the page, a modal fades out before it
+   leaves, and signing out slides the page away. All of it stops when the system
+   asks for less motion. */
+
+@keyframes panelDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes dashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dashOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes iconPop{0%{transform:scale(1)}40%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes gearTurn{from{transform:rotate(-40deg)}to{transform:rotate(0)}}
+@keyframes savedFlash{0%{box-shadow:0 0 0 0 rgba(112,200,154,.5)}100%{box-shadow:0 0 0 16px rgba(112,200,154,0)}}
+@keyframes modalOut{from{opacity:1}to{opacity:0}}
+@keyframes cardOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* Pencil and gear: the panel drops in, and its rows follow one after another. */
+.profile-edit.panel-in,.profile-settings.panel-in{animation:panelDrop .3s cubic-bezier(.2,.8,.2,1) both}
+.profile-settings.panel-in .profile-settings-row{animation:rowIn .32s cubic-bezier(.2,.8,.2,1) both}
+.profile-settings.panel-in .profile-settings-row:nth-child(1){animation-delay:.02s}
+.profile-settings.panel-in .profile-settings-row:nth-child(2){animation-delay:.08s}
+.profile-settings.panel-in .profile-settings-row:nth-child(3){animation-delay:.14s}
+.profile-edit.panel-in .profile-photo-row{animation:rowIn .32s cubic-bezier(.2,.8,.2,1) both .04s}
+.profile-edit.panel-in .profile-edit-form{animation:rowIn .34s cubic-bezier(.2,.8,.2,1) both .1s}
+
+.profile-icon-btn:active{transform:scale(.9)}
+.profile-icon-btn[aria-expanded="true"]{animation:iconPop .34s ease}
+.profile-icon-btn[aria-expanded="true"] svg{animation:gearTurn .45s cubic-bezier(.2,.8,.2,1)}
+
+/* Anything that changes the data (a save, a new interest, a completed course, a
+   language switch) replays the dashboard in, so the change is seen. */
+#page-dashboard.is-refreshed .account-hero{animation:dashIn .42s cubic-bezier(.2,.8,.2,1) both}
+#page-dashboard.is-refreshed .account-profile-section{animation:dashIn .46s cubic-bezier(.2,.8,.2,1) both .04s}
+#page-dashboard.is-refreshed .account-grid{animation:dashIn .46s cubic-bezier(.2,.8,.2,1) both .08s}
+#page-dashboard.is-refreshed > .account-section-title,
+#page-dashboard.is-refreshed > .account-panel{animation:dashIn .46s cubic-bezier(.2,.8,.2,1) both .06s}
+#page-dashboard.is-refreshed .account-course-row{animation:rowIn .34s ease both}
+#page-dashboard.is-refreshed .account-course-row:nth-child(2){animation-delay:.05s}
+#page-dashboard.is-refreshed .account-course-row:nth-child(3){animation-delay:.1s}
+#page-dashboard.is-refreshed .account-course-row:nth-child(4){animation-delay:.15s}
+#page-dashboard.is-refreshed .account-course-row:nth-child(5){animation-delay:.2s}
+
+#page-dashboard.is-leaving{animation:dashOut .2s ease both}
+#profilePanel.is-saved{animation:savedFlash .8s ease both}
+
+/* Every button on the dashboard answers a press. */
+#page-dashboard .account-button{transition:transform .16s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease,color .22s ease}
+#page-dashboard .account-button:hover{transform:translateY(-1px)}
+#page-dashboard .account-button:active{transform:translateY(0) scale(.96)}
+
+.account-button.danger{color:#ffd9de;border-color:rgba(227,59,80,.42);background:rgba(227,59,80,.14)}
+.account-button.danger:hover{background:rgba(227,59,80,.24);border-color:rgba(227,59,80,.6)}
+body.light .account-button.danger{color:#9B2030;border-color:rgba(139,13,26,.28);background:rgba(139,13,26,.07)}
+body.light .account-button.danger:hover{background:rgba(139,13,26,.12)}
+
+/* The settings rows are separated so password, interests and sign out read as
+   three separate items instead of one block. */
+.profile-settings{display:grid;gap:14px}
+.profile-settings-row+.profile-settings-row{padding-top:14px;border-top:1px dashed rgba(255,255,255,.1)}
+body.light .profile-settings-row+.profile-settings-row{border-top-color:rgba(48,31,32,.12)}
+
+/* A modal that is closing fades out before it leaves the page. */
+.account-modal.open.is-closing{animation:modalOut .18s ease both}
+.account-modal.open.is-closing .account-auth-card{animation:cardOut .18s ease both}
+
+/* An interest answers a tap. */
+.account-interest{transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.account-interest:has(input:checked){transform:translateX(2px)}
+body[dir=rtl] .account-interest:has(input:checked){transform:translateX(-2px)}
+
+@media(prefers-reduced-motion:reduce){
+  .profile-edit.panel-in,.profile-settings.panel-in,.profile-settings.panel-in .profile-settings-row,
+  .profile-edit.panel-in .profile-photo-row,.profile-edit.panel-in .profile-edit-form,
+  .profile-icon-btn[aria-expanded="true"],.profile-icon-btn[aria-expanded="true"] svg,
+  #page-dashboard.is-refreshed .account-hero,#page-dashboard.is-refreshed .account-profile-section,
+  #page-dashboard.is-refreshed .account-grid,#page-dashboard.is-refreshed > .account-section-title,
+  #page-dashboard.is-refreshed > .account-panel,#page-dashboard.is-refreshed .account-course-row,
+  #page-dashboard.is-leaving,#profilePanel.is-saved,.account-modal.open.is-closing,
+  .account-modal.open.is-closing .account-auth-card{animation:none!important}
+  #page-dashboard .account-button:hover,#page-dashboard .account-button:active{transform:none}
+}
+
+/* ---------- Password strength meter (sign up / set a new password) ----------
+   Three segments that light up from left to right (right to left in Arabic), the
+   word for the current level, and a character count while the password is short.
+   It describes what was typed; it never demands a particular shape. */
+.account-pw-meter{
+  display:grid;gap:9px;margin:-6px 0 16px;
+  opacity:0;transform:translateY(-5px);
+  transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);
+}
+.account-pw-meter[hidden]{display:none}
+.account-pw-meter.is-on{opacity:1;transform:none}
+.account-pw-track{display:flex;gap:6px;height:6px}
+.account-pw-seg{
+  flex:1 1 0;min-width:0;border-radius:999px;
+  background:rgba(255,255,255,.11);
+  transition:background .4s ease,box-shadow .4s ease,transform .4s cubic-bezier(.22,1,.36,1);
+}
+.account-pw-seg.on{transform:scaleY(1.25)}
+.account-pw-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:14px}
+.account-pw-label{
+  font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#b9adaf;transition:color .3s ease;
+}
+.account-pw-hint{
+  font-size:11px;color:#8d8082;font-variant-numeric:tabular-nums;
+  transition:color .3s ease,opacity .3s ease;
+}
+.account-pw-hint:empty{opacity:0}
+
+.account-pw-meter[data-level="1"] .account-pw-seg.on{
+  background:linear-gradient(90deg,#ff7182,#d51f38);
+  box-shadow:0 0 10px rgba(213,31,56,.42);
+}
+.account-pw-meter[data-level="2"] .account-pw-seg.on{
+  background:linear-gradient(90deg,#f7c07a,#e8743b);
+  box-shadow:0 0 10px rgba(232,116,59,.38);
+}
+.account-pw-meter[data-level="3"] .account-pw-seg.on{
+  background:linear-gradient(90deg,#5ee2a4,#1fae74);
+  box-shadow:0 0 12px rgba(48,206,140,.42);
+}
+.account-pw-meter[data-level="1"] .account-pw-label{color:#ff8998}
+.account-pw-meter[data-level="2"] .account-pw-label{color:#f2b47a}
+.account-pw-meter[data-level="3"] .account-pw-label{color:#6ee7b0}
+
+/* A short sweep of light once the password reaches the top level. */
+@keyframes pwShine{
+  0%{filter:brightness(1)}
+  45%{filter:brightness(1.45)}
+  100%{filter:brightness(1)}
+}
+.account-pw-meter[data-level="3"] .account-pw-seg.on{animation:pwShine .7s ease-out}
+
+/* Arabic: no letter spacing or capitals on Arabic script. */
+body[dir=rtl] .account-pw-label{letter-spacing:0;text-transform:none;font-size:12px}
+
+body.light .account-pw-seg{background:rgba(48,31,32,.13)}
+body.light .account-pw-label{color:#756B69}
+body.light .account-pw-hint{color:#8a7d7b}
+
+@media(prefers-reduced-motion:reduce){
+  .account-pw-meter,.account-pw-seg,.account-pw-label,.account-pw-hint{transition:none}
+  .account-pw-meter[data-level="3"] .account-pw-seg.on{animation:none}
+}
+
+/* ---------- Account card in Arabic ----------
+   The card carries its own dir, taken from the site language, so Arabic copy lays
+   out right to left while the English card keeps its punctuation on the right. */
+.account-auth-card[dir="rtl"]{text-align:right}
+.account-auth-card[dir="rtl"] .account-auth-close{right:auto;left:14px}
+.account-auth-card[dir="rtl"] .account-auth-kicker{letter-spacing:0;font-size:12px}
+.account-auth-card[dir="rtl"] h2,
+.account-auth-card[dir="rtl"] > p,
+.account-auth-card[dir="rtl"] .account-auth-error{text-align:right}
+.account-auth-card[dir="rtl"] .account-field label{text-align:right}
+.account-auth-card[dir="rtl"] .account-auth-switch{direction:rtl}
+.account-auth-card[dir="ltr"] .account-auth-switch{direction:ltr}
+
+/* The switch line can wrap instead of overlapping on a narrow phone. */
+.account-auth-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px}
+.account-auth-switch[hidden]{display:none}
+.account-auth-switch > *{flex:0 0 auto}
+
+/* Interest labels and read errors can be wider than a numeric stat. */
+.account-stat #statInterest,.account-stat .stat-unavailable{font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
+
+/* ===== review fixes (19 Dec 2026) =====
+   1. The account control in the desktop bar had lost both its icon and its
+      label: home11.css hid the label above 1181px and below it relied on an
+      ::after that home14.css later switched off, so the button rendered as an
+      empty white pill. It now carries a visible label above 1180px and the
+      person icon with an accessible name below that.
+   4. "About" only existed inside .sidebar-bottom, which the top-bar layout
+      hid, so a desktop visitor had no visible way in. The link is back in the
+      bar (left of the language switch) from 1181px up.
+   5. On a phone the page breadcrumb ran underneath the language pill; it now
+      shrinks with an ellipsis instead. */
+@media (min-width: 901px) {
+  .account-nav-link::before, .account-nav-link::after { content: none !important; display: none !important; }
+  .account-nav-link { align-items: center; gap: 7px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .account-nav-link { padding: 8px 11px !important; }
+  .account-nav-link .nav-icon { display: grid !important; place-items: center; width: 20px; height: 20px; }
+  .account-nav-link span[data-account-label] { display: none !important; }
+}
+@media (min-width: 1181px) {
+  .account-nav-link { padding: 8px 15px !important; }
+  .account-nav-link span[data-account-label] { display: inline !important; white-space: nowrap; }
+}
+/* the About link rides in the centred group; on a phone the drawer already
+   carries it, so the extra item stays out of the drawer list */
+@media (max-width: 900px) {
+  .nav-link-about { display: none !important; }
+}
+@media (min-width: 901px) and (max-width: 1400px) {
+  .side-nav .nav-link-about { font-size: 11px; }
+}
+@media (max-width: 900px) {
+  .topbar { gap: 8px; }
+  .breadcrumb { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .breadcrumb > span { flex: 0 0 auto; }
+  .breadcrumb > strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-actions { flex: 0 0 auto; }
+}
