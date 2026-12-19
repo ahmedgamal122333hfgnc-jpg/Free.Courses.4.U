@@ -1,14 +1,15 @@
 (() => {
   "use strict";
 
+  /* The interests the site can actually serve. One entry per track the library
+     really carries: 23 AI courses, 21 programming, 14 cybersecurity, 2 English.
+     Data Science, Web Development and Business used to sit in this list with
+     nothing behind them, so they are gone until the library carries them. */
   const TRACKS = [
     ["ai", "Artificial Intelligence"],
     ["cybersecurity", "Cybersecurity"],
     ["programming", "Programming"],
-    ["english", "English"],
-    ["data-science", "Data Science"],
-    ["web-development", "Web Development"],
-    ["business", "Business"]
+    ["english", "English"]
   ];
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
