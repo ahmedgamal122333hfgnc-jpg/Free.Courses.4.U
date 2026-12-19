@@ -95,28 +95,45 @@
     return session?.user?.id ? `fc-avatar-crop:${session.user.id}` : null;
   }
 
-  function loadAvatarCrop() {
-    avatarCrop = { ...CROP_DEFAULT };
-    const key = cropStorageKey();
-    if (!key) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-        avatarCrop = {
-          x: clampCrop(saved.x, 0, 100),
-          y: clampCrop(saved.y, 0, 100),
-          z: clampCrop(Number(saved.z) || 1, 1, 2.6)
-        };
-      }
-    } catch (error) {
-      /* a broken record just means the photo opens on its centre */
-    }
+  /* The framing is kept on the account, in the user's own metadata, so it follows
+     him from the phone to the laptop. The browser keeps a copy so the photo does
+     not jump while the account is still loading. */
+  function cropFromRecord(value) {
+    if (!value || !Number.isFinite(Number(value.x)) || !Number.isFinite(Number(value.y))) return null;
+    return {
+      x: clampCrop(Number(value.x), 0, 100),
+      y: clampCrop(Number(value.y), 0, 100),
+      z: clampCrop(Number(value.z) || 1, 1, 2.6)
+    };
   }
 
-  function storeAvatarCrop() {
+  function readLocalCrop() {
     const key = cropStorageKey();
-    if (!key) return;
-    try { localStorage.setItem(key, JSON.stringify(avatarCrop)); } catch (error) { /* private mode */ }
+    if (!key) return null;
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (error) { return null; }
+  }
+
+  function loadAvatarCrop() {
+    avatarCrop = cropFromRecord(session?.user?.user_metadata?.avatar_framing)
+      || cropFromRecord(readLocalCrop())
+      || { ...CROP_DEFAULT };
+  }
+
+  async function storeAvatarCrop() {
+    const framing = { x: avatarCrop.x, y: avatarCrop.y, z: avatarCrop.z };
+    const key = cropStorageKey();
+    if (key) { try { localStorage.setItem(key, JSON.stringify(framing)); } catch (error) { /* private mode */ } }
+    if (!session || !client) return true;
+    try {
+      const { data, error } = await client.auth.updateUser({ data: { avatar_framing: framing } });
+      if (error) throw error;
+      if (data && data.user) session.user = data.user;
+      else if (session.user) session.user.user_metadata = { ...(session.user.user_metadata || {}), avatar_framing: framing };
+      return true;
+    } catch (error) {
+      toast("The photo framing is saved on this device only.");
+      return false;
+    }
   }
 
   function applyAvatarCrop() {
@@ -1376,7 +1393,7 @@
     profile = data;
     pendingAvatar = null;
     if (!avatar_url) avatarCrop = { ...CROP_DEFAULT };
-    storeAvatarCrop();
+    await storeAvatarCrop();
     closeProfileEditor();
     updateAccountButton();
     savedFlash = true;
