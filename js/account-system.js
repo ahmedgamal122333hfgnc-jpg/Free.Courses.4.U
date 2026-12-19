@@ -34,7 +34,6 @@
   let modal = null;
   let favoriteIds = new Set();
   let enrolledIds = new Set();
-  let savedFlash = false;
   let checkingSession = false;
   let pendingAccountOpen = false;
   let accountLoad = null;
@@ -83,107 +82,13 @@
     });
   }
 
-  /* ---------- The photo: its framing, its editor, and opening it ----------
-     The photo is not a framed picture on the card, it is a window onto one. The
-     window keeps the soft feathered edge; inside it the photo can be moved and
-     zoomed, and the framing he picks is kept on this device with the profile. */
-  const CROP_DEFAULT = { x: 50, y: 50, z: 1 };
-  let avatarCrop = { ...CROP_DEFAULT };
-  const clampCrop = (value, low, high) => Math.min(high, Math.max(low, value));
-
-  function cropStorageKey() {
-    return session?.user?.id ? `fc-avatar-crop:${session.user.id}` : null;
-  }
-
-  /* The framing is kept on the account, in the user's own metadata, so it follows
-     him from the phone to the laptop. The browser keeps a copy so the photo does
-     not jump while the account is still loading. */
-  function cropFromRecord(value) {
-    if (!value || !Number.isFinite(Number(value.x)) || !Number.isFinite(Number(value.y))) return null;
-    return {
-      x: clampCrop(Number(value.x), 0, 100),
-      y: clampCrop(Number(value.y), 0, 100),
-      z: clampCrop(Number(value.z) || 1, 1, 2.6)
-    };
-  }
-
-  function readLocalCrop() {
-    const key = cropStorageKey();
-    if (!key) return null;
-    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (error) { return null; }
-  }
-
-  function loadAvatarCrop() {
-    avatarCrop = cropFromRecord(session?.user?.user_metadata?.avatar_framing)
-      || cropFromRecord(readLocalCrop())
-      || { ...CROP_DEFAULT };
-  }
-
-  async function storeAvatarCrop() {
-    const framing = { x: avatarCrop.x, y: avatarCrop.y, z: avatarCrop.z };
-    const key = cropStorageKey();
-    if (key) { try { localStorage.setItem(key, JSON.stringify(framing)); } catch (error) { /* private mode */ } }
-    if (!session || !client) return true;
-    try {
-      const { data, error } = await client.auth.updateUser({ data: { avatar_framing: framing } });
-      if (error) throw error;
-      if (data && data.user) session.user = data.user;
-      else if (session.user) session.user.user_metadata = { ...(session.user.user_metadata || {}), avatar_framing: framing };
-      return true;
-    } catch (error) {
-      toast("The photo framing is saved on this device only.");
-      return false;
-    }
-  }
-
-  function applyAvatarCrop() {
-    const { x, y, z } = avatarCrop;
-    $$(".ph-img, .ph-bloom").forEach(image => {
-      image.style.objectPosition = `${x}% ${y}%`;
-      image.style.transform = `scale(${z})`;
-    });
-    const crop = $("#phCropImg");
-    if (crop) {
-      crop.style.objectPosition = `${x}% ${y}%`;
-      crop.style.transform = `scale(${z})`;
-    }
-    const zoom = $("#phZoom");
-    if (zoom && Math.abs(Number(zoom.value) - z) > 0.001) zoom.value = String(z);
-  }
-
-  function openProfilePhoto() {
-    const lightbox = $("#phLightbox"), image = $("#phLightImg");
-    if (!lightbox || !image) return;
-    image.src = profile?.avatar_url || AVATAR_FALLBACK;
-    lightbox.hidden = false;
-    lightbox.classList.add("is-open");
-  }
-
-  function closeProfilePhoto() {
-    const lightbox = $("#phLightbox");
-    if (!lightbox) return;
-    lightbox.classList.remove("is-open");
-    lightbox.hidden = true;
-  }
-
   function openProfileEditor() {
     const sheet = $("#phModal");
     if (!sheet) return;
-    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
-    pendingAvatar = null;
-    loadAvatarCrop();
-    const photo = profile?.avatar_url || AVATAR_FALLBACK;
-    $$("[data-avatar-preview]").forEach(preview => { preview.src = photo; preview.classList.remove("is-pending"); });
-    const crop = $("#phCropImg");
-    if (crop) crop.src = photo;
     const name = $("#profileName");
     if (name) name.value = profile?.display_name || "";
     const mail = $("#phEmail");
     if (mail) mail.textContent = session?.user?.email || "";
-    const remove = $("#profilePhotoRemove");
-    if (remove) remove.hidden = !profile?.avatar_url;
-    setAvatarNote(AVATAR_HINT);
-    applyAvatarCrop();
     sheet.hidden = false;
     sheet.classList.add("is-open");
     if (name) name.focus({ preventScroll: true });
@@ -196,42 +101,10 @@
     sheet.hidden = true;
   }
 
-  /* Drag the photo inside its window, or pull the zoom. Nothing is saved until
-     he presses Save, so Cancel puts the framing he had back. */
-  function wireCropDrag() {
-    const stage = $("#phCropStage");
-    if (!stage) return;
-    let dragging = false, startX = 0, startY = 0, fromX = 0, fromY = 0;
-    stage.addEventListener("pointerdown", event => {
-      dragging = true;
-      startX = event.clientX;
-      startY = event.clientY;
-      fromX = avatarCrop.x;
-      fromY = avatarCrop.y;
-      if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
-      stage.classList.add("is-dragging");
-      event.preventDefault();
-    });
-    stage.addEventListener("pointermove", event => {
-      if (!dragging) return;
-      const box = stage.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      avatarCrop.x = clampCrop(fromX - ((event.clientX - startX) / box.width) * 100, 0, 100);
-      avatarCrop.y = clampCrop(fromY - ((event.clientY - startY) / box.height) * 100, 0, 100);
-      applyAvatarCrop();
-      event.preventDefault();
-    });
-    const stop = () => { dragging = false; stage.classList.remove("is-dragging"); };
-    stage.addEventListener("pointerup", stop);
-    stage.addEventListener("pointercancel", stop);
-    stage.addEventListener("pointerleave", stop);
-    $("#phZoom")?.addEventListener("input", event => {
-      avatarCrop.z = clampCrop(Number(event.target.value) || 1, 1, 2.6);
-      applyAvatarCrop();
-    });
+  /* Escape closes the edit sheet, the same way the cross in its corner does. */
+  function wireProfileEscape() {
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      closeProfilePhoto();
       if ($("#phModal") && !$("#phModal").hidden) cancelProfileEdit();
     });
   }
@@ -244,10 +117,6 @@
     dashboardPage.className = "page account-page";
     dashboardPage.innerHTML = `
       <div class="profile-head">
-        <button class="ph-photo" id="phPhotoBtn" type="button" aria-label="Open your profile photo">
-          <img class="ph-bloom" data-avatar-preview src="${AVATAR_FALLBACK}" alt="" aria-hidden="true">
-          <span class="ph-frame"><img class="ph-img" data-avatar-preview src="${AVATAR_FALLBACK}" alt="Your profile photo"></span>
-        </button>
         <div class="ph-who">
           <div class="ph-nameline">
             <h1 id="dashGreeting">Your learning journey.</h1>
@@ -291,19 +160,6 @@
               <button class="ph-save" id="profileSaveBtn" type="submit">Save</button>
             </div>
             <div class="ph-body">
-              <div class="ph-photo-block" id="profilePhotoRow">
-                <div class="ph-crop-stage" id="phCropStage">
-                  <img class="ph-crop-img" id="phCropImg" src="${AVATAR_FALLBACK}" alt="Your profile photo">
-                </div>
-                <div class="ph-photo-actions">
-                  <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-                  <button class="ph-textbtn" id="profilePhotoPick" type="button">Change photo</button>
-                  <span class="ph-sep" aria-hidden="true">&#183;</span>
-                  <button class="ph-textbtn" id="profilePhotoRemove" type="button" hidden>Remove</button>
-                </div>
-                <label class="ph-range"><span>Framing</span><input type="range" id="phZoom" min="1" max="2.6" step="0.01" value="1"></label>
-                <small class="profile-photo-hint" id="profilePhotoHint" role="status">${AVATAR_HINT}</small>
-              </div>
               <div class="ph-fields">
                 <label class="ph-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name"></label>
                 <div class="ph-field is-static"><span>Email</span><p id="phEmail"></p></div>
@@ -317,14 +173,17 @@
           </form>
         </div>
       </div>
-      <div class="ph-lightbox" id="phLightbox" hidden><img id="phLightImg" alt="Your profile photo"></div>`;
+`;
     const footer = $(".footer");
     main.insertBefore(dashboardPage, footer || null);
+    /* The edit sheet hangs off the body, not off the page: a page that animates
+       its transform becomes the anchor for anything "fixed" inside it, and the
+       sheet would then open somewhere off screen instead of over the window. */
+    const sheetNode = $("#phModal");
+    if (sheetNode && sheetNode.parentElement !== document.body) document.body.appendChild(sheetNode);
     $("#phEditBtn")?.addEventListener("click", openProfileEditor);
-    $("#phPhotoBtn")?.addEventListener("click", openProfilePhoto);
     $("#phModalClose")?.addEventListener("click", cancelProfileEdit);
     $("#profileCancelBtn")?.addEventListener("click", cancelProfileEdit);
-    $("#phLightbox")?.addEventListener("click", closeProfilePhoto);
     $("#profileForm")?.addEventListener("submit", saveProfile);
     $("#changePasswordBtn")?.addEventListener("click", () => { closeProfileEditor(); openModal("reset"); });
     $("#interestsBtn")?.addEventListener("click", () => { closeProfileEditor(); openInterests(); });
@@ -333,8 +192,7 @@
       btn.addEventListener("click", () => switchProfileTab(btn.dataset.ptab));
     });
     $("#savedTile")?.addEventListener("click", openSavedList);
-    wireProfilePhoto();
-    wireCropDrag();
+    wireProfileEscape();
   }
 
   /* ---------- Password strength ----------
@@ -943,10 +801,10 @@
   }
 
   async function loadProfile(user) {
-    const fallback = { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner", avatar_url: null };
+    const fallback = { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner" };
     try {
       const { data, error } = await client.from("profiles")
-        .select("id, display_name, avatar_url")
+        .select("id, display_name")
         .eq("id", user.id).maybeSingle();
       if (error) throw error;
       if (data) return data;
@@ -1243,8 +1101,6 @@
 
   async function renderDashboard() {
     if (!session) return;
-    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
-    pendingAvatar = null; // an unsaved photo is dropped when the panel is rebuilt
     const userId = session.user.id;
     const render = ++dashboardRender;
     /* The dashboard used to say "Loading…" in four places while it waited.
@@ -1303,32 +1159,18 @@
       ? unavailable("Couldn't load your recommendations.")
       : buildRecommendations(enrolled, saved, manual, logs);
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete, button)));
-    const photo = profile?.avatar_url || AVATAR_FALLBACK;
-    $$(".ph-img, .ph-bloom").forEach(image => { image.src = photo; });
-    loadAvatarCrop();
-    applyAvatarCrop();
     if (editButton) { editButton.disabled = false; editButton.setAttribute("aria-expanded", "false"); }
     dashboardPage.removeAttribute("aria-busy");
     /* A rebuild means something changed: a save, a new interest, a language
        switch, a completed course. The dashboard moves in again so the change is
        visible instead of silently repainting. */
     replayMotion(dashboardPage, "is-refreshed");
-    if (savedFlash) { savedFlash = false; replayMotion($("#phPhotoBtn"), "is-saved"); }
   }
 
-  /* Closing the editor drops an unsaved photo and puts the saved details back. */
+  /* Closing the editor puts the saved name back and leaves the sheet. */
   function cancelProfileEdit() {
-    if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
-    pendingAvatar = null;
-    const saved = profile?.avatar_url || AVATAR_FALLBACK;
-    $$("[data-avatar-preview]").forEach(preview => { preview.src = saved; preview.classList.remove("is-pending"); });
-    const removeButton = $("#profilePhotoRemove");
-    if (removeButton) removeButton.hidden = !profile?.avatar_url;
     const nameInput = $("#profileName");
     if (nameInput) nameInput.value = profile?.display_name || "";
-    setAvatarNote(AVATAR_HINT);
-    loadAvatarCrop();
-    applyAvatarCrop();
     closeProfileEditor();
   }
 
@@ -1364,241 +1206,15 @@
     event.preventDefault();
     const display_name = $("#profileName").value.trim();
     if (!display_name) return toast("Please enter your name.");
-    const saveButton = $("#profileSaveBtn");
-    const previousAvatar = profile?.avatar_url || null;
-    let avatar_url = previousAvatar;
-    if (pendingAvatar) {
-      if (pendingAvatar.removed) {
-        avatar_url = null;
-      } else {
-        if (saveButton) { saveButton.disabled = true; saveButton.textContent = "Uploading…"; }
-        setAvatarNote("Uploading your photo…", "busy");
-        try {
-          avatar_url = await uploadAvatar(pendingAvatar.blob);
-        } catch (error) {
-          setAvatarNote(error.message || "The photo could not be uploaded. Try again.", "error");
-          toast("Photo upload failed. Your profile was not changed.");
-          return;
-        } finally {
-          if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Save"; }
-        }
-      }
-    }
     const { data, error } = await client.from("profiles").upsert({
-      id: session.user.id, display_name, avatar_url, updated_at: new Date().toISOString()
+      id: session.user.id, display_name, updated_at: new Date().toISOString()
     }).select().single();
-    if (error) {
-      setAvatarNote(error.message, "error");
-      return toast(error.message);
-    }
-    if (previousAvatar && previousAvatar !== avatar_url) removeStoredAvatar(previousAvatar);
-    if (pendingAvatar?.url) URL.revokeObjectURL(pendingAvatar.url);
+    if (error) return toast(error.message);
     profile = data;
-    pendingAvatar = null;
-    if (!avatar_url) avatarCrop = { ...CROP_DEFAULT };
-    await storeAvatarCrop();
     closeProfileEditor();
     updateAccountButton();
-    savedFlash = true;
     await renderDashboard();
     toast("Profile updated.");
-  }
-
-  /* ---------- Profile photo: pick from device, preview, upload with the profile ----------
-     The browser centre-crops the photo to a square, scales it to 512 px and compresses it.
-     The result is uploaded to the public "avatars" bucket inside the user's own folder, and
-     only the public address of that file is saved in profiles.avatar_url. */
-  const AVATAR_FALLBACK = "assets/images/default-avatar.svg";
-  const AVATAR_BUCKET = "avatars";
-  const AVATAR_MAX_FILE = 8 * 1024 * 1024;
-  const AVATAR_MAX_UPLOAD = 600 * 1024;
-  const AVATAR_HINT = "Pick a photo from your device. It is cropped square and shrunk before it is saved.";
-  let pendingAvatar = null; // { blob, url } once a photo is picked, or { removed: true }
-
-  function humanSize(bytes) {
-    return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  }
-
-  function setAvatarNote(message, kind) {
-    const hint = $("#profilePhotoHint");
-    if (!hint) return;
-    hint.textContent = message;
-    hint.className = `profile-photo-hint${kind ? ` is-${kind}` : ""}`;
-  }
-
-  function decodeImageElement(file) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const image = new Image();
-      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
-      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That image could not be read. Try a different file.")); };
-      image.src = url;
-    });
-  }
-
-  function decodeImage(file) {
-    if (typeof createImageBitmap === "function") {
-      return createImageBitmap(file).catch(() => decodeImageElement(file));
-    }
-    return decodeImageElement(file);
-  }
-
-  function avatarMimeType() {
-    const probe = document.createElement("canvas");
-    probe.width = probe.height = 1;
-    return probe.toDataURL("image/webp").startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
-  }
-
-  // Centre-crop to a square the way the round avatar shows it, then scale down.
-  function squareCanvas(source, maxSide, type) {
-    const width = source.width || source.naturalWidth || 0;
-    const height = source.height || source.naturalHeight || 0;
-    const side = Math.min(width, height);
-    if (!side) throw new Error("That image looks empty. Try a different file.");
-    const out = Math.min(maxSide, side);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = out;
-    const ctx = canvas.getContext("2d");
-    if (type === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out, out); }
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, out, out);
-    return canvas;
-  }
-
-  function dataUrlToBlob(url) {
-    const parts = url.split(",");
-    const type = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/webp";
-    const binary = atob(parts[1] || "");
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return new Blob([bytes], { type });
-  }
-
-  function canvasToBlob(canvas, type, quality) {
-    return new Promise(resolve => {
-      if (typeof canvas.toBlob === "function") {
-        canvas.toBlob(blob => resolve(blob), type, quality);
-      } else {
-        resolve(dataUrlToBlob(canvas.toDataURL(type, quality)));
-      }
-    });
-  }
-
-  async function compressAvatar(source) {
-    const type = avatarMimeType();
-    for (const side of [512, 384, 256]) {
-      const canvas = squareCanvas(source, side, type);
-      for (const quality of [0.9, 0.82, 0.72, 0.6]) {
-        const blob = await canvasToBlob(canvas, type, quality);
-        if (blob && blob.size <= AVATAR_MAX_UPLOAD) return blob;
-      }
-    }
-    throw new Error("That photo is too detailed to save. Try a smaller or simpler one.");
-  }
-
-  function avatarUploadError(error) {
-    const message = String((error && error.message) || "");
-    if (/bucket not found/i.test(message)) return "Photo uploads are not set up on this site yet. Please tell the site owner.";
-    if (/row-level security|not allowed|permission/i.test(message)) return "That photo could not be uploaded. Sign out and back in, then try again.";
-    if (/too large|maximum allowed size/i.test(message)) return "That photo is too large. Choose a smaller one.";
-    return message || "The photo could not be uploaded. Try again.";
-  }
-
-  async function uploadAvatar(blob) {
-    const extension = blob.type === "image/png" ? "png" : blob.type === "image/jpeg" ? "jpg" : "webp";
-    const path = `${session.user.id}/avatar-${Date.now()}.${extension}`;
-    const { error } = await client.storage.from(AVATAR_BUCKET).upload(path, blob, {
-      contentType: blob.type || "image/webp",
-      cacheControl: "3600",
-      upsert: false
-    });
-    if (error) throw new Error(avatarUploadError(error));
-    const { data } = client.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-    if (!data || !data.publicUrl) throw new Error("The photo uploaded but its address could not be read. Try again.");
-    return data.publicUrl;
-  }
-
-  // Replacing a photo leaves the old file behind; removing it is best effort only.
-  function removeStoredAvatar(url) {
-    try {
-      const base = client.storage.from(AVATAR_BUCKET).getPublicUrl("").data?.publicUrl || "";
-      if (!base || !url || !url.startsWith(base)) return;
-      const path = decodeURIComponent(url.slice(base.length).split("?")[0]);
-      if (!path) return;
-      client.storage.from(AVATAR_BUCKET).remove([path]).catch(() => {});
-    } catch (error) {
-      /* the old file is only a leftover, nothing to report */
-    }
-  }
-
-  async function handleAvatarFile(file) {
-    if (!file) return;
-    const button = $("#profilePhotoBtn");
-    const input = $("#profilePhotoInput");
-    if (!file.type || !file.type.startsWith("image/")) {
-      setAvatarNote("That file is not an image. Choose a JPG, PNG, WebP or GIF.", "error");
-      if (input) input.value = "";
-      return;
-    }
-    if (file.size > AVATAR_MAX_FILE) {
-      setAvatarNote(`That image is ${humanSize(file.size)}. Please choose one under 8 MB.`, "error");
-      if (input) input.value = "";
-      return;
-    }
-    button?.classList.add("is-busy");
-    setAvatarNote("Preparing your photo…", "busy");
-    try {
-      const source = await decodeImage(file);
-      const blob = await compressAvatar(source);
-      if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
-      pendingAvatar = { blob, url: URL.createObjectURL(blob) };
-      $$("[data-avatar-preview]").forEach(preview => {
-        preview.src = pendingAvatar.url;
-        preview.classList.remove("is-pending");
-        void preview.offsetWidth;
-        preview.classList.add("is-pending");
-      });
-      const removeButton = $("#profilePhotoRemove");
-      if (removeButton) removeButton.hidden = false;
-      setAvatarNote(`Photo ready (${humanSize(blob.size)}). Press “Save profile” to keep it.`, "ok");
-    } catch (error) {
-      setAvatarNote(error.message || "That photo could not be used.", "error");
-    } finally {
-      button?.classList.remove("is-busy");
-      if (input) input.value = "";
-    }
-  }
-
-  function wireProfilePhoto() {
-    const row = $("#profilePhotoRow");
-    const input = $("#profilePhotoInput");
-    if (!row || !input) return;
-    const open = () => input.click();
-    $("#profilePhotoPick")?.addEventListener("click", open);
-    $("#profilePhotoBtn")?.addEventListener("click", open);
-    input.addEventListener("change", event => handleAvatarFile(event.target.files && event.target.files[0]));
-    $("#profilePhotoRemove")?.addEventListener("click", () => {
-      if (pendingAvatar && pendingAvatar.url) URL.revokeObjectURL(pendingAvatar.url);
-      pendingAvatar = { removed: true };
-      $$("[data-avatar-preview]").forEach(preview => { preview.src = AVATAR_FALLBACK; preview.classList.remove("is-pending"); });
-      const removeButton = $("#profilePhotoRemove");
-      if (removeButton) removeButton.hidden = true;
-      setAvatarNote("Photo removed. Press “Save profile” to confirm.", "busy");
-    });
-    ["dragenter", "dragover"].forEach(type => row.addEventListener(type, event => {
-      event.preventDefault();
-      row.classList.add("is-dragging");
-    }));
-    ["dragleave", "dragend"].forEach(type => row.addEventListener(type, event => {
-      event.preventDefault();
-      row.classList.remove("is-dragging");
-    }));
-    row.addEventListener("drop", event => {
-      event.preventDefault();
-      row.classList.remove("is-dragging");
-      handleAvatarFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);
-    });
   }
 
   async function signOut() {
