@@ -1260,3 +1260,17 @@ body.light .profile-icon-btn:hover {
   color: #8B0D1A;
   transform: none;
 }
+
+/* the profile button in the top bar is the same link with no sidebar around it,
+   and its hover shadow was the last rectangle left. Gone: hover only lifts the
+   mark, the same as the tabs. */
+.account-nav-link:hover,
+.account-nav-link:focus-visible,
+.nav-link.account-nav-link:hover,
+.nav-link.account-nav-link:focus-visible {
+  box-shadow: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.nav-link.account-nav-link:before,
+.nav-link.account-nav-link:after { content: none !important; display: none !important; }
