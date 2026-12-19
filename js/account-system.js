@@ -916,6 +916,14 @@
     }
   }
 
+  window.FC_updateAccountButton = () => updateAccountButton();
+  /* the label follows the language switch, which re-renders the page around it */
+  document.addEventListener("click", event => {
+    const target = event.target;
+    if (target && target.closest && target.closest("#langBtn, #welcomeLangBtn")) {
+      window.setTimeout(() => { try { updateAccountButton(); } catch (error) { } }, 60);
+    }
+  }, true);
   function updateAccountButton() {
     const label = $("[data-account-label]");
     /* Before the library has arrived there is nothing to check yet, so the
@@ -1025,7 +1033,8 @@
     if (startButton) {
       const enrolled = id !== null && enrolledIds.has(id);
       startButton.classList.toggle("enrolled", enrolled);
-      startButton.textContent = enrolled ? "\u2713 In My Courses" : "Add to My Courses";
+      const arStart = authLang() === "ar";
+      startButton.textContent = enrolled ? (arStart ? "\u2713 في كورساتي" : "\u2713 In My Courses") : (arStart ? "أضف إلى كورساتي" : "Add to My Courses");
     }
   }
 
@@ -1337,7 +1346,8 @@
         const actions = document.createElement("div");
         actions.className = "course-actions";
         const courseUrl = link.getAttribute("href") || "#";
-        actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">Open course</a><button type="button" class="account-button secondary" data-start-course>Add to My Courses</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="Save to your favorites"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">Save</span><span class="fc-on">Saved</span></span></button>`;
+        const t3 = authLang() === "ar" ? { open: "افتح الكورس", add: "أضف إلى كورساتي", added: "\u2713 في كورساتي", save: "احفظ", saved: "محفوظ", saveTitle: "احفظ الكورس في المفضلة" } : { open: "Open course", add: "Add to My Courses", added: "\u2713 In My Courses", save: "Save", saved: "Saved", saveTitle: "Save to your favorites" };
+        actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">${t3.open}</a><button type="button" class="account-button secondary" data-start-course>${t3.add}</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="${t3.saveTitle}"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">${t3.save}</span><span class="fc-on">${t3.saved}</span></span></button>`;
         link.insertAdjacentElement("afterend", actions);
         $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
         $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
