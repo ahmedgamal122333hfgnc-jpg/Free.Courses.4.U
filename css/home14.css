@@ -126,10 +126,9 @@ body.light .fx-mark-glow {
     right: auto;
     width: min(46vw, 205px);
     transform: translate(-50%, -50%) scale(1.75);
-  }
-}
+  }}
 body[dir="rtl"] .fx-mark-glow { right: auto; left: clamp(18px, 5vw, 90px); }
-@media (prefers-reduced-motion: reduce) { .fx-mark-glow { display: block; } }
+@media (prefers-reduced-motion: reduce) { .fx-mark-glow { display: block; }}
 
 /* ---------- the light that crosses his monogram ----------
    A band of light clipped to the drawing itself, so it runs inside the strokes
@@ -197,13 +196,11 @@ body.mark-live .fx-mark-shine::after {
     right: auto;
     width: min(46vw, 205px);
     transform: translate(-50%, -50%);
-  }
-}
+  }}
 body[dir="rtl"] .fx-mark-shine { right: auto; left: clamp(18px, 5vw, 90px); }
 body[dir="rtl"] .fx-mark-shine::after { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
-  .fx-mark-shine { display: none; }
-}
+  .fx-mark-shine { display: none; }}
 
 /* the shade the type needs: the sky is knocked back on the left, the bottom of
    the page is darkened so the strip and any content below stay readable */
@@ -377,7 +374,6 @@ body.light .fx-hero .eyebrow { color: #ffd3d8; }
 .fx-cta:active { transform: scale(.97); }
 .fx-cta:focus-visible { outline: 2px solid #F5F2ED; outline-offset: 4px; }
 
-
 /* the top bar floats on the photograph: a soft scrim under it keeps the trust
    strip from showing through the gaps around the bar */
 body.fx-home .topbar { position: relative; }
@@ -423,8 +419,7 @@ body.fx-home .topbar { position: relative; }
 .fx-card:hover { border-color: rgba(225, 91, 105, .55); background: rgba(28, 18, 21, .72); }
 
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
-  .fx-card { background: rgba(15, 13, 15, .9); }
-}
+  .fx-card { background: rgba(15, 13, 15, .9); }}
 
 /* before the button: the row waits a little lower, unseen. Then it rises. */
 html.fx-js .fx-fold:not(.is-open) .fx-card {
@@ -466,8 +461,7 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
   color: #b9aeab;
 }
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
-  .fx-trust .trust-strip { background: rgba(10, 9, 11, .78); }
-}
+  .fx-trust .trust-strip { background: rgba(10, 9, 11, .78); }}
 
 /* ---------- phone ---------- */
 @media (max-width: 900px) {
@@ -569,8 +563,7 @@ html.fx-js .fx-fold.is-open .fx-row-title { opacity: 1; transform: none; }
 
 @media (max-width: 760px) {
   .fx-panel .track-grid { display: none; }
-  .fx-panel .mobile-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; }
-}
+  .fx-panel .mobile-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; }}
 
 /* ---------- right-to-left: mirror the photograph and the type together ---------- */
 /* mirroring was for the photograph; the monogram keeps its own placement */
@@ -634,8 +627,7 @@ body[dir=rtl] .fx-title { letter-spacing: .012em; font-family: 'Cinzel', 'FC Dis
   html.fx-js .fx-fold .section-heading,
   html.fx-js .fx-fold .track-card,
   html.fx-js .fx-fold .mt-card { transition: none; transform: none; }
-  .fx-cta, .fx-cta b { transition: none; }
-}
+  .fx-cta, .fx-cta b { transition: none; }}
 
 /* ---------- premium glass, across the whole interface ----------
    Every surface on the site is the same material: a frosted pane with a lit top
@@ -667,8 +659,7 @@ body.light .about-card {
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
   .glass:not(.sidebar), .filter-bar, .course-card, .institution-card, .cert-explain, .about-card { background-color: rgba(22, 17, 19, .92); }
   body.light .glass:not(.sidebar), body.light .filter-bar, body.light .course-card,
-  body.light .institution-card, body.light .cert-explain, body.light .about-card { background-color: rgba(255, 255, 255, .92); }
-}
+  body.light .institution-card, body.light .cert-explain, body.light .about-card { background-color: rgba(255, 255, 255, .92); }}
 
 /* the bar is glass over a pale ground in daylight: the nav has to be ink again.
    home11 left it near-white for the old photograph bar. */
@@ -676,7 +667,6 @@ body.light.fx-home .nav-link:not(.account-nav-link) { color: #6b615f; }
 body.light.fx-home .nav-link:not(.account-nav-link):hover { color: #281b1d; }
 body.light.fx-home .nav-link.active:not(.account-nav-link),
 body.light.fx-home .nav-link.active:not(.account-nav-link):hover { color: #78101d; }
-
 
 /* ---------- daylight on a pale bar: ink, everywhere ----------
    The bar is now the same glass on every page, so the type it carries cannot
@@ -733,8 +723,7 @@ body.light .account-auth-card .account-field label { color: #241718; font-weight
 body.light .account-auth-kicker { color: #8B0D1A; font-weight: 700; }
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
   .account-auth-card { background: rgba(22, 17, 19, .94); }
-  body.light .account-auth-card { background: rgba(250, 246, 243, .96); }
-}
+  body.light .account-auth-card { background: rgba(250, 246, 243, .96); }}
 
 /* ---------- the seal is the way to About ----------
    He looked for an About page and could not find one: on a phone the sidebar
@@ -769,8 +758,7 @@ body[dir="rtl"] .fx-mark-link { right: auto; left: clamp(18px, 5vw, 90px); }
     right: auto;
     width: min(46vw, 205px);
     transform: translate(-50%, -50%);
-  }
-}
+  }}
 
 /* the About page carried the old 4U tile; his seal takes its place */
 .about-mark { border: 0; background: none; box-shadow: none; }
@@ -1217,8 +1205,7 @@ body.theme-anim .fx-theme-wipe {
   transition: --wr .62s cubic-bezier(.25, .1, .25, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fx-theme-wipe { display: none; }
-}
+  .fx-theme-wipe { display: none; }}
 
 /* ---------- the profile link in the bar, his call at 1:59 AM: the same
    treatment the other tabs got. No rectangle on hover, no curve on the one you
@@ -1275,11 +1262,10 @@ body.light .profile-icon-btn:hover {
 .nav-link.account-nav-link:before,
 .nav-link.account-nav-link:after { content: none !important; display: none !important; }
 
-/* ================= the profile page, rebuilt =================
-   His call at 2:21 AM: the wide Welcome card goes, and the page opens on the
-   person the way Instagram's does. The photo is not a circle and not a tile: its
-   edges are eaten by a soft ellipse and a blurred copy of it spills out behind,
-   so it reads as growing out of the card instead of sitting on it. */
+/* ================= the profile page =================
+   His call at 3:31 AM: no photo at all. The page opens on the name, then the
+   numbers, then the settings. Nothing on it asks for a picture, and nothing
+   shows one. */
 .profile-head {
   position: relative;
   margin: 0 2%;
@@ -1294,30 +1280,6 @@ body.light .profile-icon-btn:hover {
     radial-gradient(90% 130% at 6% 40%, rgba(139, 13, 26, .34), rgba(11, 11, 11, 0) 62%),
     linear-gradient(135deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
 }
-/* the photo is a button: pressing it opens the picture, and the window around
-   it is the thing that carries the feathered edge, not the photo itself */
-.ph-photo {
-  position: relative; width: 286px; height: 224px; flex: 0 0 auto;
-  display: block; padding: 0; border: 0; background: none; cursor: zoom-in;
-  color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
-}
-.ph-photo:focus-visible { outline: 2px solid rgba(225, 91, 105, .5); outline-offset: 8px; border-radius: 16px; }
-.ph-frame {
-  position: absolute; inset: 0; overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-  mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .45));
-}
-.ph-bloom, .ph-img { position: absolute; display: block; object-fit: cover; transition: object-position .1s linear, transform .1s linear; }
-.ph-bloom {
-  inset: -34px;
-  width: calc(100% + 68px);
-  height: calc(100% + 68px);
-  filter: blur(34px) saturate(1.2);
-  opacity: .55;
-  pointer-events: none;
-}
-.ph-img { inset: 0; width: 100%; height: 100%; }
 .ph-who { flex: 1; min-width: 0; position: relative; }
 .ph-nameline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ph-nameline h1 {
@@ -1405,36 +1367,6 @@ body.light .profile-icon-btn:hover {
 .ph-save:disabled { color: rgba(245, 242, 237, .38); cursor: default; }
 .ph-body { padding: 24px 26px 26px; overflow: auto; display: grid; gap: 24px; }
 
-/* the photo: the same feathered window as the profile, with its controls under it */
-.ph-photo-block { display: grid; justify-items: center; gap: 12px; }
-.ph-crop-stage {
-  position: relative; width: 230px; height: 200px; overflow: hidden;
-  cursor: grab; touch-action: none;
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-  mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-}
-.ph-crop-stage.is-dragging { cursor: grabbing; }
-.ph-crop-img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
-.ph-photo-actions { display: flex; align-items: center; gap: 9px; }
-.ph-textbtn { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: #ff8a95; cursor: pointer; }
-.ph-textbtn:hover { color: #ffd7dc; }
-.ph-sep { color: rgba(245, 242, 237, .28); font-size: 12px; }
-.ph-range { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; width: min(380px, 100%); }
-.ph-range span { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: #9b918f; }
-.ph-range input { width: 100%; accent-color: #d64b5b; }
-.ph-photo-actions:has(#profilePhotoRemove[hidden]) .ph-sep { display: none; }
-.ph-range input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: none; cursor: pointer; }
-.ph-range input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: rgba(245, 242, 237, .2); }
-.ph-range input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; border: 0; border-radius: 50%;
-  background: #d64b5b; box-shadow: 0 0 0 4px rgba(214, 75, 91, .14);
-}
-.ph-range input[type="range"]::-moz-range-track { height: 2px; border-radius: 2px; background: rgba(245, 242, 237, .2); }
-.ph-range input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #d64b5b; }
-.profile-photo-hint { margin: 0; text-align: center; font-size: 11px; line-height: 1.5; color: rgba(245, 242, 237, .5); }
-.profile-photo-hint.is-error { color: #ff8a95; }
-.profile-photo-hint.is-ok { color: #9ed8b4; }
-
 /* the fields: a line under each value, not a box around it */
 .ph-fields { display: grid; gap: 20px; }
 .ph-field { display: block; }
@@ -1488,16 +1420,12 @@ body.light .ph-modal-x { color: rgba(25, 21, 22, .5); }
 body.light .ph-modal-x:hover { color: #191516; }
 body.light .ph-save { color: #8B0D1A; }
 body.light .ph-save:hover { color: #bb2638; }
-body.light .ph-field > span, body.light .ph-range span { color: #8a7d78; }
+body.light .ph-field > span { color: #8a7d78; }
 body.light .ph-field input { color: #191516; border-bottom-color: rgba(25, 21, 22, .18); }
 body.light .ph-field.is-static p { color: #5d534f; border-bottom-color: rgba(25, 21, 22, .1); }
 body.light .ph-row { color: #191516; border-top-color: rgba(25, 21, 22, .1); }
 body.light .ph-row:last-child { border-bottom-color: rgba(25, 21, 22, .1); }
 body.light .ph-row svg { stroke: rgba(25, 21, 22, .35); }
-body.light .profile-photo-hint { color: #7b6f6b; }
-body.light .ph-textbtn { color: #8B0D1A; }
-body.light .ph-range input[type="range"]::-webkit-slider-runnable-track { background: rgba(25, 21, 22, .18); }
-body.light .ph-range input[type="range"]::-moz-range-track { background: rgba(25, 21, 22, .18); }
 body.light .profile-tabs { border-bottom-color: rgba(25, 21, 22, .12); }
 body.light .profile-tab { color: rgba(25, 21, 22, .45); }
 body.light .profile-tab.is-on { color: #191516; }
@@ -1505,8 +1433,6 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
 
 @media (max-width: 900px) {
   .profile-head { padding: 14px; gap: 14px; border-radius: 18px; align-items: center; margin: 0 2%; }
-  .ph-photo { width: 132px; height: 132px; }
-  .ph-bloom { inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); filter: blur(20px); }
   .ph-nameline h1 { font-size: 17px; letter-spacing: .04em; }
   .ph-handle { font-size: 10.5px; margin-top: 3px; }
   .ph-bio { display: none; }
@@ -1514,15 +1440,13 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
   .ph-stat b { font-size: 14px; }
   .ph-stat span { font-size: 8px; letter-spacing: .12em; }
   .profile-head { flex-wrap: wrap; }
-  .ph-actions { display: flex; flex-basis: 100%; padding-left: 146px; margin-top: 2px; box-sizing: border-box; }
+  .ph-actions { display: flex; flex-basis: 100%; margin-top: 4px; }
   .ph-edit { padding: 7px 13px; font-size: 10.5px; }
   .profile-tabs { gap: 18px; margin: 18px 0 14px; }
-  .ph-modal { padding: 0; align-items: stretch; }
-  .ph-modal-card { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+  .ph-modal { padding: 14px; }
+  .ph-modal-card { width: 100%; height: auto; max-height: 88vh; border-radius: 20px; }
   .ph-modal-head { padding: 10px 12px; }
-  .ph-body { padding: 18px 18px 26px; gap: 20px; }
-  .ph-crop-stage { width: 190px; height: 170px; }
-}
+  .ph-body { padding: 18px 18px 26px; gap: 20px; }}
 
 /* ---------- nothing may push the page sideways ----------
    A phone must never be able to scroll the page left or right: a single wide
@@ -1530,3 +1454,30 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
    root, and cap the seal so it can never grow past its box. */
 html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
 .fx-mark { max-width: 100%; }
+
+/* The owner marker, moved here when the old profile-photo stylesheet was unlinked. */
+.profile-name-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.owner-badge{
+  display:inline-flex;align-items:center;gap:5px;vertical-align:middle;
+  padding:3px 10px 3px 7px;border-radius:999px;
+  font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:#ffe1e4;background:linear-gradient(120deg,#8B0D1A,#c0273a 55%,#8B0D1A);
+  border:1px solid rgba(255,160,170,.45);
+  box-shadow:0 5px 16px rgba(139,13,26,.42),inset 0 1px 0 rgba(255,255,255,.18);
+  white-space:nowrap;
+}
+.owner-badge svg{width:12px;height:12px;fill:#ffd166;flex:0 0 auto}
+.owner-flag{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+.owner-flag-text{font-size:11.5px;letter-spacing:.09em;color:#e8c4c8}
+.owner-note{color:#e0a9b0;font-size:11.5px;line-height:1.5}
+body.light .owner-badge{
+  color:#fff;border-color:rgba(139,13,26,.35);
+  box-shadow:0 5px 14px rgba(139,13,26,.24),inset 0 1px 0 rgba(255,255,255,.22);
+}
+body.light .owner-flag-text{color:#8B0D1A}
+body.light .owner-note{color:#a4142a}
+@media(max-width:560px){
+  .owner-flag{gap:8px}
+  .owner-flag-text{font-size:10.5px}
+  .profile-name-row{gap:7px}
+}
