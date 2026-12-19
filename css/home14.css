@@ -1274,3 +1274,117 @@ body.light .profile-icon-btn:hover {
 }
 .nav-link.account-nav-link:before,
 .nav-link.account-nav-link:after { content: none !important; display: none !important; }
+
+/* ================= the profile page, rebuilt =================
+   His call at 2:21 AM: the wide Welcome card goes, and the page opens on the
+   person the way Instagram's does. The photo is not a circle and not a tile: its
+   edges are eaten by a soft ellipse and a blurred copy of it spills out behind,
+   so it reads as growing out of the card instead of sitting on it. */
+.profile-head {
+  position: relative;
+  margin: 0 2%;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  border: 1px solid rgba(245, 242, 237, .11);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 130% at 6% 40%, rgba(139, 13, 26, .34), rgba(11, 11, 11, 0) 62%),
+    linear-gradient(135deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+}
+.ph-photo { position: relative; width: 286px; height: 224px; flex: 0 0 auto; }
+.ph-bloom, .ph-img { position: absolute; display: block; object-fit: cover; }
+.ph-bloom {
+  inset: -34px;
+  width: calc(100% + 68px);
+  height: calc(100% + 68px);
+  filter: blur(34px) saturate(1.2);
+  opacity: .55;
+  pointer-events: none;
+}
+.ph-img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .45));
+}
+.ph-who { flex: 1; min-width: 0; position: relative; }
+.ph-nameline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ph-nameline h1 {
+  font-family: 'Cinzel', 'FC Display', serif;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: clamp(22px, 2.4vw, 31px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  color: #F5F2ED;
+}
+.ph-handle { margin-top: 6px; font-size: 12.5px; color: #9b918f; }
+.ph-bio { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; max-width: 520px; color: rgba(245, 242, 237, .72); }
+.ph-stats { display: flex; gap: 34px; margin-top: 16px; flex-wrap: wrap; }
+.ph-stat { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: default; }
+.ph-stat.is-actionable { cursor: pointer; }
+.ph-stat b { display: block; font-size: 19px; font-weight: 700; color: #F5F2ED; }
+.ph-stat span { display: block; margin-top: 2px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #9b918f; }
+.ph-stat.is-actionable:hover b { color: #ff8a95; }
+.ph-actions { align-self: flex-start; display: flex; gap: 9px; }
+.ph-edit {
+  border: 1px solid rgba(245, 242, 237, .16);
+  background: rgba(245, 242, 237, .06);
+  color: #F5F2ED;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 11.5px;
+}
+.ph-edit:hover { border-color: rgba(225, 91, 105, .5); color: #ffd7dc; }
+
+/* the tabs: the one you are on is bright with a red rule under it, the rest sit
+   back. No box, no curve, the same language as the bar. */
+.profile-tabs { display: flex; gap: 26px; margin: 26px 2% 18px; border-bottom: 1px solid rgba(245, 242, 237, .1); }
+.profile-tab {
+  border: 0; background: none; padding: 0 0 12px; position: relative; cursor: pointer;
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(245, 242, 237, .45);
+}
+.profile-tab.is-on { color: #F5F2ED; }
+.profile-tab.is-on:after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #d64b5b; }
+.profile-tab:hover { color: rgba(245, 242, 237, .8); }
+
+/* daylight: the same card on cream, ink type, the join unchanged */
+body.light .profile-head {
+  background:
+    radial-gradient(90% 130% at 6% 40%, rgba(196, 42, 60, .16), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(135deg, #fff, #F6EFE8);
+  border-color: rgba(139, 13, 26, .14);
+}
+body.light .ph-nameline h1 { color: #191516; }
+body.light .ph-handle { color: #7b6f6b; }
+body.light .ph-bio { color: #5d534f; }
+body.light .ph-stat b { color: #191516; }
+body.light .ph-stat span { color: #8a7d78; }
+body.light .ph-stat.is-actionable:hover b { color: #8B0D1A; }
+body.light .ph-edit { background: #fff; border-color: rgba(139, 13, 26, .18); color: #191516; }
+body.light .ph-edit:hover { border-color: rgba(139, 13, 26, .4); color: #8B0D1A; }
+body.light .profile-tabs { border-bottom-color: rgba(25, 21, 22, .12); }
+body.light .profile-tab { color: rgba(25, 21, 22, .45); }
+body.light .profile-tab.is-on { color: #191516; }
+body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
+
+@media (max-width: 900px) {
+  .profile-head { padding: 14px; gap: 14px; border-radius: 18px; align-items: center; margin: 0 2%; }
+  .ph-photo { width: 132px; height: 132px; }
+  .ph-bloom { inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); filter: blur(20px); }
+  .ph-nameline h1 { font-size: 17px; letter-spacing: .04em; }
+  .ph-handle { font-size: 10.5px; margin-top: 3px; }
+  .ph-bio { display: none; }
+  .ph-stats { gap: 16px; margin-top: 9px; }
+  .ph-stat b { font-size: 14px; }
+  .ph-stat span { font-size: 8px; letter-spacing: .12em; }
+  .ph-actions { display: none; }
+  .profile-tabs { gap: 18px; margin: 18px 0 14px; }
+}
