@@ -1294,8 +1294,21 @@ body.light .profile-icon-btn:hover {
     radial-gradient(90% 130% at 6% 40%, rgba(139, 13, 26, .34), rgba(11, 11, 11, 0) 62%),
     linear-gradient(135deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
 }
-.ph-photo { position: relative; width: 286px; height: 224px; flex: 0 0 auto; }
-.ph-bloom, .ph-img { position: absolute; display: block; object-fit: cover; }
+/* the photo is a button: pressing it opens the picture, and the window around
+   it is the thing that carries the feathered edge, not the photo itself */
+.ph-photo {
+  position: relative; width: 286px; height: 224px; flex: 0 0 auto;
+  display: block; padding: 0; border: 0; background: none; cursor: zoom-in;
+  color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
+}
+.ph-photo:focus-visible { outline: 2px solid rgba(225, 91, 105, .5); outline-offset: 8px; border-radius: 16px; }
+.ph-frame {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .45));
+}
+.ph-bloom, .ph-img { position: absolute; display: block; object-fit: cover; transition: object-position .1s linear, transform .1s linear; }
 .ph-bloom {
   inset: -34px;
   width: calc(100% + 68px);
@@ -1304,14 +1317,7 @@ body.light .profile-icon-btn:hover {
   opacity: .55;
   pointer-events: none;
 }
-.ph-img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-  mask-image: radial-gradient(ellipse 68% 66% at 48% 50%, #000 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.45) 66%, rgba(0,0,0,.14) 80%, transparent 92%);
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .45));
-}
+.ph-img { inset: 0; width: 100%; height: 100%; }
 .ph-who { flex: 1; min-width: 0; position: relative; }
 .ph-nameline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ph-nameline h1 {
@@ -1358,6 +1364,53 @@ body.light .profile-icon-btn:hover {
 /* a list that has nothing in it must not leave a hollow bar under the tabs */
 .ptab-panel .account-panel:has(> .account-list:empty) { display: none; }
 
+/* ---------- the editor: a sheet over the page ----------
+   The photo sits in a window with the same soft edge, and he can drag it inside
+   that window and pull the zoom until the part he wants is the part that shows. */
+.ph-modal {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(4, 4, 5, .68); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .18s ease;
+}
+.ph-modal[hidden] { display: none; }
+.ph-modal.is-open { opacity: 1; }
+.ph-modal-card {
+  width: min(560px, 100%); max-height: 88vh; overflow: auto; padding: 20px; border-radius: 20px;
+  border: 1px solid rgba(245, 242, 237, .12);
+  background: linear-gradient(160deg, #171112, #0d0d0e);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  transform: translateY(10px) scale(.99); transition: transform .18s ease;
+}
+.ph-modal.is-open .ph-modal-card { transform: none; }
+.ph-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ph-modal-head h2 { margin: 0; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: #F5F2ED; }
+.ph-modal-x { border: 0; background: none; padding: 4px 6px; font-size: 15px; line-height: 1; color: rgba(245, 242, 237, .65); cursor: pointer; }
+.ph-modal-x:hover { color: #F5F2ED; }
+.ph-crop { display: flex; gap: 16px; align-items: stretch; }
+.ph-crop-stage {
+  position: relative; width: 220px; height: 180px; flex: 0 0 auto; overflow: hidden; border-radius: 14px;
+  border: 1px solid rgba(245, 242, 237, .12); background: #0b0b0b;
+  cursor: grab; touch-action: none;
+}
+.ph-crop-stage.is-dragging { cursor: grabbing; }
+.ph-crop-img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
+.ph-crop-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ph-range { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #9b918f; }
+.ph-range input { width: 100%; margin-top: 9px; accent-color: #d64b5b; }
+.ph-crop-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ph-name-form { margin-top: 18px; }
+.ph-modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+.ph-account-row { display: flex; gap: 18px; margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(245, 242, 237, .1); }
+.ph-link { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: rgba(245, 242, 237, .58); cursor: pointer; }
+.ph-link:hover { color: #F5F2ED; }
+.ph-link.danger:hover { color: #ff8a95; }
+.ph-lightbox {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  background: rgba(3, 3, 4, .88); cursor: zoom-out;
+}
+.ph-lightbox[hidden] { display: none; }
+.ph-lightbox img { max-width: min(92vw, 760px); max-height: 86vh; object-fit: contain; border-radius: 10px; }
+
 /* daylight: the same card on cream, ink type, the join unchanged */
 body.light .profile-head {
   background:
@@ -1373,6 +1426,14 @@ body.light .ph-stat span { color: #8a7d78; }
 body.light .ph-stat.is-actionable:hover b { color: #8B0D1A; }
 body.light .ph-edit { background: #fff; border-color: rgba(139, 13, 26, .18); color: #191516; }
 body.light .ph-edit:hover { border-color: rgba(139, 13, 26, .4); color: #8B0D1A; }
+body.light .ph-modal-card { background: linear-gradient(160deg, #fff, #F6EFE8); border-color: rgba(139, 13, 26, .14); }
+body.light .ph-modal-head h2 { color: #191516; }
+body.light .ph-modal-x { color: rgba(25, 21, 22, .55); }
+body.light .ph-modal-x:hover, body.light .ph-link:hover { color: #191516; }
+body.light .ph-crop-stage { background: #F3EDE6; border-color: rgba(139, 13, 26, .16); }
+body.light .ph-range { color: #8a7d78; }
+body.light .ph-account-row { border-top-color: rgba(25, 21, 22, .12); }
+body.light .ph-link { color: rgba(25, 21, 22, .58); }
 body.light .profile-tabs { border-bottom-color: rgba(25, 21, 22, .12); }
 body.light .profile-tab { color: rgba(25, 21, 22, .45); }
 body.light .profile-tab.is-on { color: #191516; }
@@ -1390,4 +1451,10 @@ body.light .profile-tab:hover { color: rgba(25, 21, 22, .8); }
   .ph-stat span { font-size: 8px; letter-spacing: .12em; }
   .ph-actions { display: none; }
   .profile-tabs { gap: 18px; margin: 18px 0 14px; }
+  .ph-modal { padding: 12px; align-items: flex-end; }
+  .ph-modal-card { width: 100%; max-height: 92vh; padding: 16px; border-radius: 18px; }
+  .ph-crop { flex-direction: column; }
+  .ph-crop-stage { width: 100%; height: 220px; }
+  .ph-modal-actions { flex-wrap: wrap; }
+  .ph-account-row { gap: 14px; flex-wrap: wrap; }
 }
