@@ -35,7 +35,7 @@ html.theme-wipe-vt::view-transition-old(root),
 html.theme-wipe-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.theme-wipe-vt::view-transition-old(root) { opacity: 1; }
 html.theme-wipe-vt::view-transition-new(root) {
-  animation: theme-wipe .62s cubic-bezier(.25, .1, .25, 1) both;
+  animation: theme-wipe var(--theme-wipe-dur, 1s) cubic-bezier(.25, .1, .25, 1) both;
 }
 @keyframes theme-wipe {
   from { clip-path: circle(0px at var(--tw-x, 50%) var(--tw-y, 50%)); }

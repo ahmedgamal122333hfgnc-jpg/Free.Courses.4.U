@@ -422,8 +422,11 @@ body.light #nowIndex,body.light #notesLabel,body.light #quizHead,body.light .les
    the frozen ground it uncovers covers the content until it has passed. So on
    a phone the colours change under the circle instead of fading, and the wipe
    itself keeps its own timing. */
+/* the one number that sets how long the theme circle takes */
+:root { --theme-wipe-dur: 1s; }
+
 @media (max-width: 900px) {
   body.theme-anim,
   body.theme-anim * { transition: none !important; }
-  body.theme-anim .fx-theme-wipe { transition: --wr .62s cubic-bezier(.25, .1, .25, 1) !important; }
+  body.theme-anim .fx-theme-wipe { transition: --wr var(--theme-wipe-dur, 1s) cubic-bezier(.25, .1, .25, 1) !important; }
 }

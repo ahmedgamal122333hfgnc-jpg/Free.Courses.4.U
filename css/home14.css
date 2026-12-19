@@ -1199,10 +1199,10 @@ body.light .course-card:hover { border-color: rgba(139, 13, 26, .34); }
   --wr: 0px;
   -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy), transparent calc(var(--wr) - 1.5px), #000 calc(var(--wr) + .5px));
   mask-image: radial-gradient(circle at var(--wx) var(--wy), transparent calc(var(--wr) - 1.5px), #000 calc(var(--wr) + .5px));
-  transition: --wr .62s cubic-bezier(.25, .1, .25, 1);
+  transition: --wr var(--theme-wipe-dur, 1s) cubic-bezier(.25, .1, .25, 1);
 }
 body.theme-anim .fx-theme-wipe {
-  transition: --wr .62s cubic-bezier(.25, .1, .25, 1) !important;
+  transition: --wr var(--theme-wipe-dur, 1s) cubic-bezier(.25, .1, .25, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-theme-wipe { display: none; }}
