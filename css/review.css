@@ -9,6 +9,9 @@
 @media (max-width: 900px) {
   .nav-link-about { display: none !important; }
 }
+/* Eight links plus the language switch and the sign-in pill need a little more
+   room than seven did, so the bar tightens instead of overlapping. */
 @media (min-width: 901px) and (max-width: 1400px) {
-  .side-nav .nav-link-about { font-size: 11px; }
+  .side-nav { gap: 1px; }
+  .side-nav .nav-link { font-size: 11px; padding: 7px 7px; }
 }
