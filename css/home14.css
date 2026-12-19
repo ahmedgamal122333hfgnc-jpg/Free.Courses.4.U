@@ -1219,3 +1219,44 @@ body.theme-anim .fx-theme-wipe {
 @media (prefers-reduced-motion: reduce) {
   .fx-theme-wipe { display: none; }
 }
+
+/* ---------- the profile link in the bar, his call at 1:59 AM: the same
+   treatment the other tabs got. No rectangle on hover, no curve on the one you
+   are on, no box at all: the tab you are in is simply brighter and the rest sit
+   back. The pencil and the gear on the profile card follow the same rule. ---------- */
+.sidebar .side-nav .nav-link.account-nav-link,
+.sidebar .side-nav .nav-link.account-nav-link:hover,
+.sidebar .side-nav .nav-link.account-nav-link:focus-visible,
+.sidebar .side-nav .nav-link.account-nav-link.active,
+.sidebar .side-nav .nav-link.account-nav-link.active:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+.sidebar .side-nav .nav-link.account-nav-link:before,
+.sidebar .side-nav .nav-link.account-nav-link:after {
+  content: none !important;
+  display: none !important;
+}
+.sidebar .side-nav .nav-link.account-nav-link:focus-visible {
+  box-shadow: 0 0 0 1px currentColor !important;
+}
+body:not(.light) .sidebar .side-nav .nav-link.account-nav-link { color: rgba(245, 242, 237, .52); }
+body:not(.light) .sidebar .side-nav .nav-link.account-nav-link:hover { color: rgba(245, 242, 237, .84); }
+body:not(.light) .sidebar .side-nav .nav-link.account-nav-link.active { color: #F5F2ED; }
+body.light .sidebar .side-nav .nav-link.account-nav-link { color: rgba(25, 21, 22, .52); }
+body.light .sidebar .side-nav .nav-link.account-nav-link:hover { color: rgba(25, 21, 22, .86); }
+body.light .sidebar .side-nav .nav-link.account-nav-link.active { color: #191516; }
+.profile-icon-btn:hover {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .14);
+  color: #fff;
+  transform: none;
+}
+body.light .profile-icon-btn:hover {
+  background: #fff;
+  border-color: var(--line);
+  color: #8B0D1A;
+  transform: none;
+}
