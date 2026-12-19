@@ -45,7 +45,11 @@
 .primary-btn:hover b,.course-card:hover .course-link b{transform:translate(3px,-3px)}.text-btn:hover b{transform:translateX(5px)}
 .track-card:hover .arrow-circle{transform:rotate(45deg);background:#a3192b;color:#fff;border-color:transparent}
 .pill-btn,.icon-btn{transition:transform .25s,border-color .25s,background .25s}
-.pill-btn:hover,.icon-btn:hover{transform:translateY(-2px);border-color:rgba(200,60,77,.5)}
+/* hover is a mouse idea: on a touch screen the browser keeps :hover on the
+   last thing tapped, so the theme button sat there with a red ring and a 2px
+   lift long after the tap was over. The lift and the red edge stay for a
+   pointer that can hover; a finger gets the :active press below instead. */
+@media(hover:hover) and (pointer:fine){.pill-btn:hover,.icon-btn:hover{transform:translateY(-2px);border-color:rgba(200,60,77,.5)}}
 .pill-btn:active,.icon-btn:active,.primary-btn:active{transform:scale(.95)}
 .nav-link:hover{transform:translateX(4px)}body[dir=rtl] .nav-link:hover{transform:translateX(-4px)}
 /* theme toggle icon morph */

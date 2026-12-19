@@ -1507,3 +1507,40 @@ body.light .owner-note{color:#a4142a}
     backdrop-filter: none;
   }
 }
+
+/* ---------- the phone bar: the trail sits on the bar's own centre ----------
+   The bar spread its three children with space-between, so the trail landed in
+   the middle of the space the menu and the two controls left over. With a 36px
+   menu on one side and 93px of controls on the other, "Ardísce / Home" sat 28px
+   to the left of the centre of the bar on a 390px screen. Three columns of
+   equal outer width pin the menu to the left gutter, the controls to the right
+   one, and the trail exactly on the middle of the bar; in Arabic the grid
+   mirrors on its own, so the menu and the controls swap sides with it. */
+@media (max-width: 900px) {
+  body.phone-home .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  body.phone-home .topbar #menuBtn { grid-area: 1 / 1; justify-self: start; }
+  body.phone-home .topbar .breadcrumb { grid-area: 1 / 2; justify-self: center; min-width: 0; }
+  body.phone-home .topbar .breadcrumb strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.phone-home .topbar .top-actions { grid-area: 1 / 3; justify-self: end; }
+  /* the two controls are one pair, so they are one size: the language pill is
+     as tall as the round theme button in both languages. In Arabic the Cairo
+     face is taller than DM Sans, and the pill stood 5px proud of the button
+     beside it. */
+  body.phone-home .topbar .pill-btn {
+    height: 36px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+  }
+}
