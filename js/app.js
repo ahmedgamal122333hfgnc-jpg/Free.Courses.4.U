@@ -214,20 +214,35 @@ document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;co
 const metaTheme=document.querySelector("meta[name=theme-color]");
 function setTheme(light,btn){
  const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=light?"#8B0D1A":"#0B0B0B";btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
- /* The mode change used to go through a view transition with a circle wipe.
-    That replaced the live page with snapshots, so on his phone the content
-    blinked out and came back in the new theme. Nothing is snapshotted now: the
-    page stays exactly where it is and only the colours cross over. */
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
- /* the ground he is leaving goes over the page, frozen in the old theme, and
-    the new ground opens out of the switch he pressed: the circle is read from
-    that button's own box at the moment of the click, so it starts on the
-    button whether the bar is in the middle or on the right in Arabic */
  const backdrop=document.getElementById("fxBackdrop");
- /* the home ground is the lit backdrop, and fx-home is exactly what lights it:
-    testing that class is one cheap read instead of forcing a style pass here */
  const homeGround=!!backdrop&&document.body.classList.contains("fx-home");
- let wipe=null,reach=0;
+ let cx=window.innerWidth/2,cy=window.innerHeight/2;
+ if(btn){const r=btn.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
+ const reach=Math.ceil(Math.max(Math.hypot(cx,cy),Math.hypot(window.innerWidth-cx,cy),Math.hypot(cx,window.innerHeight),Math.hypot(window.innerWidth-cx,window.innerHeight)))+4;
+ /* Away from the home ground there is no photograph to freeze: the page itself
+    is what has to stay in the theme he is leaving until the circle reaches it.
+    The view transition does exactly that - the browser keeps the page as it was
+    painted and paints the new one over it - so the new palette is revealed
+    through the growing circle instead of the whole page flipping at once. */
+ if(!homeGround&&document.startViewTransition){
+  const root=document.documentElement;
+  root.style.setProperty("--tw-x",cx+"px");
+  root.style.setProperty("--tw-y",cy+"px");
+  root.style.setProperty("--tw-r",reach+"px");
+  root.classList.add("theme-wipe-vt");
+  try{
+   const vt=document.startViewTransition(apply);
+   if(vt&&vt.finished&&vt.finished.catch)vt.finished.catch(function(){});
+   setTimeout(()=>root.classList.remove("theme-wipe-vt"),760);
+   return;
+  }catch(e){root.classList.remove("theme-wipe-vt")}
+ }
+ /* No view transition (or the home ground): the ground he is leaving goes over
+    the page, frozen in the old theme, and the new one opens out of the switch
+    he pressed: the circle is read from that button's own box at the moment of
+    the click, so it starts on the button wherever the bar sits. */
+ let wipe=null;
  if(homeGround){
   /* the home ground is the lit backdrop: a copy of it, frozen in the old
      theme, so the part the circle has not reached yet still looks right */
@@ -251,8 +266,8 @@ function setTheme(light,btn){
    for(let k=0;k<props.length;k++)to[i].style[props[k]]=snap[i][props[k]];
   }
  }else{
-  /* every other page, the profile included, sits on a flat ground: the layer
-     is that ground itself, so the circle still opens out of the switch */
+  /* no view transition available: the layer is the flat ground itself, so the
+     circle still opens out of the switch */
   wipe=document.createElement("div");
   wipe.className="fx-theme-wipe";
   wipe.setAttribute("aria-hidden","true");
@@ -261,9 +276,6 @@ function setTheme(light,btn){
   wipe.style.backgroundImage=bs.backgroundImage;
   wipe.style.zIndex="-1";
  }
- let cx=window.innerWidth/2,cy=window.innerHeight/2;
- if(btn){const r=btn.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
- reach=Math.ceil(Math.max(Math.hypot(cx,cy),Math.hypot(window.innerWidth-cx,cy),Math.hypot(cx,window.innerHeight-cy),Math.hypot(window.innerWidth-cx,window.innerHeight-cy)))+4;
  wipe.style.setProperty("--wx",cx+"px");
  wipe.style.setProperty("--wy",cy+"px");
  wipe.style.setProperty("--wr","0px");
