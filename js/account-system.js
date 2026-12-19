@@ -334,6 +334,8 @@
       codeWrong: "That code is not correct. Check the email again, or press \"Resend the email\".",
       codeFailed: "That code did not work. Check it, or resend the email.",
       tooMany: "Too many tries in a short time. Wait about a minute, then try again.",
+      verifying: "Checking that you are human…",
+      errCaptcha: "The human check has not finished yet. Wait a moment, then press the button again.",
       setupMissing: "Supabase setup is not complete yet. Follow SETUP.md first."
     },
     ar: {
@@ -390,6 +392,8 @@
       codeWrong: "الكود مش صح. راجع الرسالة، أو دوس «ابعت الرسالة تاني».",
       codeFailed: "الكود مشتغلش. راجعه أو ابعت الرسالة تاني.",
       tooMany: "محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.",
+      verifying: "بنتأكد إنك مش روبوت…",
+      errCaptcha: "التأكد إنك مش روبوت لسه ماخلصش. استنى لحظة ودوس الزرار تاني.",
       setupMissing: "إعداد Supabase لسه ناقص. اتبع SETUP.md الأول."
     }
   };
@@ -453,6 +457,7 @@
       <div class="account-field" id="newPasswordField" hidden><label for="authNewPassword"></label><input id="authNewPassword" type="password" autocomplete="new-password" dir="ltr" minlength="10"></div>
       ${meterMarkup("pwMeterReset", "authNewPassword")}
       <div class="account-field" id="confirmPasswordField" hidden><label for="authConfirmPassword"></label><input id="authConfirmPassword" type="password" autocomplete="new-password" dir="ltr" minlength="10"></div>
+      <div class="account-captcha" id="authCaptcha"></div>
       <div class="account-auth-error" id="authError" aria-live="polite"></div>
       <button class="account-button primary" id="authSubmit" style="width:100%"></button>
       <div class="account-auth-switch" id="authSwitchRow"><span id="authSwitchText"></span> <button id="authSwitch" type="button"></button></div>
@@ -477,6 +482,87 @@
         if (modal && modal.classList.contains("open")) setAuthMode(mode);
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     }
+  }
+
+  /* ---- Human check (Cloudflare Turnstile) ----------------------------------
+     Supabase refuses sign-in, sign-up, password reset and resend without a
+     Turnstile token once CAPTCHA protection is on. The widget is rendered into
+     the card when it opens, the token it hands back is single use and lasts
+     five minutes, and the widget is reset after every request so the next
+     attempt always has a fresh one. */
+  const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  const TURNSTILE_KEY = String(window.FCU_TURNSTILE_SITE_KEY || "");
+  let captchaWidget = null;
+  let captchaToken = "";
+  let captchaScript = null;
+
+  function loadCaptchaScript() {
+    if (window.turnstile) return Promise.resolve(true);
+    if (captchaScript) return captchaScript;
+    captchaScript = new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = TURNSTILE_SRC;
+      script.async = true;
+      script.onload = () => resolve(!!window.turnstile);
+      script.onerror = () => { captchaScript = null; resolve(false); };
+      document.head.appendChild(script);
+    });
+    return captchaScript;
+  }
+
+  async function ensureCaptcha() {
+    if (!TURNSTILE_KEY) return true;
+    const slot = modal && $("#authCaptcha", modal);
+    if (!slot) return false;
+    if (!(await loadCaptchaScript())) return false;
+    if (captchaWidget === null) {
+      try {
+        captchaWidget = window.turnstile.render(slot, {
+          sitekey: TURNSTILE_KEY,
+          theme: "auto",
+          size: "flexible",
+          callback: token => { captchaToken = token; },
+          "expired-callback": () => { captchaToken = ""; },
+          "timeout-callback": () => { captchaToken = ""; },
+          "error-callback": () => { captchaToken = ""; return true; }
+        });
+      } catch (error) {
+        captchaWidget = null;
+        return false;
+      }
+    } else if (!captchaToken) {
+      try { window.turnstile.reset(captchaWidget); } catch (error) { }
+    }
+    return true;
+  }
+
+  function resetCaptcha() {
+    captchaToken = "";
+    if (captchaWidget === null || !window.turnstile) return;
+    try { window.turnstile.reset(captchaWidget); } catch (error) { }
+  }
+
+  function waitForCaptchaToken(ms) {
+    if (captchaToken) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const started = Date.now();
+      const tick = window.setInterval(() => {
+        if (captchaToken) { window.clearInterval(tick); resolve(true); return; }
+        if (Date.now() - started >= ms) { window.clearInterval(tick); resolve(false); }
+      }, 150);
+    });
+  }
+
+  /* Managed Turnstile usually passes on its own in well under a second, so a
+     fast click waits for that instead of being answered with an error. */
+  async function captchaReady() {
+    if (!TURNSTILE_KEY) return true;
+    if (captchaToken) return true;
+    if (!(await ensureCaptcha())) { $("#authError").textContent = A("errCaptcha"); return false; }
+    $("#authError").textContent = A("verifying");
+    if (!(await waitForCaptchaToken(15000))) { $("#authError").textContent = A("errCaptcha"); return false; }
+    $("#authError").textContent = "";
+    return true;
   }
 
   let mode = "signin";
@@ -533,6 +619,7 @@
     ensureModal();
     setAuthMode(next);
     modal.classList.add("open");
+    ensureCaptcha();
     $("#authEmail").focus();
   }
   function closeModal() {
@@ -564,6 +651,7 @@
   function describeAuthError(error) {
     const code = String(error?.code ?? error?.error_code ?? "").toLowerCase();
     const message = String(error?.message ?? "");
+    if (/captcha/i.test(code + " " + message)) return A("errCaptcha");
     if (/confirmation email|smtp|error sending/i.test(message)) return A("errEmailSend");
     if (code === "429" || /rate limit|too many/i.test(message)) return A("tooMany");
     return message || A("errAuth");
@@ -641,14 +729,15 @@
     }
     button.disabled = true;
     try {
+      if (!(await captchaReady())) return;
       let result;
       if (mode === "signup") {
         result = await client.auth.signUp({
           email, password,
-          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname, captchaToken }
         });
       } else {
-        result = await client.auth.signInWithPassword({ email, password });
+        result = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
       }
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
@@ -672,6 +761,7 @@
     } catch (error) {
       $("#authError").textContent = describeAuthError(error);
     } finally {
+      resetCaptcha();
       button.disabled = false;
     }
   }
@@ -680,11 +770,14 @@
     if (!(await requireClient())) return;
     const email = $("#authEmail").value.trim();
     if (!email) { $("#authError").textContent = A("errNeedEmail"); return; }
+    if (!(await captchaReady())) return;
     $("#authError").textContent = A("sending");
     const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
+      redirectTo: location.origin + location.pathname,
+      captchaToken
     });
-    $("#authError").textContent = error ? error.message : A("resetSent");
+    resetCaptcha();
+    $("#authError").textContent = error ? describeAuthError(error) : A("resetSent");
   }
 
   let resendUntil = 0;
@@ -725,7 +818,9 @@
     $("#authCode").value = "";
     window.FCU_CODEBOX?.reset();
     $("#authError").textContent = A("sending");
-    const { error } = await client.auth.resend({ type: "signup", email: target });
+    if (!(await captchaReady())) { stopResendCooldown(); return; }
+    const { error } = await client.auth.resend({ type: "signup", email: target, options: { captchaToken } });
+    resetCaptcha();
     if (error) {
       const code = String(error.code ?? "").toLowerCase();
       $("#authError").textContent = /rate limit|too many/i.test(code + " " + (error.message || ""))
