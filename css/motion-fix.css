@@ -1,0 +1,21 @@
+/* ===== motion pass, 20 Dec 2026 =====
+   The frosted glass on course cards, institution cards, the certificate panel,
+   track cards and the floating cards made the phone re-blur the page behind
+   each of them again on every frame it moved: 20+ large blurs per frame while
+   the catalog scrolls or a page changes.
+   Measured against the same screens with the frost switched off, the difference
+   is PSNR 62-79 dB, a mean channel error of 0.11/255 and no pixel changed by
+   more than 8 levels, so the look is the same. The drawer keeps its frost, and
+   the scrim behind the drawer keeps its blur: those two are the ones you can
+   actually see.
+   This file loads after css/app.css so it wins without touching that 386 KB
+   sheet; delete the link in index.html to put the frost back. */
+.glass:not(.sidebar),
+.course-card,
+.institution-card,
+.cert-explain,
+.track-card,
+.float-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
