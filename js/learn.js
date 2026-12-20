@@ -673,6 +673,10 @@
     head.className = "quality-head";
     head.textContent = liveQuality ? t.qualityNow(liveQuality) : t.qualityMenuTitle;
     menu.appendChild(head);
+    var note = document.createElement("div");
+    note.className = "quality-note";
+    note.textContent = t.qualityNote;
+    menu.appendChild(note);
     QUALITY_LEVELS.forEach(function (key) {
       var item = document.createElement("button");
       item.type = "button";
@@ -708,10 +712,6 @@
     low.appendChild(lowTick);
     low.addEventListener("click", function () { setLowData(!lowData); });
     menu.appendChild(low);
-    var note = document.createElement("div");
-    note.className = "quality-note";
-    note.textContent = t.qualityNote;
-    menu.appendChild(note);
   }
   function openQualityMenu() {
     renderQualityMenu();
