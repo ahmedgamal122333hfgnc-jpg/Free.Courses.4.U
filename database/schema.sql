@@ -52,7 +52,7 @@ create table if not exists public.activity_logs (
   user_id uuid not null references auth.users(id) on delete cascade,
   event_type text not null check (event_type in ('started','favorite','completed','opened')),
   course_id integer,
-  course_url text,
+  course_url text check (course_url ~ '^https?://'),
   course_title text,
   track text,
   created_at timestamptz not null default now()
@@ -88,6 +88,25 @@ $$;
 
 alter table public.favorites   alter column course_id set not null;
 alter table public.enrollments alter column course_id set not null;
+
+-- activity_logs.course_url was the one course URL column without the http(s)
+-- check that favorites and enrollments carry. NOT VALID applies it to new and
+-- changed rows only, so an older row with an odd URL never blocks the change
+-- and nothing is rewritten; the name is checked first so re-running this file
+-- is safe.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.activity_logs'::regclass
+      and conname = 'activity_logs_course_url_http'
+  ) then
+    alter table public.activity_logs
+      add constraint activity_logs_course_url_http
+      check (course_url ~ '^https?://') not valid;
+  end if;
+end
+$$;
 
 create index if not exists user_interests_user_idx on public.user_interests(user_id);
 create index if not exists enrollments_user_updated_idx on public.enrollments(user_id, updated_at desc);
