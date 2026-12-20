@@ -191,8 +191,9 @@ body[dir=rtl] .back-arrow{transform:scaleX(-1)}
 .poster-play{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(139,13,26,.9);color:#fff;font-size:22px;padding-left:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .poster-label{position:absolute;z-index:1;bottom:14px;inset-inline-start:16px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:6px 11px;border-radius:99px}
 @media(max-width:620px){
-  .quality-btn{height:34px;padding:0 9px;font-size:10.5px;gap:4px}
-  .quality-btn .q-word{display:none}
+  /* keep the word "Quality" on screen: it is what names the button for a
+     screen reader and for anyone glancing at the bar */
+  .quality-btn{height:34px;padding:0 8px;font-size:10px;gap:4px}
   .quality-menu{min-width:172px}
   .learn-back-row{margin:0 0 10px}
   .back-btn{font-size:12px;padding:8px 13px}
