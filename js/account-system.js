@@ -168,7 +168,7 @@
               <div class="ph-rows">
                 <button class="ph-row" id="changePasswordBtn" type="button"><span>Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
                 <button class="ph-row" id="interestsBtn" type="button"><span>Interests</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-                <button class="ph-row danger" id="signOutBtn" type="button"><span>Sign out</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row danger" id="signOutBtn" type="button"><span class="ph-row-label"><svg class="ph-logout" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sign out</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
               </div>
             </div>
           </form>
