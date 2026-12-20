@@ -16,6 +16,22 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
+  /* Only http and https may become an href. Every course link the site draws
+     comes from its own catalog and the database refuses anything else in
+     favorites and enrollments, so this is a second line of defence rather than
+     a fix for a known hole: a value that reached the page from anywhere else
+     can never turn into a javascript: or data: link. An empty result means
+     "not a link"; callers fall back to "#" where they used to. */
+  const safeURL = value => {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
+    try {
+      const url = new URL(raw, document.baseURI);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch (error) {
+      return "";
+    }
+  };
   /* The official owner badge. Who owns the project is kept in the
      public.site_owners table (readable, but only the dashboard can write it),
      so no personal account id is published in this file. */
@@ -1176,7 +1192,7 @@
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(item.course_url)}" target="_blank" rel="noopener">Open course ↗</a>
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">Open course ↗</a>
           <button class="account-button secondary" type="button" data-unsave="${escapeHTML(item.course_id)}">Remove</button>
         </div>
       </div>`).join("") : `<div class="account-empty">No saved courses yet. Press “Save” on any course card and it will show up here.</div>`;
@@ -1257,7 +1273,7 @@
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")} · ${item.status === "completed" ? "Completed" : "In progress"}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(item.course_url)}" target="_blank" rel="noopener">Open course ↗</a>
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">Open course ↗</a>
           ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">Mark completed</button>` : `<span class="account-chip">Completed</span>`}
         </div>
       </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
@@ -1292,7 +1308,7 @@
     const existing = new Set([...enrolled, ...saved].map(x=>x.course_url));
     const localCourses = Array.isArray(window.FCU_COURSES) ? window.FCU_COURSES : [];
     const candidates = localCourses.filter(c => !existing.has(c.url) && (!top.length || top.some(t => (c.track || "").toLowerCase().includes(t) || t.includes((c.track || "").toLowerCase()))));
-    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(c.url)}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
+    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(safeURL(c.url))}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
   }
 
   async function markCompleted(url, button) {
@@ -1345,9 +1361,9 @@
         if (!link) return;
         const actions = document.createElement("div");
         actions.className = "course-actions";
-        const courseUrl = link.getAttribute("href") || "#";
+        const courseUrl = safeURL(link.getAttribute("href")) || "#";
         const t3 = authLang() === "ar" ? { open: "افتح الكورس", add: "أضف إلى كورساتي", added: "\u2713 في كورساتي", save: "احفظ", saved: "محفوظ", saveTitle: "احفظ الكورس في المفضلة" } : { open: "Open course", add: "Add to My Courses", added: "\u2713 In My Courses", save: "Save", saved: "Saved", saveTitle: "Save to your favorites" };
-        actions.innerHTML = `<a class="account-button primary" data-open-course href="${courseUrl}" target="_blank" rel="noopener noreferrer">${t3.open}</a><button type="button" class="account-button secondary" data-start-course>${t3.add}</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="${t3.saveTitle}"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">${t3.save}</span><span class="fc-on">${t3.saved}</span></span></button>`;
+        actions.innerHTML = `<a class="account-button primary" data-open-course href="${escapeHTML(courseUrl)}" target="_blank" rel="noopener noreferrer">${t3.open}</a><button type="button" class="account-button secondary" data-start-course>${t3.add}</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="${t3.saveTitle}"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">${t3.save}</span><span class="fc-on">${t3.saved}</span></span></button>`;
         link.insertAdjacentElement("afterend", actions);
         $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
         $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
