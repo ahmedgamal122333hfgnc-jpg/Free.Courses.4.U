@@ -1,4 +1,4 @@
--- FREE COURSES 4 U — one statement for the Supabase SQL Editor.
+-- Ardisce — one statement for the Supabase SQL Editor.
 -- activity_logs.course_url never had the http(s) check that favorites and
 -- enrollments carry. NOT VALID applies the check to new and changed rows only,
 -- so any older row with an odd URL does not block it and no row is rewritten.
