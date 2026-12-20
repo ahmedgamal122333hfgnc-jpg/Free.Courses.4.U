@@ -6568,3 +6568,12 @@ body.light .account-pw-hint{color:#8a7d7b}
   .breadcrumb > strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .top-actions { flex: 0 0 auto; }
 }
+
+/* the sign-out row: the logout arrow sits with the words, and the row reads red
+   in both themes - a lighter red on the dark sheet, a deeper one on cream */
+.ph-row.danger { color: #ff7a88; }
+.ph-row.danger:hover { color: #ffa3ad; }
+.ph-row.danger .ph-row-label { display: flex; align-items: center; gap: 8px; }
+.ph-row.danger svg.ph-logout { stroke: currentColor; }
+body.light .ph-row.danger { color: #a5101f; }
+body.light .ph-row.danger:hover { color: #c8263a; }
