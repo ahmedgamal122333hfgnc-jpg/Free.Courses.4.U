@@ -43,6 +43,14 @@
       dataOn: "Low data: on",
       dataOffHint: "Hold the video until you press play, to save data",
       dataOnHint: "Low data is on: the video only loads when you press play",
+      quality: "Quality",
+      qualityHint: "Pick the video quality. Auto lets YouTube choose.",
+      qualityMenuTitle: "Video quality",
+      qualityNow: function (q) { return "Playing at " + q; },
+      backPage: "Back",
+      lowDataOn: "Low data: on",
+      lowDataOff: "Low data: off",
+      lowDataHint: "Low data keeps the video from loading until you press play",
       courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
@@ -86,6 +94,14 @@
       dataOn: "بيانات أقل: شغال",
       dataOffHint: "الفيديو مش هيتحمّل غير لما تدوس تشغيل، علشان توفر بيانات",
       dataOnHint: "وضع البيانات الأقل شغال: الفيديو بيتحمّل بس لما تدوس تشغيل",
+      quality: "الجودة",
+      qualityHint: "اختار جودة الفيديو. تلقائي معناه يوتيوب يختار لوحده.",
+      qualityMenuTitle: "جودة الفيديو",
+      qualityNow: function (q) { return "بيشتغل دلوقتي: " + q; },
+      backPage: "رجوع",
+      lowDataOn: "بيانات أقل: شغال",
+      lowDataOff: "بيانات أقل: مقفول",
+      lowDataHint: "بيانات أقل بتخلي الفيديو يتحمّل بس لما تدوس تشغيل",
       courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
@@ -409,7 +425,10 @@
     $("playerFallback").textContent = t.openYt;
     paintPlayerStatus();
     $("providerLabel").textContent = t.provider;
-    paintDataButton();
+    $("pageBackLabel").textContent = t.backPage;
+    $("qualityWord").textContent = t.quality;
+    paintQualityButton();
+    if (!$("qualityMenu").hidden) renderQualityMenu();
     $("notesLabel").textContent = t.notes;
     $("quizHead").textContent = t.quizTitle;
     $("quizIntro").textContent = t.quizIntro;
@@ -450,7 +469,7 @@
     loadPlayer(embedUrl(current.lessonId), current, true);
   });
 
-  $("dataBtn").addEventListener("click", function () { setLowData(!lowData); });
+  $("pageBackBtn").addEventListener("click", goBack);
 
   $("langBtn").addEventListener("click", function () {
     lang = lang === "ar" ? "en" : "ar";
@@ -478,7 +497,9 @@
   }
   function embedUrl(id) {
     var url = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
-      "?rel=0&modestbranding=1&playsinline=1&hl=" + lang;
+      "?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&hl=" + lang;
+    if (location.origin && location.origin !== "null") url += "&origin=" + encodeURIComponent(location.origin);
+    if (QUALITY_VQ[quality]) url += "&vq=" + QUALITY_VQ[quality];
     /* In the Arabic interface ask YouTube for Arabic captions first. YouTube
        shows the Arabic track when the upload has one (including its own
        auto-translation); otherwise it falls back to whatever the upload has. */
@@ -583,18 +604,154 @@
   function setLowData(on) {
     lowData = !!on;
     try { localStorage.setItem("fc-lowdata", lowData ? "1" : "0"); } catch (e) { }
-    paintDataButton();
+    renderQualityMenu();
     if (current) selectLesson(current.lessonId, false);
   }
 
-  function paintDataButton() {
-    var btn = $("dataBtn");
+  /* ---------- back out of the player ----------
+     The page carries its own way back, so the app and a phone browser both have
+     one in the page itself and not only in the browser's chrome. */
+  function goBack() {
+    var fromSite = false;
+    try { fromSite = !!document.referrer && document.referrer.indexOf(location.origin + "/") === 0; } catch (e) { }
+    if (fromSite && history.length > 1) { history.back(); return; }
+    location.href = "index.html";
+  }
+
+  /* ---------- video quality ----------
+     The embed is asked for a level through YouTube's own command channel
+     (enablejsapi=1), so picking one never reloads the picture and loses the
+     place. Auto hands the choice back to YouTube. The player reports what it is
+     really playing, so the menu can say that too. */
+  var QUALITY_KEY = "fc-quality";
+  var QUALITY_LEVELS = ["auto", "hd1080", "hd720", "large", "medium", "small", "tiny"];
+  var QUALITY_VQ = { auto: "", hd1080: "hd1080", hd720: "hd720", large: "large", medium: "medium", small: "small", tiny: "tiny" };
+  var QUALITY_WORDS = {
+    auto: { en: "Auto", ar: "تلقائي" },
+    hd1080: { en: "1080p", ar: "1080p" },
+    hd720: { en: "720p", ar: "720p" },
+    large: { en: "480p", ar: "480p" },
+    medium: { en: "360p", ar: "360p" },
+    small: { en: "240p", ar: "240p" },
+    tiny: { en: "144p", ar: "144p" }
+  };
+  var quality = "auto";
+  try {
+    var savedQuality = localStorage.getItem(QUALITY_KEY);
+    if (savedQuality && QUALITY_WORDS[savedQuality]) quality = savedQuality;
+  } catch (e) { }
+  var liveQuality = "";
+
+  function qualityWord(key) {
+    var w = QUALITY_WORDS[key] || QUALITY_WORDS.auto;
+    return lang === "ar" ? w.ar : w.en;
+  }
+  function postToPlayer(msg) {
+    var frame = $("player");
+    if (!frame || !frame.contentWindow) return;
+    var src = frame.getAttribute("src") || "";
+    if (!src || src === "about:blank") return;
+    try { frame.contentWindow.postMessage(JSON.stringify(msg), "*"); } catch (e) { }
+  }
+  function applyQualityToPlayer() {
+    postToPlayer({ event: "command", func: "setPlaybackQuality", args: [quality === "auto" ? "default" : quality] });
+  }
+  function paintQualityButton() {
+    var btn = $("qualityBtn");
     if (!btn) return;
-    btn.setAttribute("aria-pressed", String(lowData));
-    btn.classList.toggle("is-on", lowData);
-    btn.textContent = lowData ? t.dataOn : t.dataOff;
-    btn.setAttribute("aria-label", lowData ? t.dataOnHint : t.dataOffHint);
-    btn.setAttribute("title", lowData ? t.dataOnHint : t.dataOffHint);
+    $("qualityValue").textContent = qualityWord(quality);
+    btn.classList.toggle("is-set", quality !== "auto");
+    btn.setAttribute("title", t.qualityHint);
+  }
+  function renderQualityMenu() {
+    var menu = $("qualityMenu");
+    if (!menu) return;
+    menu.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "quality-head";
+    head.textContent = liveQuality ? t.qualityNow(liveQuality) : t.qualityMenuTitle;
+    menu.appendChild(head);
+    QUALITY_LEVELS.forEach(function (key) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "quality-item";
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(key === quality));
+      var name = document.createElement("span");
+      name.textContent = qualityWord(key);
+      var tick = document.createElement("span");
+      tick.className = "q-tick";
+      tick.setAttribute("aria-hidden", "true");
+      tick.textContent = key === quality ? "\u2713" : "";
+      item.appendChild(name);
+      item.appendChild(tick);
+      item.addEventListener("click", function () { setQuality(key); });
+      menu.appendChild(item);
+    });
+    var sep = document.createElement("div");
+    sep.className = "quality-sep";
+    menu.appendChild(sep);
+    var low = document.createElement("button");
+    low.type = "button";
+    low.className = "quality-item quality-data";
+    low.setAttribute("aria-pressed", String(lowData));
+    low.setAttribute("title", t.lowDataHint);
+    var lowName = document.createElement("span");
+    lowName.textContent = lowData ? t.lowDataOn : t.lowDataOff;
+    var lowTick = document.createElement("span");
+    lowTick.className = "q-tick";
+    lowTick.setAttribute("aria-hidden", "true");
+    lowTick.textContent = lowData ? "\u2713" : "";
+    low.appendChild(lowName);
+    low.appendChild(lowTick);
+    low.addEventListener("click", function () { setLowData(!lowData); });
+    menu.appendChild(low);
+  }
+  function openQualityMenu() {
+    renderQualityMenu();
+    $("qualityMenu").hidden = false;
+    $("qualityBtn").setAttribute("aria-expanded", "true");
+  }
+  function closeQualityMenu() {
+    var menu = $("qualityMenu");
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    $("qualityBtn").setAttribute("aria-expanded", "false");
+  }
+  function setQuality(key) {
+    quality = QUALITY_WORDS[key] ? key : "auto";
+    try { localStorage.setItem(QUALITY_KEY, quality); } catch (e) { }
+    paintQualityButton();
+    closeQualityMenu();
+    applyQualityToPlayer();
+  }
+  $("qualityBtn").addEventListener("click", function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if ($("qualityMenu").hidden) openQualityMenu(); else closeQualityMenu();
+  });
+  document.addEventListener("click", function (e) {
+    var menu = $("qualityMenu");
+    if (!menu || menu.hidden) return;
+    var node = e.target;
+    if (node && node.closest && node.closest(".quality-wrap")) return;
+    closeQualityMenu();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeQualityMenu();
+  });
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin || "")) return;
+    var data = e.data;
+    if (typeof data === "string") { try { data = JSON.parse(data); } catch (err) { return; } }
+    if (!data || typeof data !== "object" || data.event !== "infoDelivery") return;
+    var q = data.info && data.info.playbackQuality;
+    if (!q || q === liveQuality) return;
+    liveQuality = q;
+    if (!$("qualityMenu").hidden) renderQualityMenu();
+  });
+  function listenToPlayer() {
+    postToPlayer({ event: "listening", id: "ardisce-player" });
+    applyQualityToPlayer();
   }
 
   function loadPlayer(url, lesson, force) {
@@ -611,6 +768,7 @@
       clearTimeout(playerTimeout);
       playerState = "ready";
       paintPlayerStatus();
+      listenToPlayer();
     }, { once: true });
     frame.src = url;
     previous.replaceWith(frame);
@@ -916,9 +1074,10 @@
     }
   }
   function nameDataButton() {
-    /* the button's own words are its accessible name; the explanation stays in
-       the title tooltip, so the name never goes stale when the language changes */
-    var b = document.getElementById("dataBtn");
+    /* the quality button's own words are its accessible name ("Quality Auto");
+       the explanation stays in the title tooltip, so the name never goes stale
+       when the language changes */
+    var b = document.getElementById("qualityBtn");
     if (b && b.getAttribute("aria-label")) b.removeAttribute("aria-label");
   }
   function applyA11y() { promoteChooserHeadings(); nameDataButton(); }
