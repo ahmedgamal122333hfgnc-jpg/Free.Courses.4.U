@@ -51,6 +51,7 @@
       lowDataOn: "Low data: on",
       lowDataOff: "Low data: off",
       lowDataHint: "Low data keeps the video from loading until you press play",
+      qualityNote: "YouTube sets the final quality itself, from the player size and your connection.",
       courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
@@ -102,6 +103,7 @@
       lowDataOn: "بيانات أقل: شغال",
       lowDataOff: "بيانات أقل: مقفول",
       lowDataHint: "بيانات أقل بتخلي الفيديو يتحمّل بس لما تدوس تشغيل",
+      qualityNote: "يوتيوب بيحدد الجودة النهائية لوحده، حسب حجم المشغّل وسرعة النت.",
       courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
@@ -706,6 +708,10 @@
     low.appendChild(lowTick);
     low.addEventListener("click", function () { setLowData(!lowData); });
     menu.appendChild(low);
+    var note = document.createElement("div");
+    note.className = "quality-note";
+    note.textContent = t.qualityNote;
+    menu.appendChild(note);
   }
   function openQualityMenu() {
     renderQualityMenu();
