@@ -170,14 +170,14 @@ body.light .quality-btn .q-value{color:#b3243a}
 .quality-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:188px;max-height:min(72vh,360px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 22px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .quality-menu[hidden]{display:none}
 .quality-head{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a79c98;padding:8px 10px 5px;font-weight:700}
-.quality-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:transparent;color:var(--text);border-radius:9px;padding:9px 11px;font-size:12.5px;text-align:start;transition:background .15s}
+.quality-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:transparent;color:var(--text);border-radius:9px;padding:8px 11px;font-size:12.5px;text-align:start;transition:background .15s}
 .quality-item:hover{background:rgba(139,13,26,.14)}
 .quality-item[aria-selected=true]{background:linear-gradient(100deg,rgba(139,13,26,.3),rgba(139,13,26,.08))}
 .q-tick{font-size:11px;color:#7bd6a4;min-width:12px;text-align:end}
 .quality-sep{height:1px;background:var(--line);margin:5px 8px}
 .quality-data{font-size:11.5px;color:var(--muted)}
 .quality-data[aria-pressed=true]{color:#8fd9b3}
-.quality-note{font-size:10px;line-height:1.6;color:#847a77;padding:6px 10px 8px;border-top:1px solid var(--line);margin-top:5px}
+.quality-note{font-size:10px;line-height:1.55;color:#847a77;padding:0 10px 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}
 
 .learn-back-row{display:flex;align-items:center;gap:10px;margin:0 4px 14px}
 .back-btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 15px;font-size:12.5px;font-weight:600;line-height:1;transition:border-color .2s,transform .2s}
