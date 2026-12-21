@@ -36,6 +36,22 @@
     syncBar();
   }
 
+  /* After the switch the visitor is at the top of the phone home; carry them
+     down to the four track cards instead of leaving them above the fold. The
+     glide is skipped for anyone who asked their device for reduced motion. */
+  function reduceMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+
+  function glideToTracks() {
+    var target = document.querySelector("#page-main .ring-stage") || document.querySelector("#page-main .ring-track");
+    if (!target) return;
+    window.setTimeout(function () {
+      try { target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }
+      catch (e) { target.scrollIntoView(); }
+    }, reduceMotion() ? 0 : 260);
+  }
+
   /* the button opens the home page on a phone; on the desktop it still brings
      the four tracks up, which is hero.js's job, so the phone handles it first
      and stops there */
@@ -46,6 +62,7 @@
       e.stopPropagation();
       if (typeof window.showPage === "function") window.showPage("main");
       syncBar();
+      glideToTracks();
     }, true);
   }
 

@@ -18,7 +18,26 @@
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  btn.addEventListener("click", function () { set(!isOpen()); });
+  /* Pressing the button brings the four cards up and then carries the page
+     down to them, so they are not left half below the fold. The glide is
+     skipped for anyone who asked their device for reduced motion. */
+  function reduceMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+
+  function glide(node) {
+    if (!node) return;
+    window.setTimeout(function () {
+      try { node.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }
+      catch (e) { node.scrollIntoView(); }
+    }, reduceMotion() ? 0 : 240);
+  }
+
+  btn.addEventListener("click", function () {
+    var open = !isOpen();
+    set(open);
+    if (open) glide(panel);
+  });
 
   /* The theme switch animates with a view transition, which photographs the
      whole page and clips a circle over it. On the one-screen home the page is
