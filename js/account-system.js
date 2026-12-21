@@ -6,11 +6,118 @@
      Data Science, Web Development and Business used to sit in this list with
      nothing behind them, so they are gone until the library carries them. */
   const TRACKS = [
-    ["ai", "Artificial Intelligence"],
-    ["cybersecurity", "Cybersecurity"],
-    ["programming", "Programming"],
-    ["english", "English"]
+    ["ai", "Artificial Intelligence", "الذكاء الاصطناعي"],
+    ["cybersecurity", "Cybersecurity", "الأمن السيبراني"],
+    ["programming", "Programming", "البرمجة"],
+    ["english", "English", "الإنجليزية"]
   ];
+  /* A track name in the reader's language: [key, English, Arabic]. */
+  const trackName = entry => (entry ? (authLang() === "ar" ? entry[2] : entry[1]) : "");
+  /* Every word the dashboard, the interests sheet and the toasts show, in both
+     languages, so the Arabic screen cannot quietly fall back to English. */
+  const UI_COPY = {
+    en: {
+      greeting: "Your learning journey.",
+      ownerFlag: "Official owner of Ardisce",
+      bio: "Track your courses, save opportunities for later, and discover learning paths shaped around your interests.",
+      statCourses: "Courses", statSaved: "Saved", statCompleted: "Completed", statInterest: "Top interest",
+      editProfile: "Edit profile", tabCourses: "Courses", tabSaved: "Saved",
+      kickContinue: "CONTINUE LEARNING", myCourses: "My courses",
+      kickPicked: "PICKED FOR YOU", recommended: "Recommended courses",
+      kickSaved: "SAVED FOR LATER", savedCourses: "Saved courses",
+      sheetSave: "Save", sheetEditProfile: "Edit profile", displayName: "Display name",
+      namePlaceholder: "Your name", emailLabel: "Email", passwordLabel: "Password",
+      interestsLabel: "Interests", signOut: "Sign out",
+      crumb: "My Dashboard",
+      loading: "Loading your dashboard…", learner: "Learner", unavailable: "Unavailable",
+      retryAgain: "Try opening the dashboard again.",
+      failedSaved: "Couldn't load your saved courses.",
+      failedCourses: "Couldn't load your courses.",
+      failedRecs: "Couldn't load your recommendations.",
+      courseFallback: "Course", recommendedFallback: "Recommended",
+      openCourse: "Open course ↗", remove: "Remove", markCompleted: "Mark completed",
+      completed: "Completed", inProgress: "In progress",
+      emptySaved: "No saved courses yet. Press “Save” on any course card and it will show up here.",
+      emptyCourses: "You haven't started a course yet. Browse the library and press “Add to My Courses”.",
+      suggested: "Suggested from your interests", explore: "Explore ↗", exploreFallback: "Explore",
+      emptyRecs: "Choose your interests and explore the course library. Recommendations will improve as you interact with courses.",
+      interestsKicker: "PERSONALIZE YOUR LEARNING",
+      interestsTitle: "What are you interested in?",
+      interestsText: "Choose a few topics. Your activity can also influence recommendations over time.",
+      saveInterests: "Save interests",
+      interestsFailed: "Couldn't load your interests. Try again.",
+      interestsSaved: "Your interests have been updated.",
+      added: "Course added to My Courses.",
+      removedSaved: "Removed from your saved courses.",
+      savedToFav: "Saved to your favorites.",
+      removedFav: "Removed from your favorites.",
+      alreadyAdded: "This course is already in My Courses.",
+      completedToast: "Course marked as completed.",
+      profileSaved: "Profile updated.",
+      nameNeeded: "Please enter your name.",
+      signedOut: "Signed out.",
+      readFailed: "Could not read this course. Refresh the page and try again.",
+      close: "Close",
+      resetExpired: "That password reset link has expired or was already used. Enter your email and request a new one.",
+      saveFavTitle: "Save to your favorites", removeFavTitle: "Remove from your favorites",
+      pwUpdated: "Your password has been updated. You are signed in.",
+      emailConfirmed: "Email confirmed. Welcome!",
+      welcomeNew: "Welcome! Your account is ready.",
+      signedIn: "Signed in successfully.",
+      resendIn: n => "Resend the email (" + n + "s)"
+    },
+    ar: {
+      greeting: "رحلتك التعليمية.",
+      ownerFlag: "المالك الرسمي لـ Ardisce",
+      bio: "تابع كورساتك، واحفظ الفرص لوقت لاحق، واكتشف مسارات تعلم على مقاس اهتماماتك.",
+      statCourses: "كورسات", statSaved: "محفوظ", statCompleted: "مكتمل", statInterest: "أهم اهتمام",
+      editProfile: "تعديل الملف", tabCourses: "كورسات", tabSaved: "المحفوظ",
+      kickContinue: "كمّل تعلّمك", myCourses: "كورساتي",
+      kickPicked: "مختارة ليك", recommended: "كورسات مقترحة",
+      kickSaved: "محفوظة لوقت لاحق", savedCourses: "الكورسات المحفوظة",
+      sheetSave: "حفظ", sheetEditProfile: "تعديل الملف", displayName: "الاسم الظاهر",
+      namePlaceholder: "اسمك", emailLabel: "الإيميل", passwordLabel: "الباسورد",
+      interestsLabel: "الاهتمامات", signOut: "تسجيل الخروج",
+      crumb: "لوحة حسابي",
+      loading: "بنجهّز لوحة حسابك…", learner: "متعلّم", unavailable: "غير متاح",
+      retryAgain: "جرّب تفتح لوحة حسابك تاني.",
+      failedSaved: "معرفناش نحمّل الكورسات المحفوظة.",
+      failedCourses: "معرفناش نحمّل كورساتك.",
+      failedRecs: "معرفناش نحمّل الترشيحات.",
+      courseFallback: "كورس", recommendedFallback: "مقترح",
+      openCourse: "افتح الكورس ↗", remove: "شيل", markCompleted: "علّمه كمكتمل",
+      completed: "مكتمل", inProgress: "شغال عليه",
+      emptySaved: "مفيش كورسات محفوظة لسه. دوس «احفظ» على أي كورس وهتلاقيه هنا.",
+      emptyCourses: "لسه مبدأتش كورس. اتفرج على المكتبة ودوس «أضف إلى كورساتي».",
+      suggested: "مقترح من اهتماماتك", explore: "اتفرج ↗", exploreFallback: "استكشف",
+      emptyRecs: "اختار اهتماماتك واتفرج على المكتبة. الترشيحات هتتحسن كل ما تتفاعل مع الكورسات أكتر.",
+      interestsKicker: "خصص تجربة التعلم",
+      interestsTitle: "إيه اللي يهمك؟",
+      interestsText: "اختار كام موضوع. ونشاطك على الموقع كمان بيأثر على الترشيحات مع الوقت.",
+      saveInterests: "حفظ الاهتمامات",
+      interestsFailed: "معرفناش نحمّل اهتماماتك. جرّب تاني.",
+      interestsSaved: "اتحدّثت اهتماماتك.",
+      added: "الكورس اتضاف لكورساتي.",
+      removedSaved: "الكورس اتشال من المحفوظات.",
+      savedToFav: "الكورس اتحفظ في المفضلة.",
+      removedFav: "الكورس اتشال من المفضلة.",
+      alreadyAdded: "الكورس ده في كورساتي بالفعل.",
+      completedToast: "الكورس اتعلّم كمكتمل.",
+      profileSaved: "الملف اتحدّث.",
+      nameNeeded: "اكتب اسمك.",
+      signedOut: "خرجت من حسابك.",
+      readFailed: "معرفناش نقرأ الكورس ده. اعمل تحديث للصفحة وجرّب تاني.",
+      close: "إغلاق",
+      resetExpired: "لينك تغيير الباسورد ده انتهت صلاحيته أو اتستخدم قبل كده. اكتب إيميلك واطلب واحد جديد.",
+      saveFavTitle: "احفظ الكورس في المفضلة", removeFavTitle: "شيل الكورس من المفضلة",
+      pwUpdated: "الباسورد اتحدّث، وإنت داخل بحسابك.",
+      emailConfirmed: "الإيميل اتأكد. أهلًا بيك!",
+      welcomeNew: "أهلًا بيك! حسابك جاهز.",
+      signedIn: "تم تسجيل الدخول.",
+      resendIn: n => "ابعت الرسالة تاني (" + n + "ث)"
+    }
+  };
+  const ui = () => UI_COPY[authLang()] || UI_COPY.en;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -136,55 +243,55 @@
       <div class="profile-head">
         <div class="ph-who">
           <div class="ph-nameline">
-            <h1 id="dashGreeting">Your learning journey.</h1>
+            <h1 id="dashGreeting" data-ui="greeting">Your learning journey.</h1>
             <span class="owner-flag" id="dashOwnerFlag" hidden>
               <span id="dashOwnerBadge"></span>
-              <span class="owner-flag-text">Official owner of Ardisce</span>
+              <span class="owner-flag-text" data-ui="ownerFlag">Official owner of Ardisce</span>
             </span>
           </div>
-          <p class="ph-bio">Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
+          <p class="ph-bio" data-ui="bio">Track your courses, save opportunities for later, and discover learning paths shaped around your interests.</p>
           <div class="ph-stats">
-            <div class="ph-stat"><b id="statStarted">—</b><span>Courses</span></div>
-            <button class="ph-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><b id="statSaved">—</b><span>Saved</span></button>
-            <div class="ph-stat"><b id="statCompleted">—</b><span>Completed</span></div>
-            <div class="ph-stat"><b id="statInterest">—</b><span>Top interest</span></div>
+            <div class="ph-stat"><b id="statStarted">—</b><span data-ui="statCourses">Courses</span></div>
+            <button class="ph-stat is-actionable" type="button" id="savedTile" aria-controls="savedCoursesPanel" aria-expanded="false"><b id="statSaved">—</b><span data-ui="statSaved">Saved</span></button>
+            <div class="ph-stat"><b id="statCompleted">—</b><span data-ui="statCompleted">Completed</span></div>
+            <div class="ph-stat"><b id="statInterest">—</b><span data-ui="statInterest">Top interest</span></div>
           </div>
         </div>
         <div class="ph-actions">
-          <button class="account-button ph-edit" id="phEditBtn" type="button">Edit profile</button>
+          <button class="account-button ph-edit" id="phEditBtn" type="button" data-ui="editProfile">Edit profile</button>
         </div>
       </div>
       <div class="profile-tabs" role="tablist">
-        <button class="profile-tab is-on" type="button" data-ptab="courses" role="tab" aria-selected="true">Courses</button>
-        <button class="profile-tab" type="button" data-ptab="saved" role="tab" aria-selected="false">Saved</button>
+        <button class="profile-tab is-on" type="button" data-ptab="courses" role="tab" aria-selected="true" data-ui="tabCourses">Courses</button>
+        <button class="profile-tab" type="button" data-ptab="saved" role="tab" aria-selected="false" data-ui="tabSaved">Saved</button>
       </div>
       <div class="ptab-panel" id="ptab-courses">
-      <div class="account-section-title"><div><div class="account-auth-kicker">CONTINUE LEARNING</div><h2>My courses</h2></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker" data-ui="kickContinue">CONTINUE LEARNING</div><h2 data-ui="myCourses">My courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="myCoursesList"></div></div>
-      <div class="account-section-title"><div><div class="account-auth-kicker">PICKED FOR YOU</div><h2>Recommended courses</h2></div></div>
+      <div class="account-section-title"><div><div class="account-auth-kicker" data-ui="kickPicked">PICKED FOR YOU</div><h2 data-ui="recommended">Recommended courses</h2></div></div>
       <div class="account-panel"><div class="account-list" id="recommendationsList"></div></div>
       </div>
       <div class="ptab-panel" id="ptab-saved" hidden>
-      <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker">SAVED FOR LATER</div><h2>Saved courses</h2></div></div>
+      <div class="account-section-title" id="savedSectionTitle"><div><div class="account-auth-kicker" data-ui="kickSaved">SAVED FOR LATER</div><h2 data-ui="savedCourses">Saved courses</h2></div></div>
       <div class="account-panel" id="savedCoursesPanel"><div class="account-list" id="savedCoursesList"></div></div>
       </div>
       <div class="ph-modal" id="phModal" hidden>
-        <div class="ph-modal-card" role="dialog" aria-modal="true" aria-label="Edit profile">
+        <div class="ph-modal-card" role="dialog" aria-modal="true" aria-label="Edit profile" data-ui-aria="editProfile">
           <form id="profileForm" class="ph-form">
             <div class="ph-modal-head">
-              <button class="ph-modal-x" id="phModalClose" type="button" aria-label="Close">&#10005;</button>
-              <h2>Edit profile</h2>
-              <button class="ph-save" id="profileSaveBtn" type="submit">Save</button>
+              <button class="ph-modal-x" id="phModalClose" type="button" aria-label="Close" data-ui-aria="close">&#10005;</button>
+              <h2 data-ui="sheetEditProfile">Edit profile</h2>
+              <button class="ph-save" id="profileSaveBtn" type="submit" data-ui="sheetSave">Save</button>
             </div>
             <div class="ph-body">
               <div class="ph-fields">
-                <label class="ph-field"><span>Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name"></label>
-                <div class="ph-field is-static"><span>Email</span><p id="phEmail"></p></div>
+                <label class="ph-field"><span data-ui="displayName">Display name</span><input id="profileName" maxlength="60" autocomplete="name" placeholder="Your name" data-ui-ph="namePlaceholder"></label>
+                <div class="ph-field is-static"><span data-ui="emailLabel">Email</span><p id="phEmail"></p></div>
               </div>
               <div class="ph-rows">
-                <button class="ph-row" id="changePasswordBtn" type="button"><span>Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-                <button class="ph-row" id="interestsBtn" type="button"><span>Interests</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-                <button class="ph-row danger" id="signOutBtn" type="button"><span class="ph-row-label"><svg class="ph-logout" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sign out</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row" id="changePasswordBtn" type="button"><span data-ui="passwordLabel">Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row" id="interestsBtn" type="button"><span data-ui="interestsLabel">Interests</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button class="ph-row danger" id="signOutBtn" type="button"><span class="ph-row-label"><svg class="ph-logout" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-ui="signOut">Sign out</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
               </div>
             </div>
           </form>
@@ -209,7 +316,29 @@
       btn.addEventListener("click", () => switchProfileTab(btn.dataset.ptab));
     });
     $("#savedTile")?.addEventListener("click", openSavedList);
+    paintDashboardCopy();
     wireProfileEscape();
+  }
+
+  /* Paints every fixed word of the dashboard in the current language, so a
+     language switch repaints the screen instead of leaving half of it behind. */
+  function paintDashboardCopy() {
+    if (!dashboardPage) return;
+    const t = ui();
+    /* The edit sheet is moved onto the body, so this looks at the document
+       rather than only inside the dashboard section. */
+    document.querySelectorAll("[data-ui]").forEach(el => {
+      const key = el.dataset.ui;
+      if (t[key] != null) el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-ui-aria]").forEach(el => {
+      const key = el.dataset.uiAria;
+      if (t[key] != null) el.setAttribute("aria-label", t[key]);
+    });
+    document.querySelectorAll("[data-ui-ph]").forEach(el => {
+      const key = el.dataset.uiPh;
+      if (t[key] != null) el.setAttribute("placeholder", t[key]);
+    });
   }
 
   /* ---------- Password strength ----------
@@ -693,7 +822,7 @@
         if (error) throw error;
         closeModal();
         await refreshSession();
-        toast("Your password has been updated. You are signed in.");
+        toast(ui().pwUpdated);
       } catch (error) {
         $("#authError").textContent = error.message || A("errSavePassword");
       } finally {
@@ -715,7 +844,7 @@
         if (result.error) throw result.error;
         closeModal();
         await refreshSession();
-        toast("Email confirmed. Welcome!");
+        toast(ui().emailConfirmed);
       } catch (error) {
         const friendly = describeCodeError(error);
         $("#authError").textContent = friendly.text;
@@ -772,7 +901,7 @@
       } else {
         closeModal();
         await refreshSession();
-        toast(mode === "signup" ? "Welcome! Your account is ready." : "Signed in successfully.");
+        toast(mode === "signup" ? ui().welcomeNew : ui().signedIn);
       }
     } catch (error) {
       $("#authError").textContent = describeAuthError(error);
@@ -815,7 +944,7 @@
       const left = Math.ceil((resendUntil - Date.now()) / 1000);
       if (left > 0) {
         button.disabled = true;
-        button.textContent = "Resend the email (" + left + "s)";
+        button.textContent = ui().resendIn(left);
       } else {
         stopResendCooldown();
       }
@@ -913,7 +1042,7 @@
   }
 
   async function loadProfile(user) {
-    const fallback = { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "Learner" };
+    const fallback = { id: user.id, display_name: user.user_metadata?.display_name || user.email?.split("@")[0] || "" };
     try {
       const { data, error } = await client.from("profiles")
         .select("id, display_name")
@@ -957,7 +1086,7 @@
     ensureDashboard();
     if (typeof window.showPage === "function") return window.showPage("dashboard");
     dashboardPage.classList.add("active");
-    $("#crumb").textContent = "My Dashboard";
+    $("#crumb").textContent = ui().crumb;
     updateAccountButton();
     return renderDashboard();
   }
@@ -975,7 +1104,7 @@
     try { existing = await getUserInterests(); }
     catch (error) {
       console.warn("Interests read:", error?.message || error);
-      toast("Couldn't load your interests. Try again.");
+      toast(ui().interestsFailed);
       return;
     }
     const chosen = new Set(existing.map(x => x.interest_key));
@@ -983,13 +1112,13 @@
     panel.className = "account-modal open";
     panel.id = "interestModal";
     panel.innerHTML = `<div class="account-auth-card">
-      <button class="account-auth-close" type="button" aria-label="Close">×</button>
-      <div class="account-auth-kicker">PERSONALIZE YOUR LEARNING</div>
-      <h2>What are you interested in?</h2>
-      <p>Choose a few topics. Your activity can also influence recommendations over time.</p>
-      <div class="account-interest-list">${TRACKS.map(([key,label]) => `<label class="account-interest"><input type="checkbox" value="${key}" ${chosen.has(key) ? "checked" : ""}>${label}</label>`).join("")}</div>
+      <button class="account-auth-close" type="button" aria-label="${ui().close}">×</button>
+      <div class="account-auth-kicker">${ui().interestsKicker}</div>
+      <h2>${ui().interestsTitle}</h2>
+      <p>${ui().interestsText}</p>
+      <div class="account-interest-list">${TRACKS.map(entry => `<label class="account-interest"><input type="checkbox" value="${entry[0]}" ${chosen.has(entry[0]) ? "checked" : ""}>${trackName(entry)}</label>`).join("")}</div>
       <div class="account-auth-error" id="interestError"></div>
-      <button class="account-button primary" id="saveInterests" style="width:100%">Save interests</button>
+      <button class="account-button primary" id="saveInterests" style="width:100%">${ui().saveInterests}</button>
     </div>`;
     document.body.appendChild(panel);
     const close = () => {
@@ -1008,7 +1137,7 @@
       }
       close();
       await renderDashboard();
-      toast("Your interests have been updated.");
+      toast(ui().interestsSaved);
     });
   }
 
@@ -1025,7 +1154,7 @@
   }
 
   function courseDetails(card) {
-    const title = $("h3", card)?.textContent?.trim() || "Course";
+    const title = $("h3", card)?.textContent?.trim() || ui().courseFallback;
     const link = $(".course-link", card);
     const url = link?.href || "";
     const track = ($("#catalogTitle")?.textContent || "Other").toLowerCase();
@@ -1043,7 +1172,7 @@
          back: the box is identical in every frame of the swap. */
       saveButton.classList.toggle("saved", saved);
       saveButton.setAttribute("aria-pressed", saved ? "true" : "false");
-      saveButton.title = saved ? "Remove from your favorites" : "Save to your favorites";
+      saveButton.title = saved ? ui().removeFavTitle : ui().saveFavTitle;
     }
     const startButton = $("[data-start-course]", card);
     if (startButton) {
@@ -1113,7 +1242,7 @@
     if (!session) { openModal("signin"); return; }
     const course = courseDetails(card);
     if (!course.url) return;
-    if (!course.id) return toast("Could not read this course. Refresh the page and try again.");
+    if (!course.id) return toast(ui().readFailed);
     /* Each of these shows the change first and then writes it. If the write
        fails the card goes back to exactly what it showed before, so the button
        never claims something the account does not hold. */
@@ -1130,7 +1259,7 @@
           refreshDashboard();
           return toast(error.message);
         }
-        toast("Removed from your favorites.");
+        toast(ui().removedFav);
         return;
       }
       favoriteIds.add(course.id);
@@ -1147,10 +1276,10 @@
         return toast(error.message);
       }
       await logActivity("favorite", course);
-      toast("Saved to your favorites.");
+      toast(ui().savedToFav);
       return;
     }
-    if (enrolledIds.has(course.id)) { toast("This course is already in My Courses."); return; }
+    if (enrolledIds.has(course.id)) { toast(ui().alreadyAdded); return; }
     enrolledIds.add(course.id);
     paintAllCards();
     const { error } = await client.from("enrollments").upsert({
@@ -1163,7 +1292,7 @@
       return toast(error.message);
     }
     await logActivity("started", course);
-    toast("Course added to My Courses.");
+    toast(ui().added);
   }
 
   /* The saved-courses list is a first-class part of the dashboard: the tile
@@ -1190,12 +1319,12 @@
     if (!list) return;
     list.innerHTML = saved.length ? saved.map(item => `
       <div class="account-course-row">
-        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")}</small></div>
+        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || ui().courseFallback)}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">Open course ↗</a>
-          <button class="account-button secondary" type="button" data-unsave="${escapeHTML(item.course_id)}">Remove</button>
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}</a>
+          <button class="account-button secondary" type="button" data-unsave="${escapeHTML(item.course_id)}">${ui().remove}</button>
         </div>
-      </div>`).join("") : `<div class="account-empty">No saved courses yet. Press “Save” on any course card and it will show up here.</div>`;
+      </div>`).join("") : `<div class="account-empty">${ui().emptySaved}</div>`;
     $$("[data-unsave]", list).forEach(button => button.addEventListener("click", () => removeSaved(Number(button.dataset.unsave))));
   }
 
@@ -1207,7 +1336,7 @@
     favoriteIds.delete(courseId);
     paintAllCards();
     await renderDashboard();
-    toast("Removed from your saved courses.");
+    toast(ui().removedSaved);
   }
 
   /* A save or a removal has to show up in the numbers at once, without a reload. */
@@ -1218,7 +1347,7 @@
   function setStat(id, value, failed = false) {
     const stat = $(`#${id}`);
     stat.classList.toggle("stat-unavailable", failed);
-    stat.textContent = failed ? "Unavailable" : value;
+    stat.textContent = failed ? ui().unavailable : value;
   }
 
   async function renderDashboard() {
@@ -1229,10 +1358,11 @@
        It now shows the shape of the rows that are coming, so a slow connection
        reads as "nearly there" instead of "nothing happened". */
     const skeletonRow = '<div class="dash-skeleton" aria-hidden="true"><span class="skeleton-block short"></span><span class="skeleton-block text"></span><span class="skeleton-block text medium"></span></div>';
+    paintDashboardCopy();
     const loading = skeletonRow.repeat(2);
-    const unavailable = message => `<div class="account-empty">${message} Try opening the dashboard again.</div>`;
+    const unavailable = message => `<div class="account-empty">${message} ${ui().retryAgain}</div>`;
     dashboardPage.setAttribute("aria-busy", "true");
-    $("#dashGreeting").textContent = "Loading your dashboard…";
+    $("#dashGreeting").textContent = ui().loading;
     $("#dashOwnerFlag").hidden = true;
     for (const id of ["statStarted", "statCompleted", "statSaved", "statInterest"]) setStat(id, "—");
     for (const id of ["myCoursesList", "savedCoursesList", "recommendationsList"]) $(`#${id}`).innerHTML = loading;
@@ -1249,7 +1379,7 @@
     const { rows: enrolled } = enrollments, { rows: saved } = favorites;
     const { rows: manual } = interests, { rows: logs } = activity;
     const completed = enrolled.filter(x => x.status === "completed").length;
-    $("#dashGreeting").textContent = profile?.display_name || "Learner";
+    $("#dashGreeting").textContent = profile?.display_name || ui().learner;
     const ownerFlag = $("#dashOwnerFlag");
     if (ownerFlag) {
       ownerFlag.hidden = !ownerRecord;
@@ -1266,19 +1396,19 @@
       if (key) scores.set(key, (scores.get(key) || 0) + (x.event_type === "started" || x.event_type === "completed" ? 3 : 1));
     });
     const top = [...scores.entries()].sort((a,b) => b[1]-a[1])[0]?.[0];
-    setStat("statInterest", TRACKS.find(x => x[0] === top)?.[1] || "Explore", interests.failed || activity.failed);
-    if (favorites.failed) $("#savedCoursesList").innerHTML = unavailable("Couldn't load your saved courses.");
+    setStat("statInterest", trackName(TRACKS.find(x => x[0] === top)) || ui().exploreFallback, interests.failed || activity.failed);
+    if (favorites.failed) $("#savedCoursesList").innerHTML = unavailable(ui().failedSaved);
     else renderSavedList(saved);
-    $("#myCoursesList").innerHTML = enrollments.failed ? unavailable("Couldn't load your courses.") : enrolled.length ? enrolled.map(item => `
+    $("#myCoursesList").innerHTML = enrollments.failed ? unavailable(ui().failedCourses) : enrolled.length ? enrolled.map(item => `
       <div class="account-course-row">
-        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || "Course")} · ${item.status === "completed" ? "Completed" : "In progress"}</small></div>
+        <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || ui().courseFallback)} · ${item.status === "completed" ? ui().completed : ui().inProgress}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">Open course ↗</a>
-          ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">Mark completed</button>` : `<span class="account-chip">Completed</span>`}
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}</a>
+          ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">${ui().markCompleted}</button>` : `<span class="account-chip">${ui().completed}</span>`}
         </div>
-      </div>`).join("") : `<div class="account-empty">You haven't started a course yet. Browse the library and press “Add to My Courses”.</div>`;
+      </div>`).join("") : `<div class="account-empty">${ui().emptyCourses}</div>`;
     $("#recommendationsList").innerHTML = [enrollments, favorites, interests, activity].some(result => result.failed)
-      ? unavailable("Couldn't load your recommendations.")
+      ? unavailable(ui().failedRecs)
       : buildRecommendations(enrolled, saved, manual, logs);
     $$("[data-complete]", dashboardPage).forEach(button => button.addEventListener("click", () => markCompleted(button.dataset.complete, button)));
     if (editButton) { editButton.disabled = false; editButton.setAttribute("aria-expanded", "false"); }
@@ -1308,26 +1438,27 @@
     const existing = new Set([...enrolled, ...saved].map(x=>x.course_url));
     const localCourses = Array.isArray(window.FCU_COURSES) ? window.FCU_COURSES : [];
     const candidates = localCourses.filter(c => !existing.has(c.url) && (!top.length || top.some(t => (c.track || "").toLowerCase().includes(t) || t.includes((c.track || "").toLowerCase()))));
-    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(c.track || "Recommended")} · Suggested from your interests</small></div><a class="account-button" href="${escapeHTML(safeURL(c.url))}" target="_blank" rel="noopener">Explore ↗</a></div>`).join("") || `<div class="account-empty">Choose your interests and explore the course library. Recommendations will improve as you interact with courses.</div>`;
+    const trackOf = c => trackName(TRACKS.find(t => t[0] === String(c.track || "").toLowerCase())) || c.track || ui().recommendedFallback;
+    return candidates.slice(0,5).map(c=>`<div class="account-course-row"><div><strong>${escapeHTML((window.FCU_courseCopy ? window.FCU_courseCopy(c) : c).title)}</strong><small>${escapeHTML(trackOf(c))} · ${ui().suggested}</small></div><a class="account-button" href="${escapeHTML(safeURL(c.url))}" target="_blank" rel="noopener">${ui().explore}</a></div>`).join("") || `<div class="account-empty">${ui().emptyRecs}</div>`;
   }
 
   async function markCompleted(url, button) {
     /* The row says "Completed" the moment it is pressed; a failed write rebuilds
        the dashboard from the database, which puts the button back. */
     const row = button?.closest(".account-course-row");
-    if (row) row.querySelector(".account-form-actions").innerHTML = '<span class="account-chip">Completed</span>';
+    if (row) row.querySelector(".account-form-actions").innerHTML = `<span class="account-chip">${ui().completed}</span>`;
     const { error } = await client.from("enrollments").update({ status: "completed", completed_at: new Date().toISOString() })
       .eq("user_id", session.user.id).eq("course_url", url);
     if (error) { await renderDashboard(); return toast(error.message); }
     await client.from("activity_logs").insert({ user_id: session.user.id, event_type: "completed", course_url: url });
     await renderDashboard();
-    toast("Course marked as completed.");
+    toast(ui().completedToast);
   }
 
   async function saveProfile(event) {
     event.preventDefault();
     const display_name = $("#profileName").value.trim();
-    if (!display_name) return toast("Please enter your name.");
+    if (!display_name) return toast(ui().nameNeeded);
     const { data, error } = await client.from("profiles").upsert({
       id: session.user.id, display_name, updated_at: new Date().toISOString()
     }).select().single();
@@ -1336,7 +1467,7 @@
     closeProfileEditor();
     updateAccountButton();
     await renderDashboard();
-    toast("Profile updated.");
+    toast(ui().profileSaved);
   }
 
   async function signOut() {
@@ -1350,7 +1481,7 @@
     if (dashboardPage) dashboardPage.classList.remove("is-leaving");
     applySession(null);
     if (typeof window.showPage === "function") window.showPage("home");
-    toast("Signed out.");
+    toast(ui().signedOut);
   }
 
   function installCourseActions() {
@@ -1387,7 +1518,7 @@
         if (page === "dashboard") {
           ensureDashboard();
           dashboardPage.classList.add("active");
-          $("#crumb").textContent = "My Dashboard";
+          $("#crumb").textContent = ui().crumb;
           updateAccountButton();
           return renderDashboard();
         }
@@ -1478,7 +1609,7 @@
       openModal("reset");
     } else if (recoveryLanding || linkError) {
       openModal("signin");
-      $("#authError").textContent = "That password reset link has expired or was already used. Enter your email and request a new one.";
+      $("#authError").textContent = ui().resetExpired;
     }
   }
 

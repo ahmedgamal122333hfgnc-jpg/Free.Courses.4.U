@@ -60,7 +60,9 @@
       chooserSub: "These are the courses on the site whose lectures are published by the provider on YouTube. Pick one and the lessons open inside the site instead of sending you away.",
       chooserNote: "Only the official YouTube player is used, so nothing is copied or re-uploaded. Each course still has its own page on the provider's site, and the certificate rules are theirs, not ours.",
       lessonWord: function (n) { return n + (n === 1 ? " lesson" : " lessons"); },
-      empty: "No lessons yet."
+      empty: "No lessons yet.",
+      backToSite: "Back to the site",
+      themeLabel: "Toggle theme"
     },
     ar: {
       eyebrow: "اتفرج جوه الموقع",
@@ -106,7 +108,9 @@
       chooserSub: "دي الكورسات اللي فيديوهاتها منشورة رسميًا على يوتيوب. اختار واحد، والدروس هتفتح جوه الموقع بدل ما تطلع برة.",
       chooserNote: "بنستخدم مشغّل يوتيوب الرسمي بس، فمفيش أي فيديو متنسخ أو مرفوع تاني. وكل كورس ليه صفحته على موقع الجهة اللي عامله، وشروط الشهادة بتاعتهم هم مش بتاعتنا.",
       lessonWord: function (n) { return n + " دروس"; },
-      empty: "مفيش دروس."
+      empty: "مفيش دروس.",
+      backToSite: "رجوع للموقع",
+      themeLabel: "بدّل الوضع الليلي والنهاري"
     }
   };
   var t = T[lang];
@@ -420,6 +424,12 @@
     $("notesLabel").textContent = t.notes;
     $("quizHead").textContent = t.quizTitle;
     $("quizIntro").textContent = t.quizIntro;
+    $("quizSubmit").textContent = t.quizCheck;
+    $("quizRetry").textContent = t.quizRetry;
+    var backLink = $("backLink");
+    if (backLink) { backLink.setAttribute("aria-label", t.backToSite); backLink.setAttribute("title", t.backToSite); }
+    var themeBtn = $("themeBtn");
+    if (themeBtn) themeBtn.setAttribute("aria-label", t.themeLabel);
     paintSyncStatus();
     $("chooserTitle").textContent = t.chooserTitle;
     $("chooserSub").textContent = t.chooserSub;
