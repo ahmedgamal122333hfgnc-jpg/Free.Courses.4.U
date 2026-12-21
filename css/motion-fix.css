@@ -115,3 +115,13 @@ body.mark-live .fx-mark-shine::after {
     right: auto;
   }
 }
+
+/* The save button's heart and the tick in "In My Courses" were text characters
+   too (♡ ♥ ✓), which iOS can draw with Apple's emoji font: the same blue tile
+   the arrow had. Both are drawn now, sized to the type around them. */
+.fc-heart svg { width: 1em; height: 1em; display: block; }
+.tick-inline {
+  display: inline-block;
+  vertical-align: -.12em;
+  margin-inline-end: .35em;
+}
