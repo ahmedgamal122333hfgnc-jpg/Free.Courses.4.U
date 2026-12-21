@@ -20,7 +20,7 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fc-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css?v=20261220a">
-  <link rel="stylesheet" href="css/review.css?v=4">
+  <link rel="stylesheet" href="css/review.css?v=5">
   <link rel="stylesheet" href="css/motion-fix.css?v=1">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fc-display.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/images/monogram/monogram.svg" fetchpriority="high">
@@ -109,8 +109,8 @@
         <div class="fx-hero">
           <div class="fx-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span></div>
-            <!-- THE SITE NAME: one word, split only for colour. Edit these two spans together; put the whole word in fx-name and delete fx-name-alt for a single-colour mark. -->
-            <h1 class="fx-title"><span class="fx-name">Ard</span><span class="fx-name-alt">isce</span></h1>
+            <!-- THE SITE NAME: one word, split only for colour. Edit these two spans together; put the whole word in fx-name and delete fx-name-alt for a single-colour mark. Arabic mode shows the Arabic name in the Diwani hand instead (css/review.css): the Latin spans are hidden there, not removed. -->
+            <h1 class="fx-title"><span class="fx-name">Ard</span><span class="fx-name-alt">isce</span><span class="fx-title-ar" lang="ar" dir="rtl">آرديس</span></h1>
             <p class="fx-tag" data-i18n="tagline">Learn more. Pay nothing.</p>
             <div class="fx-actions">
               <button class="fx-cta" id="revealTracks" type="button" aria-expanded="false" aria-controls="homeTracksPanel"><span data-i18n="explore">Explore courses</span><b aria-hidden="true">↗</b></button>
@@ -247,7 +247,7 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="js/lessons-index.js?v=20261219i"></script>
-  <script defer src="js/app.js?v=20261221i"></script>
+  <script defer src="js/app.js?v=20261221h"></script>
   <script defer src="js/courses-extra.js?v=20261220a"></script>
   <script defer src="js/tracks.js"></script>
   <script defer src="js/hero.js?v=20261218g"></script>

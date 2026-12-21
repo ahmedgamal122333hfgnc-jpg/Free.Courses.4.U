@@ -42,6 +42,7 @@ const CORE = [
   "assets/fonts/fc-display.woff2",
   "assets/fonts/cairo-latin.woff2",
   "assets/fonts/cairo-arabic.woff2",
+  "assets/fonts/layla-diwani-arabic.woff2",
   "manifest.webmanifest",
   "assets/images/ardisce-icon-192.png",
   "assets/images/ardisce-icon-512.png",
