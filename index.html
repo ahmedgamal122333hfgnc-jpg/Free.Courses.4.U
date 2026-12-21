@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://qmkjkgnhlnajxllhyzcs.supabase.co; connect-src 'self' https://qmkjkgnhlnajxllhyzcs.supabase.co wss://qmkjkgnhlnajxllhyzcs.supabase.co https://challenges.cloudflare.com; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0B0B0B">
-  <meta name="description" content="Discover free AI, English, programming, and cybersecurity courses from trusted learning institutions.">
+  <meta name="description" content="Discover free AI, language, programming, and cybersecurity courses from trusted learning institutions.">
   <link rel="icon" href="assets/images/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/images/ardisce-icon-192.png">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ardisce">
   <meta property="og:title" content="Ardisce — Learn More. Pay Nothing.">
-  <meta property="og:description" content="Discover free AI, English, programming, and cybersecurity courses from trusted learning institutions.">
+  <meta property="og:description" content="Discover free AI, language, programming, and cybersecurity courses from trusted learning institutions.">
   <meta name="twitter:card" content="summary">
   <title>Ardisce — Learn More. Pay Nothing.</title>
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/motion-fix.css?v=1">
   <link rel="stylesheet" href="css/track-palette.css?v=20261221a">
   <link rel="stylesheet" href="css/nav-strip.css?v=20261221a">
+  <link rel="stylesheet" href="css/languages.css?v=20261222a">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fc-display.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/images/monogram/monogram.svg" fetchpriority="high">
 
@@ -77,7 +78,7 @@
       <nav class="side-nav">
         <button class="nav-link active" data-page="home"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span data-i18n="home">Home</span></button>
         <button class="nav-link" data-page="ai"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span data-i18n="aiTitle">AI Courses</span><span class="nav-count">AI</span></button>
-        <button class="nav-link" data-page="english"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span data-i18n="englishTitle">English Courses</span></button>
+        <button class="nav-link" data-page="languages"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span data-i18n="languagesTitle">Language Courses</span><span class="nav-count">4</span></button>
         <button class="nav-link" data-page="programming"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span data-i18n="programming">Programming Courses</span></button>
         <button class="nav-link" data-page="cybersecurity"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span data-i18n="cybersecurity">Cybersecurity</span></button>
         <button class="nav-link" data-page="institutions"><span class="nav-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M6 10.5v7M10 10.5v7M14 10.5v7M18 10.5v7M3 20h18"/></svg></span><span data-i18n="institutions">Institutions</span></button>
@@ -123,7 +124,7 @@
             <h2 class="fx-row-title" id="homeTracksTitle" data-i18n="startExplore">Start exploring</h2>
             <div class="fx-row" id="homeTracksRow">
               <button class="fx-card" data-go="ai" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="fx-card-name" data-i18n="trackAiShort">AI</span><span class="fx-card-num">01</span></button>
-              <button class="fx-card" data-go="english" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="fx-card-name" data-i18n="trackEnShort">English</span><span class="fx-card-num">02</span></button>
+              <button class="fx-card" data-go="languages" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="fx-card-name" data-i18n="trackLangShort">Languages</span><span class="fx-card-num">02</span><span class="fx-flags" aria-hidden="true"><span class="fx-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7.5"/></svg></span><span class="fx-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="13.34" fill="#000"/><rect y="13.33" width="60" height="13.34" fill="#DD0000"/><rect y="26.66" width="60" height="13.34" fill="#FFCE00"/></svg></span><span class="fx-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg></span><span class="fx-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg></span></span></button>
               <button class="fx-card" data-go="programming" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="fx-card-name" data-i18n="trackProgShort">Programming</span><span class="fx-card-num">03</span></button>
               <button class="fx-card" data-go="cybersecurity" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="fx-card-name" data-i18n="trackCyberShort">Cybersecurity</span><span class="fx-card-num">04</span></button>
             </div>
@@ -155,9 +156,9 @@
               <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span>
               <span class="rt-name">AI <small>01</small></span>
             </button>
-            <button class="ring-track rt-en" data-go="english" type="button">
+            <button class="ring-track rt-en" data-go="languages" type="button">
               <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span>
-              <span class="rt-name">English <small>02</small></span>
+              <span class="rt-name"><span data-i18n="trackLangShort">Languages</span> <small>02</small></span>
             </button>
             <button class="ring-track rt-pr" data-go="programming" type="button">
               <span class="rt-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span>
@@ -175,7 +176,7 @@
         </div>
         <div class="track-grid">
           <button class="track-card ai-track" data-go="ai"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="trackAiShort">AI</span> <small>01</small></span><span class="track-desc" data-i18n="aiDesc">Understand the technology shaping tomorrow.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
-          <button class="track-card en-track" data-go="english"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="trackEnShort">English</span> <small>02</small></span><span class="track-desc" data-i18n="enDesc">Build practical skills for study and work.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card en-track" data-go="languages"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="trackLangShort">Languages</span> <small>02</small></span><span class="track-desc" data-i18n="languagesDesc">Four languages, free courses, free certificates.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card programming-track" data-go="programming"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span><span class="track-desc" data-i18n="programmingDesc">Learn popular programming languages through free courses and certificates.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card cybersecurity-track" data-go="cybersecurity"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span><span class="track-desc" data-i18n="cybersecurityDesc">Learn digital safety and cybersecurity from trusted global providers.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
         </div>
@@ -183,8 +184,48 @@
       </section>
 
 
+      <!-- the language section: one section, four languages, each with its flag.
+           Entering it shows the four cards; each card opens that language's own
+           course list, and the same four flags stay above the courses. -->
+      <section class="page" id="page-languages">
+        <div class="page-intro"><div class="eyebrow muted" data-i18n="languageTracks">LANGUAGE TRACKS</div><h1 data-i18n="languagesTitle">Language Courses</h1><p data-i18n="languagesSubtitle">Four languages in one section. Every course is free to take, and a certificate is listed as free only when the provider's own page says so.</p></div>
+        <div class="lang-grid">
+          <button class="track-card lang-card" type="button" data-go="english">
+            <span class="track-top"><span class="lang-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7.5"/></svg></span><span class="arrow-circle">↗</span></span>
+            <span class="track-name"><span data-i18n="langEnglish">English</span></span>
+            <span class="track-desc" data-i18n="langEnglishDesc">Reading, writing, workplace English and exam-ready skills.</span>
+            <span class="lang-count" data-i18n="langEnglishCount">10 free courses</span>
+            <span class="track-bottom"><span data-i18n="browseLanguage">BROWSE LANGUAGE</span><b>→</b></span>
+          </button>
+          <button class="track-card lang-card" type="button" data-go="german">
+            <span class="track-top"><span class="lang-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="13.34" fill="#000"/><rect y="13.33" width="60" height="13.34" fill="#DD0000"/><rect y="26.66" width="60" height="13.34" fill="#FFCE00"/></svg></span><span class="arrow-circle">↗</span></span>
+            <span class="track-name"><span data-i18n="langGerman">German</span> <small>Deutsch</small></span>
+            <span class="track-desc" data-i18n="langGermanDesc">Start from A1 with Deutsche Welle and university courses.</span>
+            <span class="lang-count" data-i18n="langGermanCount">10 free courses</span>
+            <span class="track-bottom"><span data-i18n="browseLanguage">BROWSE LANGUAGE</span><b>→</b></span>
+          </button>
+          <button class="track-card lang-card" type="button" data-go="italian">
+            <span class="track-top"><span class="lang-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg></span><span class="arrow-circle">↗</span></span>
+            <span class="track-name"><span data-i18n="langItalian">Italian</span> <small>Italiano</small></span>
+            <span class="track-desc" data-i18n="langItalianDesc">Everyday Italian, grammar and culture from free providers.</span>
+            <span class="lang-count" data-i18n="langItalianCount">7 free courses</span>
+            <span class="track-bottom"><span data-i18n="browseLanguage">BROWSE LANGUAGE</span><b>→</b></span>
+          </button>
+          <button class="track-card lang-card" type="button" data-go="french">
+            <span class="track-top"><span class="lang-flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg></span><span class="arrow-circle">↗</span></span>
+            <span class="track-name"><span data-i18n="langFrench">French</span> <small>Français</small></span>
+            <span class="track-desc" data-i18n="langFrenchDesc">From first words to advanced reading, free to take.</span>
+            <span class="lang-count" data-i18n="langFrenchCount">10 free courses</span>
+            <span class="track-bottom"><span data-i18n="browseLanguage">BROWSE LANGUAGE</span><b>→</b></span>
+          </button>
+        </div>
+        <div class="lang-note"><span class="pulse"></span><span data-i18n="languagesNote">Free to learn. Free certificate where the provider states it.</span></div>
+      </section>
+
+
       <section class="page" id="page-catalog">
         <div class="page-intro"><div class="eyebrow muted" data-i18n="learningLibrary">LEARNING LIBRARY</div><h1 id="catalogTitle">AI Courses</h1><p id="catalogSubtitle">Learn from trusted sources. Check every certificate detail before you enroll.</p></div>
+        <div class="lang-switch" id="langSwitch" hidden></div>
         <div class="filter-bar glass">
           <label class="search-wrap"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><input id="searchInput" type="search" placeholder="Search courses or institutions..." data-i18n-placeholder="searchPlaceholder"></label>
           <div class="filter-chips" role="group" aria-label="Course filters" data-i18n-aria="courseFilters">
@@ -249,8 +290,9 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="js/lessons-index.js?v=20261219i"></script>
-  <script defer src="js/app.js?v=20261221l"></script>
+  <script defer src="js/app.js?v=20261222a"></script>
   <script defer src="js/courses-extra.js?v=20261220a"></script>
+  <script defer src="js/courses-languages.js?v=20261222a"></script>
   <script defer src="js/tracks.js"></script>
   <script defer src="js/hero.js?v=20261221a"></script>
   <script defer src="js/supabase-config.js"></script>
