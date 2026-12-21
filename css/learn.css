@@ -159,22 +159,21 @@ body[dir=rtl] .now-text h2{letter-spacing:0}
   .quiz-card{order:4}
 }
 
-/* ===== the low data pill, and the page's own back button ===== */
-.data-btn{font-size:11px;letter-spacing:.02em;padding:0 12px;height:38px;border-radius:12px;display:inline-flex;align-items:center;white-space:nowrap}
-.data-btn.is-on{border-color:rgba(123,214,164,.5);background:rgba(123,214,164,.12);color:#8fd9b3}
+/* ===== the still frame a weak link starts on (no control: automatic) ===== */
+.player-poster{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:#000;cursor:pointer;display:grid;place-items:center;overflow:hidden}
+.player-poster[hidden]{display:none}
+.player-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.poster-play{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(139,13,26,.9);color:#fff;font-size:22px;padding-left:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.poster-label{position:absolute;z-index:1;bottom:14px;inset-inline-start:16px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:6px 11px;border-radius:99px}
+
+/* ===== the page's own back button ===== */
 .learn-back-row{display:flex;align-items:center;gap:10px;margin:0 4px 14px}
 .back-btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 15px;font-size:12.5px;font-weight:600;line-height:1;transition:border-color .2s,transform .2s}
 .back-btn:hover{border-color:rgba(200,60,77,.5);transform:translateY(-1px)}
 .back-btn:active{transform:scale(.97)}
 .back-arrow{font-size:15px;line-height:1;color:#d05a69;display:inline-block}
 body[dir=rtl] .back-arrow{transform:scaleX(-1)}
-.player-poster{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:#000;cursor:pointer;display:grid;place-items:center;overflow:hidden}
-.player-poster[hidden]{display:none}
-.player-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
-.poster-play{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(139,13,26,.9);color:#fff;font-size:22px;padding-left:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.poster-label{position:absolute;z-index:1;bottom:14px;inset-inline-start:16px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:6px 11px;border-radius:99px}
 @media(max-width:620px){
-  .data-btn{height:34px;font-size:10.5px;padding:0 10px}
   .learn-back-row{margin:0 0 10px}
   .back-btn{font-size:12px;padding:8px 13px}
 }
