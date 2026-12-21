@@ -1,0 +1,82 @@
+/* ============================================================
+   The bar: one line at every width, and the section names live in a strip you
+   can drag. 21 Dec 2026.
+
+   Why: below 1150px the bar wrapped the section names onto a second line, which
+   made the whole bar two lines tall. Ahmed asked for one line everywhere, with
+   the names that do not fit reachable by dragging the row left and right.
+
+   How: at 901px and up the bar is one non-wrapping row -
+   brand | the strip of section names | language + theme | sign in.
+   The strip takes exactly the room left between the brand and the controls and
+   scrolls inside itself, so it can never push, cover or touch the controls at
+   any width. Labels keep their full width: no shrinking, no ellipsis, no
+   wrapping. The links keep their DOM order, so in Arabic the row begins at the
+   right edge and drags the Arabic way, with the first name visible on load.
+   An edge only fades when there really is more to see past it; js/home2.js
+   switches that on (and keeps the active name in view).
+   ============================================================ */
+@media (min-width: 901px) {
+  .sidebar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .sidebar .brand { flex: 0 0 auto; order: 0; }
+
+  /* the strip */
+  .sidebar .side-nav {
+    position: static;
+    left: auto;
+    top: auto;
+    transform: none;
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 6px 4px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sidebar .side-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .sidebar .side-nav > .nav-link { flex: 0 0 auto; white-space: nowrap; }
+  /* when every name fits, they sit centred between the brand and the controls,
+     the way the bar was designed; once they do not fit, the row starts at the
+     inline start so the first name is the one you see (js/home2.js sets this) */
+  .sidebar .side-nav.is-fit { justify-content: center; }
+
+  /* the controls stay at the end of the row, whole and clickable */
+  .sidebar .top-actions { order: 3; margin-left: 0; flex: 0 0 auto; }
+  .sidebar .account-nav-link { order: 4; margin-left: 0; flex: 0 0 auto; }
+
+  /* the edge hint: a soft fade, only on a side that hides something.
+     is-cut-left / is-cut-right / is-cut-both are set from the real geometry. */
+  .sidebar .side-nav.is-cut-left {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26px);
+    mask-image: linear-gradient(to right, transparent 0, #000 26px);
+  }
+  .sidebar .side-nav.is-cut-right {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 26px);
+    mask-image: linear-gradient(to left, transparent 0, #000 26px);
+  }
+  .sidebar .side-nav.is-cut-both {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  }
+  /* a strip that can move says so under the pointer */
+  .sidebar .side-nav.is-cut-left,
+  .sidebar .side-nav.is-cut-right,
+  .sidebar .side-nav.is-cut-both { cursor: grab; }
+  .sidebar .side-nav.is-dragging { cursor: grabbing; }
+  .sidebar .side-nav.is-dragging .nav-link { pointer-events: none; }
+}
