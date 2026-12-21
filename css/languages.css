@@ -1,0 +1,142 @@
+/* ============================================================
+   The language section: one section, four languages, each with its flag.
+   22 Dec 2026.
+
+   Why: the English section became a language section. Entering it now shows
+   four cards - English, German, Italian, French - and each card opens that
+   language's own course list. Inside a language the same four flags sit above
+   the courses so a reader can jump sideways without going back.
+
+   The cards reuse the site's own .track-card look on purpose: this section
+   should feel like the rest of the library, not like a different site.
+   ============================================================ */
+
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 2%;
+}
+@media (min-width: 1560px) {
+  .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .lang-grid { grid-template-columns: 1fr; }
+}
+
+.lang-card {
+  padding: 22px;
+  min-height: 198px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  border-radius: 16px;
+}
+body[dir="rtl"] .lang-card { text-align: right; }
+
+/* the flag: drawn as vector, so it looks the same on every phone and on
+   Windows, where emoji flags do not render at all */
+.lang-flag {
+  width: 52px;
+  height: 35px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  line-height: 0;
+}
+body.light .lang-flag {
+  border-color: rgba(30, 20, 20, 0.14);
+  box-shadow: 0 6px 14px rgba(70, 30, 35, 0.14);
+}
+.lang-flag svg { width: 100%; height: 100%; display: block; }
+
+.lang-new {
+  margin-inline-start: 10px;
+  margin-inline-end: auto;
+  align-self: center;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: #f0b3ba;
+  border: 1px solid rgba(214, 106, 118, 0.45);
+  background: rgba(139, 13, 26, 0.22);
+  border-radius: 30px;
+  padding: 3px 8px;
+}
+body[dir="rtl"] .lang-new { margin-inline-start: auto; margin-inline-end: 10px; }
+body.light .lang-new { color: #8B0D1A; background: rgba(139, 13, 26, 0.07); border-color: rgba(139, 13, 26, 0.22); }
+
+.lang-card .track-name { margin-top: 16px; }
+.lang-card .track-name small { font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: #9b908d; }
+
+.lang-count {
+  display: block;
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: #c66a75;
+  text-transform: uppercase;
+}
+body.light .lang-count { color: #8B0D1A; }
+
+.lang-note {
+  margin: 16px 2% 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lang-note .pulse { flex: none; }
+
+/* inside a language: the four flags, one of them current */
+.lang-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 2% 16px;
+}
+.lang-switch[hidden] { display: none; }
+.lang-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 30px;
+  padding: 7px 13px 7px 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+body[dir="rtl"] .lang-pill { padding: 7px 9px 7px 13px; }
+.lang-pill .lang-flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: none; }
+.lang-pill:hover { color: var(--text); border-color: rgba(184, 42, 58, 0.35); }
+.lang-pill.active {
+  color: var(--text);
+  border-color: rgba(184, 42, 58, 0.45);
+  background: linear-gradient(100deg, rgba(139, 13, 26, 0.28), rgba(139, 13, 26, 0.06));
+}
+body.light .lang-pill.active {
+  background: rgba(139, 13, 26, 0.08);
+  border-color: rgba(139, 13, 26, 0.3);
+  color: #191516;
+}
+
+/* the home page's track card carries the four flags under its name */
+.fx-flags { display: flex; gap: 4px; margin-top: 9px; }
+.fx-flag {
+  width: 20px;
+  height: 13px;
+  border-radius: 2px;
+  overflow: hidden;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  line-height: 0;
+}
+.fx-flag svg { width: 100%; height: 100%; display: block; }
+body.light .fx-flag { border-color: rgba(30, 20, 20, 0.16); }
