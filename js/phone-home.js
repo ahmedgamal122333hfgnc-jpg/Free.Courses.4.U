@@ -15,6 +15,21 @@
 
   function isPhone() { return phone.matches; }
 
+  /* The hero button carries two labels, one for each layout, and only one of
+     them may ever show. The stylesheet picks one by width; this sets it in the
+     markup too, so a browser holding an older stylesheet still shows a single
+     label instead of both. */
+  function syncCtaLabels() {
+    if (!explore) return;
+    var phoneLabel = explore.querySelector(".fx-cta-phone");
+    var deskLabel = explore.querySelector(".fx-cta-desk");
+    if (!phoneLabel || !deskLabel) return;
+    var onPhone = isPhone();
+    phoneLabel.hidden = !onPhone;
+    phoneLabel.style.display = onPhone ? "inline" : "none";
+    deskLabel.style.display = onPhone ? "none" : "inline";
+  }
+
   function syncBar() {
     var onWelcome = !!(hero && hero.classList.contains("active"));
     document.body.classList.toggle("phone-home", !onWelcome);
@@ -34,6 +49,7 @@
     if (shell) shell.removeAttribute("inert");
     document.body.classList.add("phone-ready");
     syncBar();
+    syncCtaLabels();
   }
 
   /* After the switch the visitor is at the top of the phone home; carry them
@@ -65,6 +81,10 @@
       glideToTracks();
     }, true);
   }
+
+  syncCtaLabels();
+  if (phone.addEventListener) phone.addEventListener("change", syncCtaLabels);
+  else if (phone.addListener) phone.addListener(syncCtaLabels);
 
   /* every page change decides again whether the bar belongs on the screen */
   if (typeof window.showPage === "function" && !window.showPage.__phoneWrapped) {
