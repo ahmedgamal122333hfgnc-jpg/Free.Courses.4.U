@@ -6587,3 +6587,9 @@ body.light .ph-row.danger:hover { color: #c8263a; }
    desktop ring, in both themes, phone and desktop. Keep it that way: no
    per-track accent colour.
    ============================================================ */
+
+/* On a phone the hero is the welcome screen, so its button reads "Enter the
+   website". On the desktop the same button opens the four tracks and keeps
+   "Explore courses". Only one of the two labels is ever shown. */
+.fx-cta-phone{display:none}
+@media (max-width:900px){.fx-cta-phone{display:inline}.fx-cta-desk{display:none}}
