@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-21i";
+const VERSION = "2026-12-21j";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -47,10 +47,9 @@ const CORE = [
   "assets/images/ardisce-icon-512.png",
   "assets/images/ardisce-icon-maskable-512.png",
   "assets/images/ardisce-icon-180.png",
-  "assets/images/ardisce-splash-1170x2532.png",
-  "assets/images/ardisce-splash-1179x2556.png",
-  "assets/images/ardisce-splash-1290x2796.png",
-  "assets/images/ardisce-splash-828x1792.png",
+  /* The four ardisce-splash-*.png files stay out of the shell on purpose: they
+     are iOS startup images (914 KB together) that nothing on Android ever
+     draws, and they used to be downloaded again on every deploy. */
   "assets/images/monogram/monogram.svg",
   "assets/images/monogram/monogram-ink.svg"
 ].map(path => new URL(path, SCOPE).href);
@@ -145,23 +144,24 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  /* Files: an exact cached copy answers at once and refreshes in the
-     background. A new version of a file (a bumped ?v=) is not in the cache, so
-     it comes from the network instead of an older copy - that is what makes a
-     deploy show up on the next open rather than a day later. */
+  /* Files: the cached copy answers, and nothing is re-fetched behind it. The
+     old handler also started a network request for every asset it had already
+     stored, which on a slow phone link meant downloading the whole shell a
+     second time while the video was trying to start. A deploy still lands:
+     every changed file carries a new ?v= and a new VERSION rebuilds the cache. */
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const exact = await cache.match(request);
-    const network = fetch(request).then(response => {
+    if (exact) return exact;
+    try {
+      const response = await fetch(request);
       if (response && response.ok) cache.put(request, response.clone());
       return response;
-    }).catch(() => null);
-    if (exact) return exact;
-    const response = await network;
-    if (response) return response;
-    /* Offline and this exact version was never stored: the copy of the same
-       file from an earlier version still works. */
-    const older = await cache.match(request, { ignoreSearch: true });
-    return older || new Response("", { status: 504, statusText: "Offline" });
+    } catch (error) {
+      /* Offline and this exact version was never stored: the copy of the same
+         file from an earlier version still works. */
+      const older = await cache.match(request, { ignoreSearch: true });
+      return older || new Response("", { status: 504, statusText: "Offline" });
+    }
   })());
 });
