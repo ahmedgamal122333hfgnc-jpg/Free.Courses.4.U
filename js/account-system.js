@@ -1,6 +1,11 @@
 (() => {
   "use strict";
 
+  /* The arrow that closes a course link. It is drawn, not typed: the ↗
+     character falls back to Apple's emoji font on iOS, which turned it into a
+     blue emoji tile on the dashboard. */
+  const ARROW = '<svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+
   /* The interests the site can actually serve. One entry per track the library
      really carries: 23 AI courses, 21 programming, 14 cybersecurity, 2 English.
      Data Science, Web Development and Business used to sit in this list with
@@ -35,11 +40,11 @@
       failedCourses: "Couldn't load your courses.",
       failedRecs: "Couldn't load your recommendations.",
       courseFallback: "Course", recommendedFallback: "Recommended",
-      openCourse: "Open course ↗", remove: "Remove", markCompleted: "Mark completed",
+      openCourse: "Open course", remove: "Remove", markCompleted: "Mark completed",
       completed: "Completed", inProgress: "In progress",
       emptySaved: "No saved courses yet. Press “Save” on any course card and it will show up here.",
       emptyCourses: "You haven't started a course yet. Browse the library and press “Add to My Courses”.",
-      suggested: "Suggested from your interests", explore: "Explore ↗", exploreFallback: "Explore",
+      suggested: "Suggested from your interests", explore: "Explore", exploreFallback: "Explore",
       emptyRecs: "Choose your interests and explore the course library. Recommendations will improve as you interact with courses.",
       interestsKicker: "PERSONALIZE YOUR LEARNING",
       interestsTitle: "What are you interested in?",
@@ -85,11 +90,11 @@
       failedCourses: "معرفناش نحمّل كورساتك.",
       failedRecs: "معرفناش نحمّل الترشيحات.",
       courseFallback: "كورس", recommendedFallback: "مقترح",
-      openCourse: "افتح الكورس ↗", remove: "شيل", markCompleted: "علّمه كمكتمل",
+      openCourse: "افتح الكورس", remove: "شيل", markCompleted: "علّمه كمكتمل",
       completed: "مكتمل", inProgress: "شغال عليه",
       emptySaved: "مفيش كورسات محفوظة لسه. دوس «احفظ» على أي كورس وهتلاقيه هنا.",
       emptyCourses: "لسه مبدأتش كورس. اتفرج على المكتبة ودوس «أضف إلى كورساتي».",
-      suggested: "مقترح من اهتماماتك", explore: "اتفرج ↗", exploreFallback: "استكشف",
+      suggested: "مقترح من اهتماماتك", explore: "اتفرج", exploreFallback: "استكشف",
       emptyRecs: "اختار اهتماماتك واتفرج على المكتبة. الترشيحات هتتحسن كل ما تتفاعل مع الكورسات أكتر.",
       interestsKicker: "خصص تجربة التعلم",
       interestsTitle: "إيه اللي يهمك؟",
@@ -1323,7 +1328,7 @@
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || ui().courseFallback)}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}</a>
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}${ARROW}</a>
           <button class="account-button secondary" type="button" data-unsave="${escapeHTML(item.course_id)}">${ui().remove}</button>
         </div>
       </div>`).join("") : `<div class="account-empty">${ui().emptySaved}</div>`;
@@ -1405,7 +1410,7 @@
       <div class="account-course-row">
         <div><strong>${escapeHTML(item.course_title)}</strong><small>${escapeHTML(item.track || ui().courseFallback)} · ${item.status === "completed" ? ui().completed : ui().inProgress}</small></div>
         <div class="account-form-actions">
-          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}</a>
+          <a class="account-button" href="${escapeHTML(safeURL(item.course_url))}" target="_blank" rel="noopener">${ui().openCourse}${ARROW}</a>
           ${item.status !== "completed" ? `<button class="account-button primary" data-complete="${escapeHTML(item.course_url)}">${ui().markCompleted}</button>` : `<span class="account-chip">${ui().completed}</span>`}
         </div>
       </div>`).join("") : `<div class="account-empty">${ui().emptyCourses}</div>`;

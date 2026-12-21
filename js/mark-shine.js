@@ -11,6 +11,7 @@
   var body = document.body;
   var frame = 0;
   var target = null;
+  var idle = 0;
 
   function write() {
     frame = 0;
@@ -27,9 +28,15 @@
     target = ratio < -0.15 ? -0.15 : ratio > 1.15 ? 1.15 : ratio;
     if (body.className.indexOf('mark-live') === -1) body.classList.add('mark-live');
     if (!frame) frame = window.requestAnimationFrame(write);
+    /* the light is the pointer's while the pointer moves. A second later it
+       goes back to its own slow pass, so a mouse parked on the page never
+       leaves a band of light frozen across the mark. */
+    if (idle) window.clearTimeout(idle);
+    idle = window.setTimeout(release, 1000);
   }
 
   function release() {
+    if (idle) { window.clearTimeout(idle); idle = 0; }
     if (body.className.indexOf('mark-live') !== -1) body.classList.remove('mark-live');
   }
 
@@ -38,6 +45,8 @@
   window.addEventListener('touchmove', track, { passive: true });
   window.addEventListener('touchstart', track, { passive: true });
   window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
+  window.addEventListener('pointerleave', release, { passive: true });
   window.addEventListener('touchend', release, { passive: true });
   window.addEventListener('scroll', release, { passive: true });
 })();
