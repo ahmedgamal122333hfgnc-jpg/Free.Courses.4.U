@@ -43,13 +43,17 @@
 }
 
 /* ---- The name in Arabic mode ---------------------------------------------
-   English mode sets the name in engraved Roman capitals (Cinzel). Arabic mode
-   shows the Arabic name, آرديس, in the Diwani hand instead. The face is Layla
-   Diwani by Mohammed Isam, SIL Open Font License 1.1, self-hosted in
-   assets/fonts like the site's other fonts: the page still needs no other
-   origin to draw its text, and the wordmark works offline.
-   The two Latin spans stay in the markup for English mode; only the display
-   swaps, so nothing about the English mark changes. */
+   English mode sets the name in engraved Roman capitals (Cinzel), and the
+   Arabic name is not in the picture at all. Arabic mode shows آرديس instead:
+   the Diwani hand where the name is a display heading (the hero mark and the
+   About heading), and the site's own Arabic UI face (Cairo) where it is a
+   small label (the brand in the bar, the welcome screen, the breadcrumb and
+   the seal on the phone home page).
+   The face is Layla Diwani by Mohammed Isam, SIL Open Font License 1.1,
+   self-hosted in assets/fonts like the site's other fonts: the page still
+   needs no other origin to draw its text, and the name works offline.
+   Both names stay in the markup; only the display swaps, so nothing about the
+   English mark changes. */
 @font-face {
   font-family: 'Layla Diwani';
   font-style: normal;
@@ -58,24 +62,53 @@
   src: url('../assets/fonts/layla-diwani-arabic.woff2') format('woff2');
 }
 
-.fx-title-ar { display: none; }
+/* !important because the site's own rules are more specific than one class
+   (.brand b sets display:block), and without it the Arabic name still shows in
+   English mode under the Roman one. Arabic mode sets no display of its own, so
+   each place keeps the display it already had. */
+html:not([lang="ar"]) .name-ar { display: none !important; }
+html[lang="ar"] .name-en { display: none !important; }
 
-html[lang="ar"] .fx-title .fx-name,
-html[lang="ar"] .fx-title .fx-name-alt { display: none; }
+/* A small label keeps the site's own Arabic face: the Diwani hand is a display
+   hand and turns to noise at 12px. */
+html[lang="ar"] .name-ar:not(.name-ar-display) {
+  font-family: 'Cairo', 'DM Sans', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
 
-html[lang="ar"] .fx-title .fx-title-ar {
+/* The display name: the Diwani hand. Diwani joins what joins and leaves a wide
+   gap where the letters cannot join, which is why آرديس read as four loose
+   letters. The browser will not close that gap with letter-spacing (it is
+   ignored for this face), so the three letters that never join - آ, ر, د - are
+   set as their own spans and pulled together by hand, while يس stays one piece
+   because it is one joined word. Each span still draws its correct form: none
+   of these letters joins to the letter after it. */
+html[lang="ar"] .name-ar-display {
   display: inline-block;
   font-family: 'Layla Diwani', 'Cairo', serif;
   font-weight: 400;
   text-transform: none;
-  /* Diwani joins its letters into one stroke: any tracking pulls it apart */
   letter-spacing: 0;
+}
+html[lang="ar"] .name-ar-display > span { display: inline-block; }
+html[lang="ar"] .name-ar-display > span + span { margin-inline-start: -0.07em; }
+
+/* the hero mark */
+html[lang="ar"] .fx-title .fx-title-ar {
+  font-size: 2.4em;
   /* the hand hangs far below the baseline and rises above the capitals, so it
      gets its own line box instead of the tight one the Roman mark uses */
   line-height: 1.15;
-  font-size: 2.4em;
   padding: 0 .05em .05em;
 }
+
+/* the About heading: the Diwani hand draws much smaller than the UI face at the
+   same size, so it is set twice the heading size to hold the same rank as
+   "Ardisce" above the same paragraph */
+html[lang="ar"] #page-about .name-ar-display { font-size: 2em; line-height: 1.25; }
 
 /* On the phone the name sits between the seal and the tagline, and the way in
    hangs at a fixed height below it (css/app.css), so the Arabic mark gets a
