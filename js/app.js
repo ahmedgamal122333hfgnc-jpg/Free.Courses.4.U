@@ -540,10 +540,12 @@ if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntrie
 })();
 
 /* ===== accessibility pass 2026-12-18: the language button says what it does,
-   in the language you are reading, and includes the words you can see ===== */
+   in the language you are reading, and includes the words you can see.
+   21 Dec 2026: both toggles get the same treatment - the bar's pill and the
+   one on the welcome panel - so whichever one a visitor reaches, its label
+   names the same language the button shows. ===== */
 (function () {
-  function syncLangButton() {
-    var b = document.getElementById("langBtn");
+  function syncOne(b) {
     if (!b) return;
     var visible = (b.textContent || "").replace(/\s+/g, " ").trim();
     if (!visible) return;
@@ -552,10 +554,16 @@ if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntrie
     var label = visible + " \u2014 " + action;
     if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
   }
+  function syncLangButton() {
+    syncOne(document.getElementById("langBtn"));
+    syncOne(document.getElementById("welcomeLangBtn"));
+  }
   document.addEventListener("DOMContentLoaded", syncLangButton);
   window.addEventListener("load", syncLangButton);
   setTimeout(syncLangButton, 600);
   setTimeout(syncLangButton, 2200);
-  var b = document.getElementById("langBtn");
-  if (b && window.MutationObserver) new MutationObserver(syncLangButton).observe(b, { childList: true, characterData: true, subtree: true });
+  ["langBtn", "welcomeLangBtn"].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b && window.MutationObserver) new MutationObserver(syncLangButton).observe(b, { childList: true, characterData: true, subtree: true });
+  });
 })();
