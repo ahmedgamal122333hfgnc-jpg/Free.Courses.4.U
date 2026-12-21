@@ -47,3 +47,71 @@
     backdrop-filter: blur(24px) saturate(165%);
   }
 }
+
+/* ===== the light across the monogram, 22 Dec 2026 =====
+   The band of light is 34% of the mark's box wide and its travel is a
+   percentage of its own width, so -130%..330% moved it 4.6 band widths while
+   the pointer was mapped onto that same range. The bright core therefore only
+   reached about 85% of the box when the pointer crossed the mark, and it
+   reached the right edge only once the pointer was already outside the mark:
+   the highlight thinned out over the right side and vanished there instead of
+   crossing the whole mark. The band now travels exactly from off the left
+   (-100%) to off the right (294%), the pointer maps one to one onto its core,
+   and the pass it makes on its own every seven seconds is visible again (the
+   element sat at opacity 0 until a pointer arrived, so on a desktop the only
+   light anyone ever saw was the one under the cursor). */
+.fx-mark-shine { opacity: 1; }
+.fx-mark-shine::after { transform: translateX(-100%); }
+body.mark-live .fx-mark-shine::after {
+  transform: translateX(calc(var(--shine, 0) * 294% - 50%));
+}
+@keyframes markShine {
+  0%, 58% { transform: translateX(-100%); }
+  88%, 100% { transform: translateX(294%); }
+}
+
+/* ===== drawn arrows and ticks, 22 Dec 2026 =====
+   The ↗ and ✓ characters were text, and iOS swaps them for Apple's emoji font
+   (a blue tile with an arrow), so the same button looked different on every
+   device. They are inline SVG now, one em of whatever size the type gives the
+   element that holds them, drawn in the colour it already had. */
+.arw, .tick, .play {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex: 0 0 auto;
+}
+.arw, .tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arw { stroke-width: 2.1; }
+.tick { stroke-width: 2.6; }
+.play { fill: currentColor; stroke: none; }
+
+/* ===== two things the visual pass turned up, 22 Dec 2026 =====
+   The institution badge is a 38px square holding up to three initials, and a
+   three-letter one (DFF, EAI) ran past its edge. It is set smaller now and
+   clipped, so every badge is the same square whatever it says. */
+.inst-mark {
+  font-size: 11px;
+  letter-spacing: -.03em;
+  line-height: 1;
+  padding: 0 3px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* In Arabic on a phone the invisible button over the monogram kept the
+   right-to-left desktop rule (left: clamp(18px, 5vw, 90px)) with the phone's
+   translate(-50%, -50%), which parked it half off the left edge: the tap area
+   no longer sat on the mark. On a phone it is centred on the mark like the
+   Latin one. */
+@media (max-width: 900px) {
+  body[dir="rtl"] .fx-mark-link {
+    left: 50%;
+    right: auto;
+  }
+}

@@ -170,3 +170,23 @@ body[dir=rtl] .back-arrow{transform:scaleX(-1)}
   .learn-back-row{margin:0 0 10px}
   .back-btn{font-size:12px;padding:8px 13px}
 }
+
+/* ===== drawn arrows and ticks, 22 Dec 2026 =====
+   The ↗ and ✓ characters are text, and iOS swaps them for Apple's emoji font,
+   so the same control looked different on every device. They are inline SVG
+   now, one em of whatever size the type gives the element holding them. */
+.arw, .tick, .play {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex: 0 0 auto;
+}
+.arw, .tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arw { stroke-width: 2.1; }
+.tick { stroke-width: 2.6; }
+.play { fill: currentColor; stroke: none; }
