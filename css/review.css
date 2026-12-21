@@ -23,3 +23,21 @@
   body.phone-home .topbar .breadcrumb { max-width: 100%; }
   body.phone-home .topbar .breadcrumb strong { max-width: 100%; }
 }
+
+/* 6. A long display name used to stretch the account pill until it ran into
+   the centred navigation group in the top bar (and, in Arabic, into the
+   language and theme buttons). The pill keeps a fixed width now and the name
+   ends in an ellipsis. The signed-in name is the only label that can get long;
+   "Sign in / Create account" is 137px and still shows whole. */
+.account-nav-link { min-width: 0; }
+.account-nav-link span[data-account-label] {
+  max-width: 170px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (min-width: 901px) and (max-width: 1400px) {
+  .account-nav-link span[data-account-label] { max-width: 145px; }
+}
+@media (max-width: 900px) {
+  .account-nav-link { max-width: 100%; }
+  .account-nav-link span[data-account-label] { max-width: 100%; }
+}
