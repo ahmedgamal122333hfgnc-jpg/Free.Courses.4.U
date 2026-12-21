@@ -517,7 +517,7 @@
         '</span><b aria-hidden="true">›</b></div>';
       grid.appendChild(a);
     });
-    document.title = (lang === "ar" ? "اتفرج جوه الموقع" : "Watch inside the site") + " — Ardisce";
+    document.title = lang === "ar" ? "اتفرج جوه الموقع — آرديس" : "Watch inside the site — Ardisce";
   }
 
   function escapeHtml(s) {
@@ -610,7 +610,7 @@
 
     $("courseTitle").textContent = courseTitle(entry);
     $("courseSub").textContent = courseDesc(entry);
-    document.title = courseTitle(entry) + " — Ardisce";
+    document.title = courseTitle(entry) + (lang === "ar" ? " — آرديس" : " — Ardisce");
 
     renderList();
     selectLesson(wanted, push);
