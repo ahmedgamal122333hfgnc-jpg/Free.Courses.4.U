@@ -159,26 +159,9 @@ body[dir=rtl] .now-text h2{letter-spacing:0}
   .quiz-card{order:4}
 }
 
-/* ===== quality menu in the top bar, and the page's own back button ===== */
-.quality-wrap{position:relative;display:inline-flex}
-.quality-btn{height:38px;padding:0 11px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.02em;white-space:nowrap}
-.quality-btn .q-value{font-weight:700;color:#e8848f;font-variant-numeric:tabular-nums}
-body.light .quality-btn .q-value{color:#b3243a}
-.quality-btn.is-set{border-color:rgba(232,132,143,.45)}
-.q-caret{font-size:9px;line-height:1;color:var(--muted);transition:transform .2s}
-.quality-btn[aria-expanded=true] .q-caret{transform:rotate(180deg)}
-.quality-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:188px;max-height:min(78vh,430px);overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 22px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
-.quality-menu[hidden]{display:none}
-.quality-head{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a79c98;padding:8px 10px 5px;font-weight:700}
-.quality-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:transparent;color:var(--text);border-radius:9px;padding:7px 11px;font-size:12.5px;line-height:1.5;text-align:start;transition:background .15s}
-.quality-item:hover{background:rgba(139,13,26,.14)}
-.quality-item[aria-selected=true]{background:linear-gradient(100deg,rgba(139,13,26,.3),rgba(139,13,26,.08))}
-.q-tick{font-size:11px;color:#7bd6a4;min-width:12px;text-align:end}
-.quality-sep{height:1px;background:var(--line);margin:5px 8px}
-.quality-data{font-size:11.5px;color:var(--muted)}
-.quality-data[aria-pressed=true]{color:#8fd9b3}
-.quality-note{font-size:10px;line-height:1.55;color:#847a77;padding:0 10px 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}
-
+/* ===== the low data pill, and the page's own back button ===== */
+.data-btn{font-size:11px;letter-spacing:.02em;padding:0 12px;height:38px;border-radius:12px;display:inline-flex;align-items:center;white-space:nowrap}
+.data-btn.is-on{border-color:rgba(123,214,164,.5);background:rgba(123,214,164,.12);color:#8fd9b3}
 .learn-back-row{display:flex;align-items:center;gap:10px;margin:0 4px 14px}
 .back-btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 15px;font-size:12.5px;font-weight:600;line-height:1;transition:border-color .2s,transform .2s}
 .back-btn:hover{border-color:rgba(200,60,77,.5);transform:translateY(-1px)}
@@ -191,10 +174,7 @@ body[dir=rtl] .back-arrow{transform:scaleX(-1)}
 .poster-play{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(139,13,26,.9);color:#fff;font-size:22px;padding-left:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .poster-label{position:absolute;z-index:1;bottom:14px;inset-inline-start:16px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:6px 11px;border-radius:99px}
 @media(max-width:620px){
-  /* keep the word "Quality" on screen: it is what names the button for a
-     screen reader and for anyone glancing at the bar */
-  .quality-btn{height:34px;padding:0 8px;font-size:10px;gap:4px}
-  .quality-menu{min-width:172px}
+  .data-btn{height:34px;font-size:10.5px;padding:0 10px}
   .learn-back-row{margin:0 0 10px}
   .back-btn{font-size:12px;padding:8px 13px}
 }
