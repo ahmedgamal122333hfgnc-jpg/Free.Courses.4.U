@@ -567,3 +567,84 @@ if(/[?&]perf\b/.test(location.search)&&window.performance&&performance.getEntrie
     if (b && window.MutationObserver) new MutationObserver(syncLangButton).observe(b, { childList: true, characterData: true, subtree: true });
   });
 })();
+
+
+/* ---------- the language section (22 Dec 2026) ----------
+   The English track became a language section. Everything below is added at
+   the end of this file on purpose: it lives in the same scope as the code
+   above, so it can reuse the catalogue, the grid and the translations, and
+   it overrides only the two functions that had the four old tracks written
+   into them - showPage and renderCourses. */
+var FC_LANG_TRACKS=["english","german","italian","french"];
+Object.assign(translations.en,{trackLangShort:"Languages",languagesTitle:"Language Courses",languagesSubtitle:"Four languages in one section. Every course is free to take, and a certificate is listed as free only when the provider\u2019s own page says so.",languagesDesc:"Four languages, free courses, free certificates.",languagesNote:"Free to learn. Free certificate where the provider states it.",browseLanguage:"BROWSE LANGUAGE",languageTracks:"LANGUAGE TRACKS",langNew:"NEW",langEnglish:"English",langGerman:"German",langItalian:"Italian",langFrench:"French",langEnglishDesc:"Reading, writing, workplace English and exam-ready skills.",langGermanDesc:"Start from A1 with Deutsche Welle and university courses.",langItalianDesc:"Everyday Italian, grammar and culture from free providers.",langFrenchDesc:"From first words to advanced reading, free to take.",langEnglishCount:"10 free courses",langGermanCount:"10 free courses",langItalianCount:"7 free courses",langFrenchCount:"10 free courses",germanTitle:"German Courses",germanSubtitle:"Learn German from A1 to C1 with free courses and free certificates.",italianTitle:"Italian Courses",italianSubtitle:"Start Italian from zero with free university courses and a free certificate.",frenchTitle:"French Courses",frenchSubtitle:"French from your first words to advanced reading, with a free certificate.",welcomeText:"Explore free courses in AI, languages, programming, and cybersecurity from trusted learning providers."});
+Object.assign(translations.ar,{trackLangShort:"\u0627\u0644\u0644\u063a\u0627\u062a",languagesTitle:"\u0643\u0648\u0631\u0633\u0627\u062a \u0627\u0644\u0644\u063a\u0629",languagesSubtitle:"\u0623\u0631\u0628\u0639 \u0644\u063a\u0627\u062a \u0641\u064a \u0642\u0633\u0645 \u0648\u0627\u062d\u062f. \u0643\u0644 \u0627\u0644\u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629\u060c \u0648\u0627\u0644\u0634\u0647\u0627\u062f\u0629 \u0628\u0646\u0643\u062a\u0628 \u0625\u0646\u0647\u0627 \u0645\u062c\u0627\u0646\u064a\u0629 \u0628\u0633 \u0644\u0645\u0627 \u0635\u0641\u062d\u0629 \u0627\u0644\u062c\u0647\u0629 \u0646\u0641\u0633\u0647\u0627 \u062a\u0642\u0648\u0644 \u0643\u062f\u0647.",languagesDesc:"\u0623\u0631\u0628\u0639 \u0644\u063a\u0627\u062a\u060c \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629\u060c \u0648\u0634\u0647\u0627\u062f\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629.",languagesNote:"\u0627\u0644\u062a\u0639\u0644\u0645 \u0645\u062c\u0627\u0646\u064a. \u0648\u0627\u0644\u0634\u0647\u0627\u062f\u0629 \u0645\u062c\u0627\u0646\u064a\u0629 \u0632\u064a \u0645\u0627 \u0627\u0644\u062c\u0647\u0629 \u0628\u062a\u0642\u0648\u0644.",browseLanguage:"\u0627\u0633\u062a\u0643\u0634\u0641 \u0627\u0644\u0644\u063a\u0629",languageTracks:"\u0645\u0633\u0627\u0631\u0627\u062a \u0627\u0644\u0644\u063a\u0627\u062a",langNew:"\u062c\u062f\u064a\u062f",langEnglish:"\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629",langGerman:"\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629",langItalian:"\u0627\u0644\u0625\u064a\u0637\u0627\u0644\u064a\u0629",langFrench:"\u0627\u0644\u0641\u0631\u0646\u0633\u064a\u0629",langEnglishDesc:"\u0642\u0631\u0627\u0621\u0629 \u0648\u0643\u062a\u0627\u0628\u0629 \u0648\u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0645\u0647\u0646\u064a \u0648\u0645\u0647\u0627\u0631\u0627\u062a \u0644\u0644\u0627\u0645\u062a\u062d\u0627\u0646\u0627\u062a.",langGermanDesc:"\u0627\u0628\u062f\u0623 \u0645\u0646 A1 \u0645\u0639 \u062f\u0648\u064a\u062a\u0634\u0647 \u0641\u064a\u0644\u0647 \u0648\u0643\u0648\u0631\u0633\u0627\u062a \u062c\u0627\u0645\u0639\u0627\u062a.",langItalianDesc:"\u0625\u064a\u0637\u0627\u0644\u064a \u0644\u0644\u0645\u062d\u0627\u062f\u062b\u0629 \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062f \u0648\u0627\u0644\u062b\u0642\u0627\u0641\u0629 \u0645\u0646 \u062c\u0647\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629.",langFrenchDesc:"\u0645\u0646 \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629\u060c \u0645\u062c\u0627\u0646\u064b\u0627.",langEnglishCount:"\u0661\u0660 \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629",langGermanCount:"\u0661\u0660 \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629",langItalianCount:"\u0667 \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629",langFrenchCount:"\u0661\u0660 \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629",germanTitle:"\u0643\u0648\u0631\u0633\u0627\u062a \u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629",germanSubtitle:"\u0627\u062a\u0639\u0644\u0645 \u0623\u0644\u0645\u0627\u0646\u064a \u0645\u0646 A1 \u0644\u0640 C1 \u0628\u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629 \u0648\u0634\u0647\u0627\u062f\u0629 \u0645\u062c\u0627\u0646\u064a\u0629.",italianTitle:"\u0643\u0648\u0631\u0633\u0627\u062a \u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u064a\u0637\u0627\u0644\u064a\u0629",italianSubtitle:"\u0627\u0628\u062f\u0623 \u0625\u064a\u0637\u0627\u0644\u064a \u0645\u0646 \u0627\u0644\u0635\u0641\u0631 \u0628\u0643\u0648\u0631\u0633\u0627\u062a \u062c\u0627\u0645\u0639\u064a\u0629 \u0645\u062c\u0627\u0646\u064a\u0629 \u0648\u0634\u0647\u0627\u062f\u0629 \u0645\u062c\u0627\u0646\u064a\u0629.",frenchTitle:"\u0643\u0648\u0631\u0633\u0627\u062a \u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0641\u0631\u0646\u0633\u064a\u0629",frenchSubtitle:"\u0641\u0631\u0646\u0633\u0627\u0648\u064a \u0645\u0646 \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u062a\u0642\u062f\u0645\u0629\u060c \u0628\u0634\u0647\u0627\u062f\u0629 \u0645\u062c\u0627\u0646\u064a\u0629.",welcomeText:"\u0627\u0643\u062a\u0634\u0641 \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629 \u0641\u064a \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u0648\u0627\u0644\u0644\u063a\u0627\u062a \u0648\u0627\u0644\u0628\u0631\u0645\u062c\u0629 \u0648\u0627\u0644\u0623\u0645\u0646 \u0627\u0644\u0633\u064a\u0628\u0631\u0627\u0646\u064a \u0645\u0646 \u0645\u0635\u0627\u062f\u0631 \u0645\u0648\u062b\u0648\u0642\u0629."});
+
+/* The count on each language card is read from the catalogue itself, so it can
+   never drift away from the list behind it. */
+function updateLanguageCounts(){
+  FC_LANG_TRACKS.forEach(function(k){
+    var el=document.querySelector('.lang-card[data-go="'+k+'"] .lang-count');
+    if(!el) return;
+    var n=courses.filter(function(c){return c.track===k}).length;
+    if(!n) return;
+    el.textContent = language==="ar"
+      ? (n>=3&&n<=10 ? n+" \u0643\u0648\u0631\u0633\u0627\u062a \u0645\u062c\u0627\u0646\u064a\u0629" : n+" \u0643\u0648\u0631\u0633\u064b\u0627 \u0645\u062c\u0627\u0646\u064a\u064b\u0627")
+      : n+(n===1?" free course":" free courses");
+  });
+}
+
+/* Inside a language the same four flags sit above the courses, so a reader can
+   jump to another language without going back to the section. The flag drawings
+   are borrowed from the section's own cards, so there is one copy of each. */
+function updateLangSwitch(page){
+  updateLanguageCounts();
+  var box=$("#langSwitch"); if(!box) return;
+  if(FC_LANG_TRACKS.indexOf(page)===-1){box.hidden=true;box.innerHTML="";return}
+  var names={english:"langEnglish",german:"langGerman",italian:"langItalian",french:"langFrench"};
+  box.innerHTML=FC_LANG_TRACKS.map(function(k){
+    var src=document.querySelector('.lang-card[data-go="'+k+'"] .lang-flag');
+    var flag=src?src.innerHTML:"";
+    return '<button class="lang-pill'+(k===page?' active':'')+'" type="button" data-go="'+k+'"><span class="lang-flag">'+flag+'</span>'+translations[language][names[k]]+'</button>';
+  }).join("");
+  box.hidden=false;
+  box.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){showPage(b.dataset.go)})});
+}
+
+/* showPage and renderCourses, with the language tracks added. Same bodies as
+   above; only the track lists, the breadcrumb, the titles and the language
+   switch are new. */
+showPage = function(page,keep){currentPage=page;try{sessionStorage.setItem("fc-page",page)}catch(e){}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=["ai","english","german","italian","french","programming","cybersecurity"].includes(page)?"catalog":page;$("#page-"+target).classList.add("active");document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page||(FC_LANG_TRACKS.indexOf(page)>-1&&b.dataset.page==="languages")));$("#crumb").textContent=page==="languages"?translations[language].languagesTitle:page==="german"?translations[language].germanTitle:page==="italian"?translations[language].italianTitle:page==="french"?translations[language].frenchTitle:page==="ai"?translations[language].aiTitle:page==="english"?translations[language].englishTitle:page==="programming"?translations[language].programmingTitle:page==="cybersecurity"?translations[language].cybersecurityTitle:page==="about"?(language==="ar"?"تعرف علينا":"About Us"):page==="institutions"?(language==="ar"?"المؤسسات":"Institutions"):page==="certificates"?(language==="ar"?"معلومات الشهادات":"Certificates Info"):(language==="ar"?"الرئيسية":"Home");if(["ai","english","german","italian","french","programming","cybersecurity"].includes(page)){const copy={german:[translations[language].germanTitle,translations[language].germanSubtitle],italian:[translations[language].italianTitle,translations[language].italianSubtitle],french:[translations[language].frenchTitle,translations[language].frenchSubtitle],ai:[translations[language].aiTitle,translations[language].aiSubtitle],english:[translations[language].englishTitle,translations[language].englishSubtitle],programming:[translations[language].programmingTitle,translations[language].programmingSubtitle],cybersecurity:[translations[language].cybersecurityTitle,translations[language].cybersecuritySubtitle]}[page];$("#catalogTitle").textContent=copy[0];$("#catalogSubtitle").textContent=copy[1];const gkey=gridKey(page);if(gkey!==lastRenderKey){if(restoreGrid(gkey)){lastRenderKey=gkey;}else{const renderVersion=++pendingCourseRender;showCourseSkeletons();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(renderVersion===pendingCourseRender&&currentPage===page)renderCourses()}));}}}$("#sidebar").classList.remove("open");document.body.classList.remove("menu-open");if(!keep)window.scrollTo({top:0,behavior:"smooth"});updateLangSwitch(page);watch($(".page.active"))};
+window.showPage = showPage;
+
+renderCourses = function(){
+ if(window.performance&&performance.mark)performance.mark("fcu-catalog-start");
+ const track=["ai","english","german","italian","french","programming","cybersecurity"].includes(currentPage)?currentPage:"ai",q=$("#searchInput").value,terms=expandSearch(q),prefix=terms.length===1,cert=$("#certFilter").value,lang=$("#langFilter").value;
+ const levelEl=$("#levelFilter"),lenEl=$("#lengthFilter"),level=levelEl?levelEl.value:"all",length=lenEl?lenEl.value:"all";
+ const searching=terms.length>0;
+ const list=courses.filter(c=>{const searchable=` ${normalizeSearch([c.title,c.provider,c.desc,c.official,...c.tags,...(c.aliases||[]),...(c.ar?[c.ar.title,c.ar.desc,...c.ar.tags]:[])].join(" "))} `;return (searching||c.track===track)&&(!terms.length||terms.some(term=>searchable.includes(prefix&&term.length>=2?` ${term}`:` ${term} `)))&&(cert==="all"||c.cert===cert)&&(lang==="all"||c.language===lang||c.language==="both")&&(level==="all"||courseLevel(c)===level)&&(length==="all"||courseLength(c)===length)});
+ const countText=language==="ar"?arCount(list.length,"كورس واحد","كورسان","كورسات","كورسًا"):`${list.length} ${list.length===1?"COURSE":"COURSES"}`;
+ $("#resultCount").textContent=searching?(language==="ar"?`${countText} · كل المسارات`:`${countText} · ALL TRACKS`):countText;
+ /* The same filters asked twice in a row (a select changed back to where it
+    was) keep the grid that is already on screen instead of rebuilding it. */
+ const signature=[track,q,cert,lang,level,length].join("\u0001");
+ if(signature===gridSignature)return;
+ gridSignature=signature;lastRenderKey=gridKey(track);
+ const courseGrid=$("#courseGrid");
+ courseGrid.setAttribute("aria-busy","false");
+ if(gridWatcher){gridWatcher.disconnect();gridWatcher=null}
+ gridList=list;gridPainted=0;
+ if(!list.length){courseGrid.innerHTML=`<div class="empty-state">${language==="ar"?"لا توجد نتائج مطابقة. جرّب بحثًا آخر أو غيّر الفلاتر.":"No matching courses. Try another search or filter."}</div>`;gridSentinel=null;return}
+ courseGrid.innerHTML="";
+ gridSentinel=document.createElement("div");
+ gridSentinel.className="grid-sentinel";
+ gridSentinel.setAttribute("aria-hidden","true");
+ courseGrid.appendChild(gridSentinel);
+ paintCardChunk();
+ /* Scrolling near the end of the grid draws the next twelve. */
+ if("IntersectionObserver" in window&&gridList.length>gridPainted){
+  gridWatcher=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))paintCardChunk()},{rootMargin:"600px 0px"});
+  gridWatcher.observe(gridSentinel);
+ }
+ if(window.performance&&performance.mark){performance.mark("fcu-catalog-ready");try{performance.measure("fcu:catalog","fcu-catalog-start","fcu-catalog-ready")}catch(e){}}
+};
+window.renderCourses = renderCourses;
