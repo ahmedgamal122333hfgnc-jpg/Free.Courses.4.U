@@ -41,3 +41,50 @@
   .account-nav-link { max-width: 100%; }
   .account-nav-link span[data-account-label] { max-width: 100%; }
 }
+
+/* ---- The name in Arabic mode ---------------------------------------------
+   English mode sets the name in engraved Roman capitals (Cinzel). Arabic mode
+   shows the Arabic name, آرديس, in the Diwani hand instead. The face is Layla
+   Diwani by Mohammed Isam, SIL Open Font License 1.1, self-hosted in
+   assets/fonts like the site's other fonts: the page still needs no other
+   origin to draw its text, and the wordmark works offline.
+   The two Latin spans stay in the markup for English mode; only the display
+   swaps, so nothing about the English mark changes. */
+@font-face {
+  font-family: 'Layla Diwani';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/layla-diwani-arabic.woff2') format('woff2');
+}
+
+.fx-title-ar { display: none; }
+
+html[lang="ar"] .fx-title .fx-name,
+html[lang="ar"] .fx-title .fx-name-alt { display: none; }
+
+html[lang="ar"] .fx-title .fx-title-ar {
+  display: inline-block;
+  font-family: 'Layla Diwani', 'Cairo', serif;
+  font-weight: 400;
+  text-transform: none;
+  /* Diwani joins its letters into one stroke: any tracking pulls it apart */
+  letter-spacing: 0;
+  /* the hand hangs far below the baseline and rises above the capitals, so it
+     gets its own line box instead of the tight one the Roman mark uses */
+  line-height: 1.15;
+  font-size: 2.4em;
+  padding: 0 .05em .05em;
+}
+
+/* On the phone the name sits between the seal and the tagline, and the way in
+   hangs at a fixed height below it (css/app.css), so the Arabic mark gets a
+   tighter line box there: the hand is taller than the Roman capitals and would
+   otherwise push the tagline down into the button. Smaller screens keep the
+   laptop proportion so the tagline still clears the button. */
+@media (max-width: 700px) {
+  html[lang="ar"] .fx-title .fx-title-ar { font-size: 2.9em; line-height: 1; }
+}
+@media (max-width: 360px) {
+  html[lang="ar"] .fx-title .fx-title-ar { font-size: 2.4em; }
+}
