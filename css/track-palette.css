@@ -1,0 +1,37 @@
+/* Ardisce - one palette for the four track cards, 21 Dec 2026.
+   AI, English, Programming and Cybersecurity each carried a hue of their own:
+   a blue English card, a green programming card and a blue cybersecurity card.
+   None of those hues is part of the site. Every card now wears the same brand
+   red wash and the same icon colour as the first card and as the desktop ring,
+   in both themes, on the phone and on the desktop.
+
+   The per-track rules are still in app.css; they are beaten here on
+   specificity (.track-card.en-track outranks .en-track, body.light
+   .track-card.en-track outranks body.light .en-track), so nothing needs
+   !important. Fold this file into app.css the next time it is rebuilt. */
+.track-card,
+.track-card.ai-track,
+.track-card.en-track,
+.track-card.programming-track,
+.track-card.cybersecurity-track{
+  background:linear-gradient(135deg,rgba(139,13,26,.16),rgba(23,21,22,.85) 55%);
+  border-color:var(--line);
+}
+.track-card .track-icon,
+.track-card.en-track .track-icon,
+.track-card.programming-track .track-icon,
+.track-card.cybersecurity-track .track-icon{color:#e06b79}
+.track-card.en-track:hover,
+.track-card.programming-track:hover,
+.track-card.cybersecurity-track:hover{border-color:rgba(200,60,77,.5)}
+
+/* light theme: the same warm paper card for all four, red icons */
+body.light .track-card,
+body.light .track-card.ai-track,
+body.light .track-card.en-track,
+body.light .track-card.programming-track,
+body.light .track-card.cybersecurity-track{background:linear-gradient(145deg,#fff,#F1EAE5 100%);border-color:rgba(75,46,46,.10)}
+body.light .track-card .track-icon,
+body.light .track-card.en-track .track-icon,
+body.light .track-card.programming-track .track-icon,
+body.light .track-card.cybersecurity-track .track-icon{color:#a11d2e}
