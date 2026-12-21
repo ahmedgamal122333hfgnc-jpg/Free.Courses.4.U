@@ -6593,3 +6593,71 @@ body.light .ph-row.danger:hover { color: #c8263a; }
    "Explore courses". Only one of the two labels is ever shown. */
 .fx-cta-phone{display:none}
 @media (max-width:900px){.fx-cta-phone{display:inline}.fx-cta-desk{display:none}}
+/* ============================================================
+   The bar's groups never share a pixel, 21 Dec 2026.
+   The section links used to leave the flex flow and sit absolutely centred on
+   the bar (left:50%, translate(-50%)), so nothing on the bar reserved their
+   room. The moment the brand, the two controls and the sign-in pill were
+   measured in, the links slid underneath them: in Arabic the sun button landed
+   on top of الرئيسية, the first link, which sits on the right in a mirrored
+   bar, and in English the language pill landed on top of About Us. The links
+   now hold real space of their own between the brand and the controls, the way
+   the design meant them to. The bar is a four-column grid; the links take the
+   flexible middle column and stay centred in it, so they can never grow under
+   the controls. Below 1150px that middle column is narrower than the whole row
+   of links, so the links move to a second line of the bar, centred under the
+   brand and the controls, where every label still reads in full. Above 1150
+   they stay on the one line. Nothing on the bar can overlap anything else at
+   any width, in either direction. */
+@media (min-width: 901px) {
+  .sidebar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 16px;
+    height: auto;
+    min-height: 78px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .sidebar .brand { grid-column: 1; grid-row: 1; }
+  .side-nav {
+    grid-column: 2; grid-row: 1;
+    position: static; left: auto; top: auto; transform: none;
+    width: auto; margin: 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    min-width: 0;
+  }
+  .sidebar .top-actions { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; }
+  .account-nav-link { grid-column: 4; grid-row: 1; justify-self: end; margin: 0; }
+}
+
+/* the narrow desktop bands: the links get a line of their own instead of
+   squeezing between the brand and the controls */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .sidebar {
+    grid-template-rows: auto auto;
+    row-gap: 4px;
+    min-height: 0;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .sidebar .brand { grid-row: 1; }
+  .sidebar .top-actions { grid-row: 1; }
+  .account-nav-link { grid-row: 1; }
+  .side-nav { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* The language pill always carries the word for the language a tap gives you,
+   at every width. The narrow desktop bands used to blank the pill's own text
+   (font-size:0) and print a fixed "ع" behind it, so in Arabic the bar showed
+   "ع" - the language already on screen - while the phone bar showed "English"
+   and the accessible label said English too. The pill now shows its real text
+   everywhere: "English" in Arabic mode, "عربي" in English mode. */
+@media (min-width: 901px) {
+  .sidebar .pill-btn { font-size: 12px; }
+  .sidebar .pill-btn::after { content: none; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .sidebar .pill-btn { padding: 7px 10px; font-size: 11px; }
+}
