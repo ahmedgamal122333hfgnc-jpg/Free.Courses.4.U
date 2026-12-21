@@ -51,7 +51,7 @@
     <div class="welcome-panel">
       <div class="brand welcome-brand" aria-label="Ardisce">
         <span class="brand-mark"><img class="brand-img mark-ivory" src="assets/images/monogram/monogram-bar.svg" alt="" width="38" height="38" decoding="async"><img class="brand-img mark-ink" src="assets/images/monogram/monogram-bar-ink.svg" alt="" width="38" height="38" decoding="async"></span>
-        <span><b>Ard<i>isce</i></b><small dir="ltr">LEARN MORE. PAY NOTHING.</small></span>
+        <span><b>Ard<i>isce</i></b><small data-i18n="brandTag">LEARN MORE. PAY NOTHING.</small></span>
       </div>
       <div class="welcome-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="welcomeEyebrow">A NEW WAY TO LEARN</span></div>
@@ -69,7 +69,7 @@
     <aside class="sidebar glass" id="sidebar">
       <a class="brand" href="#" data-page="home">
         <span class="brand-mark"><img class="brand-img mark-ivory" src="assets/images/monogram/monogram-bar.svg" alt="" width="38" height="38" decoding="async"><img class="brand-img mark-ink" src="assets/images/monogram/monogram-bar-ink.svg" alt="" width="38" height="38" decoding="async"></span>
-        <span><b>Ard<i>isce</i></b><small dir="ltr">LEARN MORE. PAY NOTHING.</small></span>
+        <span><b>Ard<i>isce</i></b><small data-i18n="brandTag">LEARN MORE. PAY NOTHING.</small></span>
       </a>
       <div class="side-label" data-i18n="workspace">WORKSPACE</div>
       <nav class="side-nav">
@@ -96,11 +96,11 @@
 
     <main class="main-content">
       <header class="topbar">
-        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open menu" data-i18n-aria="openMenu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div class="breadcrumb"><span>Ard<i>isce</i></span><b>/</b><strong id="crumb">Home</strong></div>
         <div class="top-actions">
           <button class="pill-btn" id="langBtn">عربي</button>
-          <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle theme" aria-pressed="false"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
+          <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle theme" data-i18n-aria="toggleTheme" aria-pressed="false"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
         </div>
       </header>
 
@@ -111,19 +111,19 @@
             <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span></div>
             <!-- THE SITE NAME: one word, split only for colour. Edit these two spans together; put the whole word in fx-name and delete fx-name-alt for a single-colour mark. -->
             <h1 class="fx-title"><span class="fx-name">Ard</span><span class="fx-name-alt">isce</span></h1>
-            <p class="fx-tag" dir="ltr">Learn more. Pay nothing.</p>
+            <p class="fx-tag" data-i18n="tagline">Learn more. Pay nothing.</p>
             <div class="fx-actions">
               <button class="fx-cta" id="revealTracks" type="button" aria-expanded="false" aria-controls="homeTracksPanel"><span data-i18n="explore">Explore courses</span><b aria-hidden="true">↗</b></button>
             </div>
           </div>
-          <button class="fx-mark-link" type="button" data-go="about" aria-label="About Ardisce"></button>
+          <button class="fx-mark-link" type="button" data-go="about" aria-label="About Ardisce" data-i18n-aria="aboutArdisce"></button>
           <div class="fx-fold" id="homeTracksPanel" aria-labelledby="homeTracksTitle">
             <h2 class="fx-row-title" id="homeTracksTitle" data-i18n="startExplore">Start exploring</h2>
             <div class="fx-row" id="homeTracksRow">
-              <button class="fx-card" data-go="ai" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="fx-card-name">AI</span><span class="fx-card-num">01</span></button>
-              <button class="fx-card" data-go="english" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="fx-card-name">English</span><span class="fx-card-num">02</span></button>
-              <button class="fx-card" data-go="programming" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="fx-card-name">Programming</span><span class="fx-card-num">03</span></button>
-              <button class="fx-card" data-go="cybersecurity" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="fx-card-name">Cybersecurity</span><span class="fx-card-num">04</span></button>
+              <button class="fx-card" data-go="ai" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="fx-card-name" data-i18n="trackAiShort">AI</span><span class="fx-card-num">01</span></button>
+              <button class="fx-card" data-go="english" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="fx-card-name" data-i18n="trackEnShort">English</span><span class="fx-card-num">02</span></button>
+              <button class="fx-card" data-go="programming" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="fx-card-name" data-i18n="trackProgShort">Programming</span><span class="fx-card-num">03</span></button>
+              <button class="fx-card" data-go="cybersecurity" type="button"><span class="fx-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="fx-card-name" data-i18n="trackCyberShort">Cybersecurity</span><span class="fx-card-num">04</span></button>
             </div>
           </div>
           <div class="fx-trust"><div class="trust-strip"><span>HARVARD</span><span>UNIVERSITY OF HELSINKI</span><span>C++ INSTITUTE</span><span>freeCodeCamp</span><span>CISCO</span><span>IBM</span><span>KAGGLE</span><span>NVIDIA</span></div></div>
@@ -146,7 +146,7 @@
             </div>
             <div class="hero-proof"><span class="proof-line"></span><span data-i18n="proof">A smarter way to learn, without the price tag.</span></div>
           </div>
-          <div class="hero-art ring-stage" role="group" aria-label="Choose a learning track">
+          <div class="hero-art ring-stage" role="group" aria-label="Choose a learning track" data-i18n-aria="chooseTrackAria">
             <div class="ring-orbit ring-orbit-a"></div><div class="ring-orbit ring-orbit-b"></div>
             <div class="orb-core"><img class="orb-seal mark-ivory" src="assets/images/monogram/monogram.svg" width="1024" height="1024" alt="" decoding="async"><img class="orb-seal mark-ink" src="assets/images/monogram/monogram-ink.svg" width="1024" height="1024" alt="" decoding="async"><small>ARDISCE</small></div>
             <button class="ring-track rt-ai" data-go="ai" type="button">
@@ -172,8 +172,8 @@
           <span class="section-index">01 / 04</span>
         </div>
         <div class="track-grid">
-          <button class="track-card ai-track" data-go="ai"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">AI <small>01</small></span><span class="track-desc" data-i18n="aiDesc">Understand the technology shaping tomorrow.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
-          <button class="track-card en-track" data-go="english"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name">English <small>02</small></span><span class="track-desc" data-i18n="enDesc">Build practical skills for study and work.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card ai-track" data-go="ai"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="trackAiShort">AI</span> <small>01</small></span><span class="track-desc" data-i18n="aiDesc">Understand the technology shaping tomorrow.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
+          <button class="track-card en-track" data-go="english"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6.5 8M12 5c-.5 3.5-3 6.5-7 8.5"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="trackEnShort">English</span> <small>02</small></span><span class="track-desc" data-i18n="enDesc">Build practical skills for study and work.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card programming-track" data-go="programming"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="programming">Programming Courses</span> <small>03</small></span><span class="track-desc" data-i18n="programmingDesc">Learn popular programming languages through free courses and certificates.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
           <button class="track-card cybersecurity-track" data-go="cybersecurity"><span class="track-top"><span class="track-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span class="arrow-circle">↗</span></span><span class="track-name"><span data-i18n="cybersecurity">Cybersecurity</span> <small>04</small></span><span class="track-desc" data-i18n="cybersecurityDesc">Learn digital safety and cybersecurity from trusted global providers.</span><span class="track-bottom"><span data-i18n="browseTrack">BROWSE TRACK</span><b>→</b></span></button>
         </div>
@@ -185,7 +185,7 @@
         <div class="page-intro"><div class="eyebrow muted" data-i18n="learningLibrary">LEARNING LIBRARY</div><h1 id="catalogTitle">AI Courses</h1><p id="catalogSubtitle">Learn from trusted sources. Check every certificate detail before you enroll.</p></div>
         <div class="filter-bar glass">
           <label class="search-wrap"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><input id="searchInput" type="search" placeholder="Search courses or institutions..." data-i18n-placeholder="searchPlaceholder"></label>
-          <div class="filter-chips" role="group" aria-label="Course filters">
+          <div class="filter-chips" role="group" aria-label="Course filters" data-i18n-aria="courseFilters">
             <div class="filter-pick">
               <select id="certFilter" class="filter-native" tabindex="-1" aria-hidden="true"><option value="all" data-short="Type" data-short-ar="النوع" data-i18n="certAll">All certificate types</option><option value="free" data-short="Free" data-short-ar="مجاني" data-i18n="freeCert">Free certificate / badge</option><option value="paid" data-short="Paid" data-short-ar="مدفوع" data-i18n="certPaid">Paid certificate / exam</option><option value="none" data-short="No cert" data-short-ar="بدون شهادة" data-i18n="noCert">No certificate</option><option value="check" data-short="Check" data-short-ar="بشروط" data-i18n="certCheck">Check conditions</option></select>
               <button type="button" class="filter-chip" data-for="certFilter" aria-haspopup="listbox" aria-expanded="false"><span class="chip-text" data-i18n="fCert">Type</span><svg class="chip-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.4 6 6 6-6"/></svg></button>
@@ -227,7 +227,7 @@
         <div class="about-wrap">
           <div class="about-kicker"><span class="eyebrow muted" data-i18n="behind">ABOUT THE PROJECT</span></div>
           <div class="about-card glass">
-            <div class="about-mark" aria-hidden="true"><img class="about-seal mark-ivory" src="assets/images/monogram/monogram.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"><img class="about-seal mark-ink" src="assets/images/monogram/monogram-ink.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"><small>OPEN LEARNING</small></div>
+            <div class="about-mark" aria-hidden="true"><img class="about-seal mark-ivory" src="assets/images/monogram/monogram.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"><img class="about-seal mark-ink" src="assets/images/monogram/monogram-ink.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"><small data-i18n="openLearning">OPEN LEARNING</small></div>
             <div class="about-content"><div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="aboutProject">ABOUT THE PROJECT</span></div><h1>Ardisce</h1><h2 data-i18n="projectPurpose">Free learning, made easier.</h2><p data-i18n="aboutText">Ardisce makes it easier to find useful learning opportunities without course fees. Browse trusted providers, compare learning paths, and check certificate conditions before you enroll.</p><div class="about-tags"><span data-i18n="aboutTag1">AI &amp; Technology</span><span data-i18n="aboutTag2">Continuous Learning</span><span data-i18n="aboutTag3">Open Knowledge</span></div></div>
           </div>
           <div class="about-focus-grid">
@@ -247,13 +247,13 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="js/lessons-index.js?v=20261219i"></script>
-  <script defer src="js/app.js?v=20261220a"></script>
+  <script defer src="js/app.js?v=20261221h"></script>
   <script defer src="js/courses-extra.js?v=20261220a"></script>
   <script defer src="js/tracks.js"></script>
   <script defer src="js/hero.js?v=20261218g"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/sdk.js?v=20261219i"></script>
-  <script defer src="js/account-system.js?v=20261221a"></script>
+  <script defer src="js/account-system.js?v=20261221b"></script>
   <script defer src="js/code-box.js?v=20261219i"></script>
   <script defer src="js/offline.js?v=20261219i"></script>
   <script defer src="js/password-eye.js?v=20261219i"></script>
