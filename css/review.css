@@ -47,8 +47,9 @@
    Arabic name is not in the picture at all. Arabic mode shows آرديس instead:
    the Diwani hand where the name is a display heading (the hero mark and the
    About heading), and the site's own Arabic UI face (Cairo) where it is a
-   small label (the brand in the bar, the welcome screen, the breadcrumb and
-   the seal on the phone home page).
+   small label (the brand in the bar, the welcome screen, the breadcrumb, the
+   seal on the phone home page and the name inside an Arabic sentence, which
+   keeps the body face).
    The face is Layla Diwani by Mohammed Isam, SIL Open Font License 1.1,
    self-hosted in assets/fonts like the site's other fonts: the page still
    needs no other origin to draw its text, and the name works offline.
@@ -76,6 +77,17 @@ html[lang="ar"] .name-ar:not(.name-ar-display) {
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0;
+  text-transform: none;
+}
+
+/* In running Arabic text the name is body copy, not a label: it keeps the face,
+   weight and size of the sentence around it and only the word itself changes,
+   so "يهدف آرديس إلى..." reads as one sentence and not as a logo dropped into
+   it. Placed after the label rule, which is equally specific. */
+html[lang="ar"] .name-ar.name-ar-inline {
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
   text-transform: none;
 }
 
