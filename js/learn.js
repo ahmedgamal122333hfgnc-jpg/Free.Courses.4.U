@@ -40,6 +40,7 @@
       quizEmpty: "No quick check for this lesson yet.",
       watchNow: "Play video",
       backPage: "Back",
+      tapToPlay: "Play video",
       courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
@@ -82,6 +83,7 @@
       quizEmpty: "مفيش اختبار للدرس ده لسه.",
       watchNow: "شغّل الفيديو",
       backPage: "رجوع",
+      tapToPlay: "شغّل الفيديو",
       courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
@@ -448,6 +450,14 @@
     try { localStorage.setItem("fc-theme", light ? "light" : "dark"); } catch (e) { }
   });
 
+  $("playerPoster").addEventListener("click", function () {
+    if (!current) return;
+    $("playerPoster").hidden = true;
+    /* The tap is the gesture YouTube needs, so the video starts on this press
+       instead of asking for a second one. */
+    loadPlayer(embedUrl(current.lessonId, true), current, true);
+  });
+
   $("pageBackBtn").addEventListener("click", goBack);
 
   $("langBtn").addEventListener("click", function () {
@@ -559,6 +569,37 @@
     $("playerFallback").hidden = playerState !== "slow";
   }
 
+  /* ---------- still frame on a weak link ----------
+     There is no control for this any more: the page decides by itself. On a
+     phone that reports 2G/3G or data saver it shows a still frame from the
+     lesson and fetches nothing from YouTube until the visitor presses play, so
+     the lesson opens at once instead of sitting on a black player. On a fast
+     link the player loads as usual. */
+  var weakLink = (function () {
+    try {
+      var c = navigator.connection;
+      if (!c) return false;
+      if (c.saveData) return true;
+      return c.effectiveType === "slow-2g" || c.effectiveType === "2g" || c.effectiveType === "3g";
+    } catch (e) { return false; }
+  })();
+
+  function showPoster(lesson) {
+    if (!lesson) return;
+    $("posterImg").src = "https://i.ytimg.com/vi/" + encodeURIComponent(lesson.id) + "/hqdefault.jpg";
+    $("posterLabel").textContent = t.tapToPlay;
+    $("playerPoster").hidden = false;
+    var frame = $("player");
+    if (frame && frame.getAttribute("src") !== "about:blank") {
+      var blank = frame.cloneNode(false);
+      blank.src = "about:blank";
+      frame.replaceWith(blank);
+    }
+    clearTimeout(playerTimeout);
+    playerState = "ready";
+    paintPlayerStatus();
+  }
+
   /* ---------- back out of the player ----------
      The page carries its own way back, so the app and a phone browser both have
      one in the page itself and not only in the browser's chrome. */
@@ -569,7 +610,8 @@
     location.href = "index.html";
   }
 
-  function loadPlayer(url) {
+  function loadPlayer(url, lesson, force) {
+    if (weakLink && !force) { showPoster(lesson); return; }
     var previous = $("player");
     if (previous.src === url) return;
     clearTimeout(playerTimeout);
@@ -661,7 +703,7 @@
     $("lessonTitle").textContent = lessonLabel(lesson);
     $("ytLink").href = watchUrl(lesson.id, entry.playlistId);
     $("playerFallback").href = $("ytLink").href;
-    loadPlayer(embedUrl(lesson.id));
+    loadPlayer(embedUrl(lesson.id), lesson, false);
     $("providerLink").href = (entry.meta && entry.meta.url) || "index.html";
 
     $("prevBtn").disabled = idx === 0;
