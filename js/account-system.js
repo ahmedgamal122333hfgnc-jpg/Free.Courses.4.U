@@ -68,7 +68,7 @@
     },
     ar: {
       greeting: "رحلتك التعليمية.",
-      ownerFlag: "المالك الرسمي لـ Ardisce",
+      ownerFlag: "المالك الرسمي لآرديس",
       bio: "تابع كورساتك، واحفظ الفرص لوقت لاحق، واكتشف مسارات تعلم على مقاس اهتماماتك.",
       statCourses: "كورسات", statSaved: "محفوظ", statCompleted: "مكتمل", statInterest: "أهم اهتمام",
       editProfile: "تعديل الملف", tabCourses: "كورسات", tabSaved: "المحفوظ",
@@ -484,7 +484,7 @@
       setupMissing: "Supabase setup is not complete yet. Follow SETUP.md first."
     },
     ar: {
-      kicker: "Ardisce · دخول الأعضاء",
+      kicker: "آرديس · دخول الأعضاء",
       close: "إغلاق",
       titleSignin: "أهلًا بعودتك.",
       titleSignup: "اعمل حسابك.",
