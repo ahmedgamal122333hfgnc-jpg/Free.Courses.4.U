@@ -134,13 +134,16 @@ The dashboard shows an "OWNER" pill (with a gold crown) next to the display name
 Live penetration test on the site and the Supabase project: no path lets a visitor or a signed-in user read another account's rows. Anonymous requests to the five tables are refused before RLS is even consulted, and a signed-in account sees only its own profile, favorites, enrollments, interests and activity. Two hardening items were applied to the repository:
 
 **1. `index.html` now sends a Content-Security-Policy** (a `<meta http-equiv="Content-Security-Policy">` line right after `<meta charset>`). It allows only:
-- scripts from the site itself and `https://cdn.jsdelivr.net`
+- scripts from the site itself, `https://cdn.jsdelivr.net` and `https://challenges.cloudflare.com` (the Cloudflare Turnstile human check)
 - styles from the site, `https://fonts.googleapis.com`, plus inline style attributes (the dashboard builds some)
 - fonts from `https://fonts.gstatic.com`
 - images from the site, `data:`, `blob:` (photo preview) and the Supabase project host
-- connections to the site and `https://qmkjkgnhlnajxllhyzcs.supabase.co` (plus its `wss://` form)
+- connections to the site, `https://qmkjkgnhlnajxllhyzcs.supabase.co` (plus its `wss://` form) and `https://challenges.cloudflare.com`
+- frames from YouTube and from `https://challenges.cloudflare.com` (Turnstile draws its widget in one)
 
 If a future feature adds another outside service (a new CDN, an analytics script, an image host), add that host to the matching directive, or the browser blocks it.
+
+**Turnstile and the CSP (21 Dec 2026).** The human check was added on 19 Dec but the CSP was not updated, so every browser blocked `challenges.cloudflare.com` (`script-src-elem`), the widget never rendered, no token was issued, and every sign-up answered "The human check has not finished yet" while Supabase captcha protection was on. `script-src`, `connect-src` and `frame-src` now list `https://challenges.cloudflare.com`. If the human check ever stops appearing again, check this first.
 
 **2. The Supabase library is pinned and verified.** `js/supabase-config.js` still holds the public key, but `index.html` now loads `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js` with `integrity="sha384-..."` and `crossorigin="anonymous"` instead of the floating `@2`. To upgrade the library later, both values must change together:
 
