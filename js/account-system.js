@@ -4,6 +4,7 @@
   /* The arrow that closes a course link. It is drawn, not typed: the ↗
      character falls back to Apple's emoji font on iOS, which turned it into a
      blue emoji tile on the dashboard. */
+  const TICK = '<svg class="tick tick-inline" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const ARROW = '<svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 
   /* The interests the site can actually serve. One entry per track the library
@@ -1186,7 +1187,7 @@
       const enrolled = id !== null && enrolledIds.has(id);
       startButton.classList.toggle("enrolled", enrolled);
       const arStart = authLang() === "ar";
-      startButton.textContent = enrolled ? (arStart ? "\u2713 في كورساتي" : "\u2713 In My Courses") : (arStart ? "أضف إلى كورساتي" : "Add to My Courses");
+      startButton.innerHTML = enrolled ? (arStart ? TICK + " في كورساتي" : TICK + " In My Courses") : (arStart ? "أضف إلى كورساتي" : "Add to My Courses");
     }
   }
 
@@ -1500,8 +1501,8 @@
         const actions = document.createElement("div");
         actions.className = "course-actions";
         const courseUrl = safeURL(link.getAttribute("href")) || "#";
-        const t3 = authLang() === "ar" ? { open: "افتح الكورس", add: "أضف إلى كورساتي", added: "\u2713 في كورساتي", save: "احفظ", saved: "محفوظ", saveTitle: "احفظ الكورس في المفضلة" } : { open: "Open course", add: "Add to My Courses", added: "\u2713 In My Courses", save: "Save", saved: "Saved", saveTitle: "Save to your favorites" };
-        actions.innerHTML = `<a class="account-button primary" data-open-course href="${escapeHTML(courseUrl)}" target="_blank" rel="noopener noreferrer">${t3.open}</a><button type="button" class="account-button secondary" data-start-course>${t3.add}</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="${t3.saveTitle}"><span class="fc-heart" aria-hidden="true"><span class="fc-off">\u2661</span><span class="fc-on">\u2665</span></span><span class="fc-label"><span class="fc-off">${t3.save}</span><span class="fc-on">${t3.saved}</span></span></button>`;
+        const t3 = authLang() === "ar" ? { open: "افتح الكورس", add: "أضف إلى كورساتي", added: TICK + " في كورساتي", save: "احفظ", saved: "محفوظ", saveTitle: "احفظ الكورس في المفضلة" } : { open: "Open course", add: "Add to My Courses", added: TICK + " In My Courses", save: "Save", saved: "Saved", saveTitle: "Save to your favorites" };
+        actions.innerHTML = `<a class="account-button primary" data-open-course href="${escapeHTML(courseUrl)}" target="_blank" rel="noopener noreferrer">${t3.open}</a><button type="button" class="account-button secondary" data-start-course>${t3.add}</button><button type="button" class="account-favorite-btn" data-save-course aria-pressed="false" title="${t3.saveTitle}"><span class="fc-heart" aria-hidden="true"><span class="fc-off"><svg class="fc-heart-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.4 4.7 13a4.7 4.7 0 0 1 6.6-6.7l.7.7.7-.7A4.7 4.7 0 0 1 19.3 13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="fc-on"><svg class="fc-heart-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.4 4.7 13a4.7 4.7 0 0 1 6.6-6.7l.7.7.7-.7A4.7 4.7 0 0 1 19.3 13z" fill="currentColor"/></svg></span></span><span class="fc-label"><span class="fc-off">${t3.save}</span><span class="fc-on">${t3.saved}</span></span></button>`;
         link.insertAdjacentElement("afterend", actions);
         $("[data-start-course]", actions).addEventListener("click", () => saveCourse(card, false));
         $("[data-save-course]", actions).addEventListener("click", () => saveCourse(card, true));
