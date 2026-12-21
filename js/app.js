@@ -223,12 +223,20 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 function watch(root){(root||document).querySelectorAll(REVEAL).forEach(el=>{el.classList.add("reveal");el.classList.remove("in");el.style.setProperty("--i",Math.min([...el.parentElement.children].indexOf(el),8));io.observe(el)})}
 document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const c=e.target.closest&&e.target.closest(".course-card,.institution-card,.cert-explain,.track-card");if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}});
 const metaTheme=document.querySelector("meta[name=theme-color]");
+/* The strip the browser paints above the page - the title bar of the installed
+   app, the status bar on a phone - takes its colour from theme-color. It used
+   to go brand red in light mode, so a red band sat on top of a cream page.
+   It is now read from the page's own background, so the top always matches. */
+function pageGround(){
+ const bg=getComputedStyle(document.body).getPropertyValue("--bg").trim();
+ return bg||(document.body.classList.contains("light")?"#eeeae5":"#0B0B0B");
+}
 /* how long the theme circle takes. Change this one number and the CSS follows:
    it is handed to the stylesheet as --theme-wipe-dur before the wipe starts. */
 const WIPE_MS=1000;
 function setTheme(light,btn){
  document.documentElement.style.setProperty("--theme-wipe-dur",WIPE_MS+"ms");
- const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=light?"#8B0D1A":"#0B0B0B";btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
+ const apply=()=>{document.body.classList.toggle("light",light);metaTheme.content=pageGround();btn.setAttribute("aria-pressed",light);try{localStorage.setItem("fc-theme",light?"light":"dark")}catch(e){}};
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply();return}
  const backdrop=document.getElementById("fxBackdrop");
  const homeGround=!!backdrop&&document.body.classList.contains("fx-home");
@@ -304,7 +312,7 @@ function setTheme(light,btn){
  setTimeout(()=>document.body.classList.remove("theme-anim"),WIPE_MS);
 }
 $("#themeBtn").addEventListener("click",e=>setTheme(!document.body.classList.contains("light"),e.currentTarget));
-try{if(localStorage.getItem("fc-theme")==="light"){document.body.classList.add("light");metaTheme.content="#eeeae5";$("#themeBtn").setAttribute("aria-pressed","true")}}catch(e){}
+try{if(localStorage.getItem("fc-theme")==="light"){document.body.classList.add("light");metaTheme.content=pageGround();$("#themeBtn").setAttribute("aria-pressed","true")}}catch(e){}
 /* Coming back to this page - the phone's back gesture from a lesson, or the
    arrow on the lesson page - must land where he left, not on the welcome
    screen. The welcome screen stays for a visit that has not entered yet. */
