@@ -43,15 +43,9 @@
       dataOn: "Low data: on",
       dataOffHint: "Hold the video until you press play, to save data",
       dataOnHint: "Low data is on: the video only loads when you press play",
-      quality: "Quality",
-      qualityHint: "Pick the video quality. Auto lets YouTube choose.",
-      qualityMenuTitle: "Video quality",
-      qualityNow: function (q) { return "Playing at " + q; },
       backPage: "Back",
-      lowDataOn: "Low data: on",
-      lowDataOff: "Low data: off",
-      lowDataHint: "Low data keeps the video from loading until you press play",
-      qualityNote: "YouTube sets the final quality itself, from the player size and your connection.",
+      tapToPlay: "Play video",
+      posterHint: "The video loads only when you press play, so the page opens at once.",
       courseDone: "Every lesson is watched, so this course now shows as completed on your profile.",
       openYt: "Open on YouTube",
       videoLoading: "Loading video…",
@@ -95,15 +89,9 @@
       dataOn: "بيانات أقل: شغال",
       dataOffHint: "الفيديو مش هيتحمّل غير لما تدوس تشغيل، علشان توفر بيانات",
       dataOnHint: "وضع البيانات الأقل شغال: الفيديو بيتحمّل بس لما تدوس تشغيل",
-      quality: "الجودة",
-      qualityHint: "اختار جودة الفيديو. تلقائي معناه يوتيوب يختار لوحده.",
-      qualityMenuTitle: "جودة الفيديو",
-      qualityNow: function (q) { return "بيشتغل دلوقتي: " + q; },
       backPage: "رجوع",
-      lowDataOn: "بيانات أقل: شغال",
-      lowDataOff: "بيانات أقل: مقفول",
-      lowDataHint: "بيانات أقل بتخلي الفيديو يتحمّل بس لما تدوس تشغيل",
-      qualityNote: "يوتيوب بيحدد الجودة النهائية لوحده، حسب حجم المشغّل وسرعة النت.",
+      tapToPlay: "شغّل الفيديو",
+      posterHint: "الفيديو بيتحمّل بس لما تدوس تشغيل، فالصفحة بتفتح على طول.",
       courseDone: "كل الدروس اتشافت، فالكورس ده بقى ظاهر كمكتمل في حسابك.",
       openYt: "افتحه على يوتيوب",
       videoLoading: "جاري تحميل الفيديو…",
@@ -428,9 +416,7 @@
     paintPlayerStatus();
     $("providerLabel").textContent = t.provider;
     $("pageBackLabel").textContent = t.backPage;
-    $("qualityWord").textContent = t.quality;
-    paintQualityButton();
-    if (!$("qualityMenu").hidden) renderQualityMenu();
+    paintDataButton();
     $("notesLabel").textContent = t.notes;
     $("quizHead").textContent = t.quizTitle;
     $("quizIntro").textContent = t.quizIntro;
@@ -468,8 +454,12 @@
   $("playerPoster").addEventListener("click", function () {
     if (!current) return;
     $("playerPoster").hidden = true;
-    loadPlayer(embedUrl(current.lessonId), current, true);
+    /* The tap is the gesture YouTube needs, so the video starts on this press
+       instead of asking for a second one. */
+    loadPlayer(embedUrl(current.lessonId, true), current, true);
   });
+
+  $("dataBtn").addEventListener("click", function () { setLowData(!lowData); });
 
   $("pageBackBtn").addEventListener("click", goBack);
 
@@ -497,11 +487,12 @@
   function lessonIndexLabel(lesson, i) {
     return String(i);
   }
-  function embedUrl(id) {
+  function embedUrl(id, autoplay) {
+    /* No enablejsapi: the page no longer talks to the player, and every extra
+       parameter is work the player does before the first frame. */
     var url = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
-      "?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&hl=" + lang;
-    if (location.origin && location.origin !== "null") url += "&origin=" + encodeURIComponent(location.origin);
-    if (QUALITY_VQ[quality]) url += "&vq=" + QUALITY_VQ[quality];
+      "?rel=0&modestbranding=1&playsinline=1&hl=" + lang;
+    if (autoplay) url += "&autoplay=1";
     /* In the Arabic interface ask YouTube for Arabic captions first. YouTube
        shows the Arabic track when the upload has one (including its own
        auto-translation); otherwise it falls back to whatever the upload has. */
@@ -584,13 +575,25 @@
   /* ---------- low data ----------
      With low data on, nothing is fetched from YouTube until the visitor presses
      play: the player shows a still frame from the video instead of the embed. */
-  var lowData = false;
-  try { lowData = localStorage.getItem("fc-lowdata") === "1"; } catch (e) { }
+  /* A phone on 2G/3G (or with data saver on) starts on the still frame: the
+     player is a heavy page and waiting for it is what makes the screen feel
+     dead. A choice he makes himself always wins over this. */
+  var slowLink = (function () {
+    try {
+      var c = navigator.connection;
+      if (!c) return false;
+      if (c.saveData) return true;
+      return c.effectiveType === "slow-2g" || c.effectiveType === "2g" || c.effectiveType === "3g";
+    } catch (e) { return false; }
+  })();
+  var savedLowData = null;
+  try { savedLowData = localStorage.getItem("fc-lowdata"); } catch (e) { }
+  var lowData = savedLowData === "1" || (savedLowData === null && slowLink);
 
   function showPoster(lesson) {
     if (!lesson) return;
     $("posterImg").src = "https://i.ytimg.com/vi/" + encodeURIComponent(lesson.id) + "/hqdefault.jpg";
-    $("posterLabel").textContent = t.watchNow;
+    $("posterLabel").textContent = t.tapToPlay;
     $("playerPoster").hidden = false;
     var frame = $("player");
     if (frame && frame.getAttribute("src") !== "about:blank") {
@@ -606,8 +609,18 @@
   function setLowData(on) {
     lowData = !!on;
     try { localStorage.setItem("fc-lowdata", lowData ? "1" : "0"); } catch (e) { }
-    renderQualityMenu();
+    paintDataButton();
     if (current) selectLesson(current.lessonId, false);
+  }
+
+  function paintDataButton() {
+    var btn = $("dataBtn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(lowData));
+    btn.classList.toggle("is-on", lowData);
+    btn.textContent = lowData ? t.dataOn : t.dataOff;
+    btn.setAttribute("aria-label", lowData ? t.dataOnHint : t.dataOffHint);
+    btn.setAttribute("title", lowData ? t.dataOnHint : t.dataOffHint);
   }
 
   /* ---------- back out of the player ----------
@@ -618,146 +631,6 @@
     try { fromSite = !!document.referrer && document.referrer.indexOf(location.origin + "/") === 0; } catch (e) { }
     if (fromSite && history.length > 1) { history.back(); return; }
     location.href = "index.html";
-  }
-
-  /* ---------- video quality ----------
-     The embed is asked for a level through YouTube's own command channel
-     (enablejsapi=1), so picking one never reloads the picture and loses the
-     place. Auto hands the choice back to YouTube. The player reports what it is
-     really playing, so the menu can say that too. */
-  var QUALITY_KEY = "fc-quality";
-  var QUALITY_LEVELS = ["auto", "hd1080", "hd720", "large", "medium", "small", "tiny"];
-  var QUALITY_VQ = { auto: "", hd1080: "hd1080", hd720: "hd720", large: "large", medium: "medium", small: "small", tiny: "tiny" };
-  var QUALITY_WORDS = {
-    auto: { en: "Auto", ar: "تلقائي" },
-    hd1080: { en: "1080p", ar: "1080p" },
-    hd720: { en: "720p", ar: "720p" },
-    large: { en: "480p", ar: "480p" },
-    medium: { en: "360p", ar: "360p" },
-    small: { en: "240p", ar: "240p" },
-    tiny: { en: "144p", ar: "144p" }
-  };
-  var quality = "auto";
-  try {
-    var savedQuality = localStorage.getItem(QUALITY_KEY);
-    if (savedQuality && QUALITY_WORDS[savedQuality]) quality = savedQuality;
-  } catch (e) { }
-  var liveQuality = "";
-
-  function qualityWord(key) {
-    var w = QUALITY_WORDS[key] || QUALITY_WORDS.auto;
-    return lang === "ar" ? w.ar : w.en;
-  }
-  function postToPlayer(msg) {
-    var frame = $("player");
-    if (!frame || !frame.contentWindow) return;
-    var src = frame.getAttribute("src") || "";
-    if (!src || src === "about:blank") return;
-    try { frame.contentWindow.postMessage(JSON.stringify(msg), "*"); } catch (e) { }
-  }
-  function applyQualityToPlayer() {
-    postToPlayer({ event: "command", func: "setPlaybackQuality", args: [quality === "auto" ? "default" : quality] });
-  }
-  function paintQualityButton() {
-    var btn = $("qualityBtn");
-    if (!btn) return;
-    $("qualityValue").textContent = qualityWord(quality);
-    btn.classList.toggle("is-set", quality !== "auto");
-    btn.setAttribute("title", t.qualityHint);
-  }
-  function renderQualityMenu() {
-    var menu = $("qualityMenu");
-    if (!menu) return;
-    menu.innerHTML = "";
-    var head = document.createElement("div");
-    head.className = "quality-head";
-    head.textContent = liveQuality ? t.qualityNow(liveQuality) : t.qualityMenuTitle;
-    menu.appendChild(head);
-    var note = document.createElement("div");
-    note.className = "quality-note";
-    note.textContent = t.qualityNote;
-    menu.appendChild(note);
-    QUALITY_LEVELS.forEach(function (key) {
-      var item = document.createElement("button");
-      item.type = "button";
-      item.className = "quality-item";
-      item.setAttribute("role", "option");
-      item.setAttribute("aria-selected", String(key === quality));
-      var name = document.createElement("span");
-      name.textContent = qualityWord(key);
-      var tick = document.createElement("span");
-      tick.className = "q-tick";
-      tick.setAttribute("aria-hidden", "true");
-      tick.textContent = key === quality ? "\u2713" : "";
-      item.appendChild(name);
-      item.appendChild(tick);
-      item.addEventListener("click", function () { setQuality(key); });
-      menu.appendChild(item);
-    });
-    var sep = document.createElement("div");
-    sep.className = "quality-sep";
-    menu.appendChild(sep);
-    var low = document.createElement("button");
-    low.type = "button";
-    low.className = "quality-item quality-data";
-    low.setAttribute("aria-pressed", String(lowData));
-    low.setAttribute("title", t.lowDataHint);
-    var lowName = document.createElement("span");
-    lowName.textContent = lowData ? t.lowDataOn : t.lowDataOff;
-    var lowTick = document.createElement("span");
-    lowTick.className = "q-tick";
-    lowTick.setAttribute("aria-hidden", "true");
-    lowTick.textContent = lowData ? "\u2713" : "";
-    low.appendChild(lowName);
-    low.appendChild(lowTick);
-    low.addEventListener("click", function () { setLowData(!lowData); });
-    menu.appendChild(low);
-  }
-  function openQualityMenu() {
-    renderQualityMenu();
-    $("qualityMenu").hidden = false;
-    $("qualityBtn").setAttribute("aria-expanded", "true");
-  }
-  function closeQualityMenu() {
-    var menu = $("qualityMenu");
-    if (!menu || menu.hidden) return;
-    menu.hidden = true;
-    $("qualityBtn").setAttribute("aria-expanded", "false");
-  }
-  function setQuality(key) {
-    quality = QUALITY_WORDS[key] ? key : "auto";
-    try { localStorage.setItem(QUALITY_KEY, quality); } catch (e) { }
-    paintQualityButton();
-    closeQualityMenu();
-    applyQualityToPlayer();
-  }
-  $("qualityBtn").addEventListener("click", function (e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    if ($("qualityMenu").hidden) openQualityMenu(); else closeQualityMenu();
-  });
-  document.addEventListener("click", function (e) {
-    var menu = $("qualityMenu");
-    if (!menu || menu.hidden) return;
-    var node = e.target;
-    if (node && node.closest && node.closest(".quality-wrap")) return;
-    closeQualityMenu();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeQualityMenu();
-  });
-  window.addEventListener("message", function (e) {
-    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin || "")) return;
-    var data = e.data;
-    if (typeof data === "string") { try { data = JSON.parse(data); } catch (err) { return; } }
-    if (!data || typeof data !== "object" || data.event !== "infoDelivery") return;
-    var q = data.info && data.info.playbackQuality;
-    if (!q || q === liveQuality) return;
-    liveQuality = q;
-    if (!$("qualityMenu").hidden) renderQualityMenu();
-  });
-  function listenToPlayer() {
-    postToPlayer({ event: "listening", id: "ardisce-player" });
-    applyQualityToPlayer();
   }
 
   function loadPlayer(url, lesson, force) {
@@ -774,7 +647,6 @@
       clearTimeout(playerTimeout);
       playerState = "ready";
       paintPlayerStatus();
-      listenToPlayer();
     }, { once: true });
     frame.src = url;
     previous.replaceWith(frame);
@@ -1058,10 +930,20 @@
 
   /* The player is usable before this answers: local state is already painted.
      When the visitor is signed in, the account's copy is merged in after. */
-  accountReady().then(function () {
-    paintSyncStatus();
-    if (signedIn()) syncNow();
-  });
+  /* Watching does not need the account: the Supabase library and its first
+     request used to start while the player was still downloading, on the same
+     slow link. They now wait for the player or for a few seconds. */
+  var accountStarted = false;
+  function startAccount() {
+    if (accountStarted) return;
+    accountStarted = true;
+    accountReady().then(function () {
+      paintSyncStatus();
+      if (signedIn()) syncNow();
+    });
+  }
+  setTimeout(startAccount, 5000);
+  window.addEventListener("pointerdown", startAccount, { once: true, passive: true });
   window.addEventListener("online", function () { if (signedIn()) syncNow(); });
 })();
 
@@ -1080,10 +962,10 @@
     }
   }
   function nameDataButton() {
-    /* the quality button's own words are its accessible name ("Quality Auto");
-       the explanation stays in the title tooltip, so the name never goes stale
-       when the language changes */
-    var b = document.getElementById("qualityBtn");
+    /* the low data button's own words are its accessible name; the explanation
+       stays in the title tooltip, so the name never goes stale when the
+       language changes */
+    var b = document.getElementById("dataBtn");
     if (b && b.getAttribute("aria-label")) b.removeAttribute("aria-label");
   }
   function applyA11y() { promoteChooserHeadings(); nameDataButton(); }
