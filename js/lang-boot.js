@@ -10,7 +10,7 @@
    call, then open the language again once the site is up. Loaded before app.js
    on purpose. */
 (function () {
-  var LANGS = ["english", "german", "italian", "french"];
+  var LANGS = ["languages", "english", "german", "italian", "french"];
   var last = null;
   try { last = sessionStorage.getItem("fc-page"); } catch (e) {}
   if (!last || LANGS.indexOf(last) === -1) return;
