@@ -1,4 +1,4 @@
-# Ardisce — https://ahmedgamal122333hfgnc-jpg.github.io/ardisce/
+# Ardisce — https://ardisce.me/
 # Everything on the site is meant to be found, except the old copies of the
 # pages that are still reachable after the rebuild.
 
@@ -11,4 +11,4 @@ Disallow: /ardisce/index-v11.html
 Disallow: /ardisce/learn%20(2).html
 Disallow: /ardisce/learn (2).html
 
-Sitemap: https://ahmedgamal122333hfgnc-jpg.github.io/ardisce/sitemap.xml
+Sitemap: https://ardisce.me/sitemap.xml
