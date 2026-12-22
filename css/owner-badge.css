@@ -1,0 +1,21 @@
+/* The owner marker in Arabic (23 Dec 2026).
+
+   The pill is set in spaced capitals, which suits the Latin word "Owner" but not
+   Arabic: the script is joined, so 0.13em of tracking pulls the letters apart and
+   the word stops reading as one word. In Arabic the tracking is dropped and the
+   word is set a little larger, which is what a 10px pill needs to stay readable.
+
+   Nothing else changes. The crown, the red gradient, the border and the glow stay
+   exactly as they are, because every role on the site shares one marker: only the
+   word inside it differs. */
+
+html[lang="ar"] .owner-badge {
+  letter-spacing: 0;
+  font-size: 11px;
+  padding: 3px 10px 3px 8px;
+}
+
+/* The line beside the pill loses its tracking for the same reason. */
+html[lang="ar"] .owner-flag-text {
+  letter-spacing: 0;
+}
