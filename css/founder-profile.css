@@ -20,6 +20,14 @@
   line-height: 1.7;
 }
 
+/* Use the site's local Arabic UI face explicitly for the founder name. */
+html[lang="ar"] .founder-profile-copy .owner-line-ar {
+  font-family: "Cairo", sans-serif;
+  font-weight: 400;
+  direction: rtl;
+  text-align: start;
+}
+
 .founder-photo-frame {
   width: 168px;
   aspect-ratio: 1;
