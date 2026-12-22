@@ -150,6 +150,16 @@
      so no personal account id is published in this file. */
   let ownerRecord = null;
   const OWNER_BADGE = title => `<span class="owner-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.4l4.3 3.5L12 5l4.7 6.9L21 8.4 19.3 18.4H4.7L3 8.4z"/></svg>${escapeHTML(title || "Owner")}</span>`;
+  /* A role row may carry its own Arabic and English wording: title_ar and
+     title_en for the pill, note_ar and note_en for the line beside it. So the
+     same marker speaks the reader's language. A row that sets only `title`
+     keeps behaving exactly as it did before. */
+  const ownerWord = (record, field) => {
+    if (!record) return "";
+    const word = record[field + "_" + authLang()];
+    if (word) return word;
+    return field === "title" ? record.title || "Owner" : "";
+  };
 
   const configReady = () =>
     window.FCU_SUPABASE_URL &&
@@ -323,6 +333,9 @@
     });
     $("#savedTile")?.addEventListener("click", openSavedList);
     paintDashboardCopy();
+    /* A language switch repaints the fixed words without re-rendering the
+       dashboard, so the marker watches the root element for it. */
+    new MutationObserver(paintOwnerFlag).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
     wireProfileEscape();
   }
 
@@ -1040,7 +1053,11 @@
      only means "not the owner", never a broken dashboard. */
   async function loadOwnerRecord(userId) {
     try {
-      const { data, error } = await client.from("site_owners").select("user_id, title").eq("user_id", userId).maybeSingle();
+      let { data, error } = await client.from("site_owners").select("user_id, title, title_ar, title_en, note_ar, note_en").eq("user_id", userId).maybeSingle();
+      /* A project that has not added the bilingual columns yet answers the wide
+         read with an error; the badge still has to show, so the read falls back
+         to the two columns the table started with. */
+      if (error) ({ data, error } = await client.from("site_owners").select("user_id, title").eq("user_id", userId).maybeSingle());
       if (error) { console.warn("Owner read:", error.message); return null; }
       return data || null;
     } catch (e) {
@@ -1358,6 +1375,18 @@
     stat.textContent = failed ? ui().unavailable : value;
   }
 
+  /* The owner marker: the pill with the role's word, and the line beside it.
+     Both follow the reader's language. */
+  function paintOwnerFlag() {
+    const flag = $("#dashOwnerFlag");
+    if (!flag) return;
+    flag.hidden = !ownerRecord;
+    if (!ownerRecord) return;
+    $("#dashOwnerBadge").innerHTML = OWNER_BADGE(ownerWord(ownerRecord, "title"));
+    const line = flag.querySelector(".owner-flag-text");
+    if (line) line.textContent = ownerWord(ownerRecord, "note") || ui().ownerFlag;
+  }
+
   async function renderDashboard() {
     if (!session) return;
     const userId = session.user.id;
@@ -1388,11 +1417,7 @@
     const { rows: manual } = interests, { rows: logs } = activity;
     const completed = enrolled.filter(x => x.status === "completed").length;
     $("#dashGreeting").textContent = profile?.display_name || ui().learner;
-    const ownerFlag = $("#dashOwnerFlag");
-    if (ownerFlag) {
-      ownerFlag.hidden = !ownerRecord;
-      if (ownerRecord) $("#dashOwnerBadge").innerHTML = OWNER_BADGE(ownerRecord.title);
-    }
+    paintOwnerFlag();
     setStat("statStarted", enrolled.length, enrollments.failed);
     setStat("statCompleted", completed, enrollments.failed);
     setStat("statSaved", saved.length, favorites.failed);
