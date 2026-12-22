@@ -42,7 +42,7 @@ The SQL enables Row Level Security and policies so authenticated users can only 
 
 In Supabase → Authentication → URL Configuration:
 - Set Site URL to the published GitHub Pages URL:
-  `https://ahmedgamal122333hfgnc-jpg.github.io/ardisce/`
+  `https://ardisce.me/`
 - Add the same URL to Redirect URLs.
   (The site sends confirmation links back to whatever page it was opened from, so the Site URL and Redirect URLs above are what Supabase needs to accept.)
 - In Authentication → Providers → Email, choose whether email confirmation is required.
@@ -97,7 +97,7 @@ Verified against the live project at `qmkjkgnhlnajxllhyzcs.supabase.co`:
 
 - Project reachable, auth service healthy. All five tables exist and Row Level Security is on, with no anonymous access.
 - Sign-up is enabled, email confirmation is required, and sign-in is email and password only.
-- Site URL and Redirect URLs are both `https://ahmedgamal122333hfgnc-jpg.github.io/ardisce/`.
+- Site URL and Redirect URLs are both `https://ardisce.me/`.
 - Email OTP length on the project is 8 digits (Authentication → Providers → Email), so the site accepts any 6-10 digit code.
 - Password reset: the site now shows a "Set a new password" step when the reset link lands back on it. Before this, the link only signed the visitor in with no way to choose a password.
 - Sign-up code entry is built and ready (`js/account-system.js`, "Confirm your email" step). It stays secondary until the confirmation email actually contains a code.
