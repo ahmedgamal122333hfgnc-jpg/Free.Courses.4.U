@@ -6661,3 +6661,28 @@ body.light .ph-row.danger:hover { color: #c8263a; }
 @media (min-width: 901px) and (max-width: 1150px) {
   .sidebar .pill-btn { padding: 7px 10px; font-size: 11px; }
 }
+
+/* ================= his phone notes, 23 Dec 2026 =================
+   1. The strip of provider names sat about 60px off the foot of the phone, so
+      it read as a block floating in the middle of the screen. The hero no
+      longer holds back the 70px the old bar used to take on a phone, so the
+      strip settles into the bottom of the screen with an even margin under it.
+   2. Certificates Info left the menu; its note now lives inside Institutions
+      (index.html), under the list of sources.
+   3. The sign-in row was glued to the last item and to DISCOVER; it now has
+      real air above it and above the DISCOVER label on the phone drawer. */
+@media (max-width: 900px) {
+  .fx-hero { min-height: 100svh; }
+  .sidebar .account-nav-link { margin: 20px 0 0; }
+  .sidebar .sidebar-bottom { padding-top: 24px; }
+}
+
+/* ---------- the certificates note inside Institutions ---------- */
+.cert-info { border-top: 1px solid var(--line); margin-top: 6px; }
+.cert-info-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 22px 2% 8px; }
+.cert-info-head h2 { font-size: clamp(21px, 2.6vw, 27px); letter-spacing: -.03em; margin: 8px 0 0; }
+.cert-info-lede { margin: 0 2% 16px; color: var(--muted); font-size: 12.5px; line-height: 1.8; max-width: 660px; }
+@media (max-width: 760px) {
+  .cert-info-head { margin: 18px 2% 6px; }
+  .cert-info-lede { font-size: 12px; }
+}
