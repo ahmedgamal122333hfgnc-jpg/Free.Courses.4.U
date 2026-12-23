@@ -6686,3 +6686,24 @@ body.light .ph-row.danger:hover { color: #c8263a; }
   .cert-info-head { margin: 18px 2% 6px; }
   .cert-info-lede { font-size: 12px; }
 }
+
+/* ================= his phone notes, 24 Dec 2026 =================
+   1. The strip of provider names still floated: 24px of red sat under it, so it
+      read as a block parked in the lower third rather than the foot of the
+      screen. The hero now gives up its last 2px of padding and the strip keeps
+      only the breathing room the safe area needs (6px), so the names sit on the
+      bottom edge. env(safe-area-inset-bottom) adds whatever the home indicator
+      needs on a screen that reports it, so the names never sit under it.
+   2. The sign-in row was still hanging off the last menu item (Institutions),
+      with the drawer's empty lower half below it. It now drops to the foot of
+      the drawer: the drawer's free space opens between it and the list, and a
+      short gap keeps it clear of the DISCOVER group underneath. */
+@media (max-width: 900px) {
+  .fx-hero { padding-bottom: 0; }
+  .fx-trust .trust-strip { margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .sidebar .account-nav-link { margin: auto 0 20px; }
+  /* the list keeps a floor of air under it, so a short screen that runs out of
+     free space still separates the row from Institutions instead of gluing it */
+  .sidebar .side-nav { margin-bottom: 28px; }
+  .sidebar .sidebar-bottom { margin-top: 0; padding-top: 18px; }
+}
