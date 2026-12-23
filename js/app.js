@@ -156,7 +156,7 @@ let gridList=[],gridPainted=0,gridSignature="",gridSentinel=null,gridWatcher=nul
    track he has already seen does not rebuild twenty-seven cards. Keyed by the
    same signature renderCourses uses, plus the language. */
 let lastRenderKey="",gridHTMLCache=new Map();
-function gridKey(page){const q=$("#searchInput"),c=$("#certFilter"),l=$("#langFilter"),lv=$("#levelFilter"),ln=$("#lengthFilter");return [page,q?q.value:"",c?c.value:"all",l?l.value:"all",lv?lv.value:"all",ln?ln.value:"all",language].join("\u0001")}
+function gridKey(page){const q=$("#searchInput"),c=$("#certFilter"),l=$("#langFilter"),lv=$("#levelFilter"),ln=$("#lengthFilter"),pr=$("#priceFilter");return [page,q?q.value:"",c?c.value:"all",l?l.value:"all",lv?lv.value:"all",ln?ln.value:"all",pr?pr.value:"all",language].join("\u0001")}
 function restoreGrid(key){const html=gridHTMLCache.get(key);if(html==null)return false;const grid=$("#courseGrid");if(!grid)return false;if(gridWatcher){gridWatcher.disconnect();gridWatcher=null}gridSentinel=null;gridList=[];gridPainted=0;gridSignature="";grid.innerHTML=html;grid.setAttribute("aria-busy","false");grid.querySelectorAll("[data-more]").forEach(function(b){b.addEventListener("click",function(){toggleCourseDetail(b)})});return true}
 
 function courseCardHTML(c){const v=courseCopy(c);return `<article class="course-card" data-course-id="${c.id}"><div class="course-meta"><span class="provider">${c.provider}</span><span class="course-meta-badges">${langBadge(c)}${certStatus(c.cert)}</span></div><h3>${v.title}</h3><p>${v.desc}</p><div class="course-tags">${v.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="course-chips">${levelChip(c)}${lengthChip(c)}</div><button class="course-more" type="button" data-more="${c.id}" aria-expanded="false"><span>${language==="ar"?"تفاصيل وكورسات قريبة":"Details & related"}</span><b aria-hidden="true">+</b></button><div class="course-detail" hidden></div>${watchLink(c)}<a class="course-link" href="${c.url}" target="_blank" rel="noopener noreferrer"><span>${v.certLabel}</span><b><svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></b></a></article>`}
@@ -216,7 +216,7 @@ document.addEventListener("click",e=>{if(document.body.classList.contains("menu-
 function debounce(fn,ms){let timer=0;const wrapped=function(...args){clearTimeout(timer);timer=setTimeout(()=>fn.apply(null,args),ms)};wrapped.cancel=()=>clearTimeout(timer);return wrapped}
 const searchCourses=debounce(renderCourses,140);
 $("#searchInput").addEventListener("input",searchCourses);
-["certFilter","langFilter","levelFilter","lengthFilter"].forEach(id=>$("#"+id).addEventListener("change",()=>{searchCourses.cancel();renderCourses()}));
+["priceFilter","certFilter","langFilter","levelFilter","lengthFilter"].forEach(id=>$("#"+id).addEventListener("change",()=>{searchCourses.cancel();renderCourses()}));
 
 /* ===== Motion, glass spotlight and animated theme switch ===== */
 const REVEAL=".page-intro,.section-heading,.track-card,.trust-strip,.filter-bar,.results-row,.course-card,.institution-card,.cert-explain,.callout,.about-card,.contact-row";
@@ -621,13 +621,16 @@ renderCourses = function(){
  if(window.performance&&performance.mark)performance.mark("fcu-catalog-start");
  const track=["ai","english","german","italian","french","programming","cybersecurity"].includes(currentPage)?currentPage:"ai",q=$("#searchInput").value,terms=expandSearch(q),prefix=terms.length===1,cert=$("#certFilter").value,lang=$("#langFilter").value;
  const levelEl=$("#levelFilter"),lenEl=$("#lengthFilter"),level=levelEl?levelEl.value:"all",length=lenEl?lenEl.value:"all";
+ /* the price control: "all" is paid and free together, so the site opens the
+    way it always has and the reader narrows it themselves. */
+ const priceEl=$("#priceFilter"),price=priceEl?priceEl.value:"all";
  const searching=terms.length>0;
- const list=courses.filter(c=>{const searchable=` ${normalizeSearch([c.title,c.provider,c.desc,c.official,...c.tags,...(c.aliases||[]),...(c.ar?[c.ar.title,c.ar.desc,...c.ar.tags]:[])].join(" "))} `;return (searching||c.track===track)&&(!terms.length||terms.some(term=>searchable.includes(prefix&&term.length>=2?` ${term}`:` ${term} `)))&&(cert==="all"||c.cert===cert)&&(lang==="all"||c.language===lang||c.language==="both")&&(level==="all"||courseLevel(c)===level)&&(length==="all"||courseLength(c)===length)});
+ const list=courses.filter(c=>{const searchable=` ${normalizeSearch([c.title,c.provider,c.desc,c.official,...c.tags,...(c.aliases||[]),...(c.ar?[c.ar.title,c.ar.desc,...c.ar.tags]:[])].join(" "))} `;return (searching||c.track===track)&&(!terms.length||terms.some(term=>searchable.includes(prefix&&term.length>=2?` ${term}`:` ${term} `)))&&(cert==="all"||c.cert===cert)&&(lang==="all"||c.language===lang||c.language==="both")&&(level==="all"||courseLevel(c)===level)&&(length==="all"||courseLength(c)===length)&&(price==="all"||(price==="paid"?c.paid===true:c.paid!==true))});
  const countText=language==="ar"?arCount(list.length,"كورس واحد","كورسان","كورسات","كورسًا"):`${list.length} ${list.length===1?"COURSE":"COURSES"}`;
  $("#resultCount").textContent=searching?(language==="ar"?`${countText} · كل المسارات`:`${countText} · ALL TRACKS`):countText;
  /* The same filters asked twice in a row (a select changed back to where it
     was) keep the grid that is already on screen instead of rebuilding it. */
- const signature=[track,q,cert,lang,level,length].join("\u0001");
+ const signature=[track,q,cert,lang,level,length,price].join("\u0001");
  if(signature===gridSignature)return;
  gridSignature=signature;lastRenderKey=gridKey(track);
  const courseGrid=$("#courseGrid");
