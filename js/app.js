@@ -323,6 +323,13 @@ try{
  returnPage=sessionStorage.getItem("fc-page")||"home";
  returnScroll=parseInt(sessionStorage.getItem("fc-scroll")||"0",10)||0;
 }catch(e){}
+/* A link straight to one page - https://ardisce.me/#about - is how another app
+   or a message can point at the About page. Only the pages that exist are
+   accepted, and the welcome screen is skipped so the page itself is what opens. */
+const linkedPage=(location.hash||"").replace(/^#\/?/,"").toLowerCase();
+if(["home","about","institutions","ai","languages","programming","cybersecurity"].indexOf(linkedPage)>-1){
+ cameBack=true;returnPage=linkedPage;returnScroll=0;
+}
 function savePlace(){try{sessionStorage.setItem("fc-scroll",String(Math.round(window.scrollY||0)));sessionStorage.setItem("fc-page",currentPage)}catch(e){}}
 function jumpTo(y){const root=document.documentElement,prev=root.style.scrollBehavior;root.style.scrollBehavior="auto";window.scrollTo(0,y);root.style.scrollBehavior=prev}
 renderInstitutions();
@@ -652,3 +659,8 @@ renderCourses = function(){
  if(window.performance&&performance.mark){performance.mark("fcu-catalog-ready");try{performance.measure("fcu:catalog","fcu-catalog-start","fcu-catalog-ready")}catch(e){}}
 };
 window.renderCourses = renderCourses;
+
+/* The projects line on the About page (25 Dec 2026). Wateen is named, and says
+   it is coming - nothing more, because it is not released. */
+Object.assign(translations.en,{projectsKicker:"ALSO BUILDING",projectsNote:"A new project of mine, still in the works.",comingSoon:"COMING SOON"});
+Object.assign(translations.ar,{projectsKicker:"كمان بنشتغل على",projectsNote:"مشروع جديد ليا، لسه في التطوير.",comingSoon:"قريباً"});
