@@ -10,6 +10,11 @@
    call, then open the language again once the site is up. Loaded before app.js
    on purpose. */
 (function () {
+  /* A link that names a page - https://ardisce.me/#about, from another app or a
+     message - has to win over the page stored from last time, or this guard
+     would put the reader back on a language track instead. So it steps aside
+     for any hash and lets js/app.js open the page the link names. */
+  if (location.hash && location.hash.length > 1) return;
   var LANGS = ["languages", "english", "german", "italian", "french"];
   var last = null;
   try { last = sessionStorage.getItem("fc-page"); } catch (e) {}
