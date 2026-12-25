@@ -2,7 +2,7 @@
    The site is a single page: once this worker has cached the shell, an installed
    app or a phone with no connection still opens the interface instead of the
    browser's own error page. Bump VERSION when the shell changes. */
-const VERSION = "2026-12-24b";
+const VERSION = "2026-12-25a";
 const CACHE = "fcu-shell-" + VERSION;
 const SCOPE = new URL("./", self.location.href).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -23,6 +23,9 @@ const CORE = [
   "css/styles.css",
   "css/learn.css",
   "learn.html",
+  "ahmed-gamal.html",
+  "css/founder.css",
+  "js/founder.js",
   "js/lessons-data.js",
   "js/lessons-index.js",
   "js/quizzes-data.js",

@@ -306,12 +306,21 @@
           </div>
           <div class="contact-row"><div><span class="contact-label" data-i18n="contact">CONTACT</span><small data-i18n="feedback">For feedback, suggestions, or questions</small></div><a class="contact-email" href="mailto:ardisce@gmail.com"><span data-i18n="email">EMAIL</span><b>ardisce@gmail.com</b><span class="contact-arrow" aria-hidden="true"><svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></div>
           <p class="privacy-hint" data-i18n="privacyHint">Contact details are displayed publicly because this is a public website.</p>
-          <p class="owner-line owner-line-ar" lang="ar" dir="rtl">المؤسس: أحمد جمال القصار</p>
-          <p class="owner-line owner-line-en" lang="en" dir="ltr">Founder: Ahmed Gamal El-Kassar</p>
+          <!-- the founder line is the way to his own page, which is what a
+               search for his name should land on -->
+          <a class="owner-link" href="ahmed-gamal.html">
+            <span class="owner-seal" aria-hidden="true"><img class="mark-ivory" src="assets/images/monogram/monogram.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"><img class="mark-ink" src="assets/images/monogram/monogram-ink.svg" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>
+            <span class="owner-link-body">
+              <span class="owner-link-label"><span class="owner-line-en" lang="en">FOUNDER</span><span class="owner-line-ar" lang="ar" dir="rtl">المؤسس</span></span>
+              <b class="name-en" lang="en" dir="ltr">Ahmed Gamal El-Kassar</b>
+              <b class="name-ar" lang="ar" dir="rtl">أحمد جمال القصار</b>
+            </span>
+            <span class="owner-link-arrow" aria-hidden="true"><svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          </a>
         </div>
       </section>
 
-      <footer class="footer"><span>© 2026 <span class="name-en">Ardisce</span><span class="name-ar name-ar-inline" lang="ar">آرديس</span></span><span data-i18n="footerLine">Built for curious minds. Powered by free knowledge.</span><button data-go="about"><span data-i18n="about">About Us</span> <svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></button></footer>
+      <footer class="footer"><span>© 2026 <span class="name-en">Ardisce</span><span class="name-ar name-ar-inline" lang="ar">آرديس</span></span><span data-i18n="footerLine">Built for curious minds. Powered by free knowledge.</span><a class="footer-founder" href="ahmed-gamal.html"><span class="name-en" lang="en">Ahmed Gamal El-Kassar</span><span class="name-ar" lang="ar" dir="rtl">أحمد جمال القصار</span></a><button data-go="about"><span data-i18n="about">About Us</span> <svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></button></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
