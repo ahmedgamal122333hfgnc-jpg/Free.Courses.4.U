@@ -1,0 +1,90 @@
+/* The projects line on the About page (25 Dec 2026).
+
+   Wateen is the second thing he is building, so it sits under the three focus
+   cards in the same shape: one card, one row, the name on the start side and a
+   "soon" pill on the end side. Nothing links out and no address is printed -
+   the app is not released yet.
+
+   The name follows the site's own rule: .name-en and .name-ar are switched by
+   html[lang="ar"] in css/review.css, so Arabic mode shows وتين and English mode
+   shows Wateen, exactly as the brand does in the header and the footer. The
+   words come from data-i18n keys, set at the end of js/app.js. */
+
+.about-projects { margin-top: 15px; }
+
+.about-projects-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 2px 9px;
+}
+
+.about-projects-head .eyebrow { font-size: 10px; }
+html[lang="ar"] .about-projects-head .eyebrow { letter-spacing: 0; font-size: 11px; }
+
+.project-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  letter-spacing: -.01em;
+}
+
+.project-name .name-ar { font-size: 15px; }
+
+.project-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.soon-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid rgba(205, 70, 85, .4);
+  border-radius: 30px;
+  background: rgba(139, 13, 26, .12);
+  color: #d76a77;
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+
+.soon-badge:before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* the pill is set in spaced capitals, which suits "COMING SOON" and not the
+   joined Arabic word, so Arabic drops the tracking and takes a size back */
+html[lang="ar"] .soon-badge { letter-spacing: 0; font-size: 11px; }
+
+body.light .project-card { background: #fff; border-color: var(--line); }
+body.light .soon-badge {
+  color: #a11d2e;
+  background: rgba(161, 29, 46, .07);
+  border-color: rgba(161, 29, 46, .28);
+}
+
+@media (max-width: 760px) {
+  .project-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .soon-badge { align-self: flex-start; }
+}
