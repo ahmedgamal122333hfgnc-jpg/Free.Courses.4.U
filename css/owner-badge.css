@@ -19,3 +19,60 @@ html[lang="ar"] .owner-badge {
 html[lang="ar"] .owner-flag-text {
   letter-spacing: 0;
 }
+
+/* The founder card and the footer name lead to his own page (24 Dec 2026).
+
+   The card is a row in the same bordered panel the contact email uses, so it
+   reads as part of the About page rather than a link bolted on: the site's
+   seal, the word that says what he is, his name, and the corner arrow the rest
+   of the site draws. It replaces the two plain founder lines that used to sit
+   under the privacy note, and carries both languages in the same way they did. */
+.owner-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 11px 13px;
+  max-width: min(100%, 365px);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .25s, transform .25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .owner-link:hover { border-color: rgba(192, 52, 69, .45); transform: translateY(-2px); }
+}
+.owner-link:active { transform: scale(.99); }
+.owner-seal {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(157, 38, 52, .45);
+  border-radius: 9px;
+  background: linear-gradient(145deg, rgba(139, 13, 26, .35), rgba(139, 13, 26, .05));
+}
+.owner-seal img { width: 22px; height: 22px; object-fit: contain; display: block; }
+.owner-seal .mark-ink { display: none; }
+body.light .owner-seal .mark-ink { display: block; }
+body.light .owner-seal .mark-ivory { display: none; }
+.owner-link-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.owner-link-label { font-size: 9px; letter-spacing: .18em; color: #a79b97; }
+html[lang="ar"] .owner-link-label { letter-spacing: 0; font-size: 10px; }
+.owner-link-body b { font-size: 12px; font-weight: 600; line-height: 1.35; }
+html[lang="ar"] .owner-link-body b { font-size: 12.5px; }
+.owner-link-arrow { display: inline-flex; margin-inline-start: auto; font-size: 14px; color: #c76b76; }
+.owner-link:hover .owner-link-arrow { color: #e07b87; }
+
+.footer .footer-founder {
+  color: #c76b76;
+  font-size: 11px;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color .25s, border-color .25s;
+}
+.footer .footer-founder:hover { color: #e07b87; border-bottom-color: rgba(224, 123, 135, .5); }
+html[lang="ar"] .footer .footer-founder { font-size: 12px; }

@@ -1,0 +1,283 @@
+/* Ardisce — the founder page (24 Dec 2026).
+
+   One page about the person behind the site, at ardisce.me/ahmed-gamal.
+   It loads css/app.css and css/review.css, so the colours, the type, the glass,
+   the header controls and the footer are the site's own; this file only adds
+   the page's own frame and the pieces app.css has no rule for.
+
+   Both languages are written in the page at once. The two blocks carry
+   data-lang="en" and data-lang="ar", and the rules at the bottom show one of
+   them, exactly as .name-en and .name-ar already do on the rest of the site. */
+
+.founder-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+/* ---------- the bar: the same glass top the lesson page uses ---------- */
+.founder-top {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 18px;
+  padding: 12px 16px;
+}
+.founder-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+.founder-brand .brand-mark { width: 38px; height: 38px; background: none; border-color: transparent; box-shadow: none; }
+.founder-brand .brand-mark .mark-ink { display: none; }
+body.light .founder-brand .brand-mark .mark-ink { display: block; }
+body.light .founder-brand .brand-mark .mark-ivory { display: none; }
+.founder-brand-text b { display: block; font-size: 12.5px; letter-spacing: .09em; white-space: nowrap; }
+.founder-brand-text b i { color: inherit; font-style: normal; }
+.founder-brand-text small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .2em; margin-top: 4px; }
+html[lang="ar"] .founder-brand-text small { letter-spacing: 0; font-size: 10px; }
+.founder-top-actions { display: flex; align-items: center; gap: 8px; }
+.founder-top .pill-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.founder-top .tool-sq { width: 38px; height: 38px; min-width: 38px; padding: 0; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1; }
+.founder-top .tool-sq .arrow-ne { display: inline-flex; font-size: 16px; line-height: 1; color: #e0646f; }
+body.light .founder-top .tool-sq .arrow-ne { color: #b3243a; }
+/* the header buttons follow the site's light face: white pill, dark glyph,
+   the same as .top-actions carries on the home page */
+body.light .founder-top .pill-btn { background: #fff; border-color: var(--line); color: #342729; }
+body.light .founder-top .pill-btn:hover { border-color: rgba(200, 60, 77, .45); }
+body.light .founder-top .theme-btn .ico { color: #342729; }
+
+/* ---------- the page ---------- */
+.founder-main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 118px);
+  margin: 26px auto 0;
+  padding: 0 2px;
+}
+
+.founder-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 40px;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.founder-hero:after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(139, 13, 26, .14);
+  filter: blur(70px);
+  right: -140px;
+  top: -140px;
+  pointer-events: none;
+}
+
+/* the seal, not a photo. His name is the page, so the site's own monogram
+   stands where a portrait would have been: the same mark the header and the
+   About card on the home page carry, on a tile the width of the column.
+   Nothing here waits for an image to be dropped in. */
+.founder-portrait { position: relative; z-index: 1; align-self: center; }
+.founder-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 30%, #3d1319 0%, #1a1415 58%, #100e0f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 44px rgba(0, 0, 0, .28);
+  overflow: hidden;
+}
+body.light .founder-seal { background: radial-gradient(circle at 50% 30%, #f6e7e6 0%, #efe8e3 58%, #e7e0da 100%); }
+.seal-mark { width: 62%; height: auto; opacity: .95; }
+.seal-mark.mark-ink { display: none; }
+body.light .seal-mark.mark-ink { display: block; }
+body.light .seal-mark.mark-ivory { display: none; }
+
+/* Latin names inside an Arabic sentence (freeCodeCamp, Cisco, IBM, Kaggle,
+   NVIDIA, ardisce.me) are wrapped in <bdi>, so the browser keeps them as their
+   own left-to-right run instead of letting the waw before them and the Latin
+   letters reorder into each other. */
+html[lang="ar"] bdi { unicode-bidi: isolate; }
+
+
+.founder-copy { position: relative; z-index: 1; min-width: 0; }
+.founder-name {
+  margin: 14px 0 8px;
+  font-size: clamp(30px, 4.4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+html[lang="ar"] .founder-name { letter-spacing: 0; line-height: 1.4; font-size: clamp(28px, 4vw, 40px); }
+.founder-role {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d36a76;
+  letter-spacing: .01em;
+}
+html[lang="ar"] .founder-role { letter-spacing: 0; font-size: 13px; }
+.founder-text {
+  margin: 0 0 12px;
+  max-width: 56ch;
+  font-size: 12.5px;
+  line-height: 1.95;
+  color: var(--muted);
+}
+html[lang="ar"] .founder-text { font-size: 13.5px; line-height: 2; }
+
+.founder-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.founder-facts span {
+  font-size: 10px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 7px 11px;
+  color: var(--muted);
+}
+.founder-facts span b { color: var(--text); font-weight: 600; }
+html[lang="ar"] .founder-facts span { font-size: 11px; }
+
+.founder-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+.founder-actions .primary-btn { text-decoration: none; color: #fff; }
+.founder-link { color: #c76b76; font-size: 12px; text-decoration: none; border-bottom: 1px solid rgba(199, 107, 118, .28); padding-bottom: 2px; }
+.founder-link:hover { color: #e07b87; border-bottom-color: rgba(224, 123, 135, .6); }
+
+/* ---------- what he built ---------- */
+.founder-section { margin-top: 34px; }
+.founder-section > h2 {
+  margin: 0 0 14px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: #a79c98;
+}
+html[lang="ar"] .founder-section > h2 { letter-spacing: 0; font-size: 12px; margin-right: 4px; margin-left: 0; }
+.founder-built { align-items: stretch; }
+.founder-built article { display: flex; flex-direction: column; min-height: 190px; }
+.founder-built article > b + p { margin-top: 7px; }
+/* the third card hands over the app itself: the APK that is in the repo */
+.built-app-download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(139, 13, 26, .12);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .25s, background .25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .built-app-download:hover { border-color: rgba(192, 52, 69, .5); background: rgba(139, 13, 26, .2); }
+  .built-app-download:hover .built-app-arrow { color: #e07b87; }
+}
+.built-app-download:active { transform: scale(.99); }
+.built-app-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(139, 13, 26, .26);
+  color: #e0646f;
+}
+.built-app-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.built-app-label { min-width: 0; }
+.built-app-label b { display: block; font-size: 11.5px; font-weight: 600; }
+.built-app-label small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 3px; letter-spacing: .04em; }
+html[lang="ar"] .built-app-label small { letter-spacing: 0; font-size: 10px; }
+.built-app-arrow { display: inline-flex; margin-inline-start: auto; font-size: 13px; color: #c76b76; }
+
+.founder-main .footer { margin-top: 34px; padding: 20px 4px 14px; }
+.founder-main .footer a { color: #c76b76; text-decoration: none; font-size: 11px; }
+.founder-main .footer a:hover { color: #e07b87; }
+
+/* ---------- right to left ---------- */
+body[dir="rtl"] .founder-copy { text-align: right; }
+body[dir="rtl"] .founder-hero { direction: rtl; }
+
+/* ---------- the phone ---------- */
+@media (max-width: 860px) {
+  .founder-shell { padding: 0 12px; }
+  .founder-top { top: 8px; border-radius: 14px; padding: 10px 12px; }
+  .founder-brand-text small { display: none; }
+  .founder-top .tool-sq { width: 34px; height: 34px; min-width: 34px; font-size: 12px; }
+  .founder-top .tool-sq .arrow-ne { font-size: 15px; }
+  .founder-main { margin-top: 14px; min-height: 0; }
+  .founder-hero { grid-template-columns: 1fr; gap: 24px; padding: 24px 20px 26px; }
+  .founder-portrait { max-width: 210px; }
+  .founder-name { font-size: 30px; }
+  html[lang="ar"] .founder-name { font-size: 27px; }
+  .founder-built { grid-template-columns: 1fr; }
+  .founder-built article { min-height: 0; }
+  .founder-text { font-size: 13px; }
+  .founder-main .footer { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 10px; padding: 17px 2px 10px; }
+}
+@media (min-width: 861px) {
+  .founder-built { margin-top: 0; }
+}
+
+/* ---------- which language shows ---------- */
+html:not([lang="ar"]) [data-lang="ar"] { display: none !important; }
+html[lang="ar"] [data-lang="en"] { display: none !important; }
+
+
+/* ---------- also building: Wateen ----------
+   One quiet row under the three cards, in the shape the About page uses: the
+   name on the start side, a "soon" pill on the end side. No address is printed
+   and nothing links out, because the app is not released. */
+.about-projects { margin-top: 16px; }
+.about-projects-head { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 9px; }
+.about-projects-head .eyebrow { font-size: 10px; }
+html[lang="ar"] .about-projects-head .eyebrow { letter-spacing: 0; font-size: 11px; }
+
+.project-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.project-body { min-width: 0; }
+.project-name { display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: -.01em; }
+html[lang="ar"] .project-name { font-size: 16px; }
+.project-note { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+html[lang="ar"] .project-note { font-size: 11.5px; }
+
+.soon-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid rgba(205, 70, 85, .4);
+  border-radius: 30px;
+  background: rgba(139, 13, 26, .12);
+  color: #d76a77;
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+.soon-badge:before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+html[lang="ar"] .soon-badge { letter-spacing: 0; font-size: 11px; }
+
+body.light .project-card { background: #fff; }
+body.light .soon-badge { color: #a11d2e; background: rgba(161, 29, 46, .07); border-color: rgba(161, 29, 46, .28); }
+
+@media (max-width: 760px) {
+  .project-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .soon-badge { align-self: flex-start; }
+}
